@@ -1,0 +1,52 @@
+rules_version = '2';
+// 일루민스터디 통합행정시스템 저장소 규칙
+// - 소유자: 아래 이메일로 로그인하고 이메일 인증을 마친 계정 (config.js의 ownerEmails와 같게)
+// - 멘토: 소유자가 승인한 계정 (admins/list.approved), 탈퇴 처리(admins/list.out)되면 바로 막힘
+// - 관리자 지정·승인·탈퇴는 소유자만, 학생 정보는 승인된 멘토만 읽고 쓸 수 있음
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['parkcy6602@naver.com'];
+    }
+    function acl() { return get(/databases/$(database)/documents/admins/list).data; }
+    function hasAcl() { return exists(/databases/$(database)/documents/admins/list); }
+    function member() {
+      return isOwner() || (signedIn() && hasAcl()
+        && request.auth.uid in acl().get('approved', [])
+        && !(request.auth.uid in acl().get('out', [])));
+    }
+    function admin() { return isOwner() || (member() && request.auth.uid in acl().get('admins', [])); }
+
+    // 승인·관리자·탈퇴 명단: 로그인한 사람은 자기 상태를 알아야 하니 읽기만, 쓰기는 소유자만
+    match /admins/list {
+      allow read: if signedIn();
+      allow write: if isOwner();
+    }
+    // 멘토 계정 정보: 본인은 처음 한 번 만들 수 있고, 이후 이름은 못 바꿈. 소유자는 고치고 지울 수 있음
+    match /mentors/{uid} {
+      allow read: if member() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'joinedAt', 'provider'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30;
+      allow update: if isOwner() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'joinedAt', 'provider'])
+        && request.resource.data.name == resource.data.name);
+      allow delete: if isOwner();
+    }
+    // 담임 멘토 명단 등 설정: 승인된 멘토는 읽기, 관리자만 쓰기
+    match /config/{id} {
+      allow read: if member();
+      allow write: if admin();
+    }
+    // 학생 정보: 승인된 멘토만
+    match /students/{id}    { allow read, write: if member(); }
+    match /essays/{id}      { allow read, write: if member(); }
+    match /sessions/{id}    { allow read, write: if member(); }
+    match /attendance/{id}  { allow read, write: if member(); }
+    match /questions/{id}   { allow read, write: if member(); }
+    match /feedback/{id}    { allow read, write: if member(); }
+    match /transcripts/{id} { allow read, write: if member(); }
+  }
+}
