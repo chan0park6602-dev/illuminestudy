@@ -7,7 +7,6 @@
 <meta name="robots" content="noindex,nofollow">
 <script src="config.js"></script>
 <script src="fb.js" defer></script>
-<meta name="x-search" content="일루민 모의면접 멘토링의 내부 행정 앱. 학생 이름을 검색하면 프로필이 열리고 기본정보, 자기소개서, 일자별 출석, 개별문항, 피드백지, 합격 여부를 탭으로 보고 고친다. 왼쪽 메뉴와 학생 목록, 오른쪽 프로필로 이루어진 학원 관리 프로그램 형태의 무채색 대시보드이며 출석부, 현황 집계, 명단 일괄 입력 화면이 있다.">
 <style>
 /* 설계: 따뜻한 미색 바탕에 먹색 글자, 보라는 번짐과 강조에만. 대문은 굵은 제목과 아래로 번지는 먹·보라 얼룩, 안쪽 화면은 미색 패널 안의 밝은 카드. */
 @font-face{font-family:Paperlogy;font-weight:300;font-display:swap;src:url(fonts/Paperlogy-300.woff2) format("woff2")}
@@ -118,6 +117,7 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
   .tlv-sp{position:absolute;left:14px;z-index:3;transform:translate(-50%,-72%)}
 }
 .trx summary{cursor:pointer;color:var(--muted)}.trx[open] summary{color:var(--ink)}
+.sm-sel{height:28px;width:auto;max-width:220px;font-size:12px;padding:0 6px}
 .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}.gbtn .g{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid var(--line);color:#4285f4;font-weight:700;font-size:12px}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .notice{flex:none;padding:8px 20px;border-bottom:1px solid var(--line);color:var(--warn);font-weight:500;background:var(--panel)}
@@ -228,7 +228,7 @@ table.t{width:100%;border-collapse:collapse}
 .pick{max-height:240px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px}
 .pick label{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer}
 .pick label:hover{background:var(--panel)}
-.is-home .app{grid-template-columns:1fr}.is-home .nav,.is-home .top{display:none}
+.is-home .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)!important}.is-home .nav,.is-home .top{display:none}
 .home{flex:1;min-width:0;position:relative;overflow:hidden;display:flex}
 .home::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .blobs{position:absolute;left:0;right:0;bottom:0;height:36%;pointer-events:none}
@@ -238,6 +238,25 @@ table.t{width:100%;border-collapse:collapse}
 .blobs .v2{right:4%;bottom:-44%;width:46%;height:104%;background:var(--acc);opacity:.85}
 .blobs .b2{right:-10%;bottom:-70%;width:50%;height:120%;background:var(--blob)}
 .home-in{position:relative;z-index:1;flex:1;min-width:0;overflow:auto;padding:28px clamp(20px,6vw,88px) 22vh}
+.home-in.center{display:flex;align-items:center;justify-content:center;padding:32px 18px 12vh}
+.mascot{position:absolute;left:0;top:0;z-index:2;width:clamp(78px,9vw,124px);cursor:pointer;transition-property:transform;transition-timing-function:linear;will-change:transform;user-select:none;-webkit-tap-highlight-color:transparent}
+.mascot img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18));transform-origin:50% 100%}
+.mascot img.flip{transform:scaleX(-1)}
+.mascot.walk img{animation:waddle .42s ease-in-out infinite alternate}
+.mascot.walk img.flip{animation-name:waddleF}
+.mascot.hop img{animation:hop .5s ease-out}
+@keyframes waddle{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-4px)}}
+@keyframes waddleF{from{transform:scaleX(-1) rotate(-6deg) translateY(0)}to{transform:scaleX(-1) rotate(6deg) translateY(-4px)}}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-22px)}100%{transform:translateY(0)}}
+.m-bub{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px) scale(.9);opacity:0;pointer-events:none;white-space:nowrap;padding:7px 12px;border-radius:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px;font-weight:600;transition:opacity .2s,transform .2s}
+.m-bub::after{content:"";position:absolute;left:50%;top:100%;width:10px;height:10px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translate(-50%,-5px) rotate(45deg)}
+.mascot.below .m-bub{bottom:auto;top:calc(100% + 8px)}.mascot.below .m-bub::after{top:auto;bottom:100%;transform:translate(-50%,5px) rotate(225deg)}
+.mascot.talk .m-bub{opacity:1;transform:translate(-50%,0) scale(1)}
+.home-card{position:relative;z-index:3}
+.home-card{width:min(400px,100%);display:flex;flex-direction:column;align-items:center}
+.home-logo{margin:0;line-height:0}.home-logo .logo{width:clamp(180px,48vw,250px);height:clamp(28px,7.4vw,38px)}
+.home-sub{margin:12px 0 30px;font-size:13px;font-weight:500;letter-spacing:.32em;padding-left:.32em;color:var(--muted)}
+.home-card #join{width:100%}
 .home-top{display:flex;align-items:center;gap:12px}
 .home-top .logo{width:112px;height:17px}
 .hero{font-size:clamp(40px,6.4vw,92px);font-weight:600;line-height:1.08;letter-spacing:-.035em;margin:clamp(28px,7vh,72px) 0 0;word-break:keep-all;text-wrap:balance;color:#3a17c2}
@@ -297,7 +316,6 @@ table.t{width:100%;border-collapse:collapse}
   .seg.tabs{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none}.seg.tabs button{flex:none}
   .in,select,textarea,.search input{font-size:16px}
   .home-grid{display:flex;flex-direction:column}
-  #join{order:-1}
   .home-in{padding:20px 18px 18vh}
   .hero{font-size:34px}
   .next-when b{font-size:20px}
@@ -340,7 +358,7 @@ const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격
 const rcls = v => v === '합격' ? 'ok' : v === '불합격' ? 'bad' : v === '예비' ? 'warn' : '';
 
 const st = {
-  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], config: { mentors: [] }, essays: new Map(), essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
+  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), config: { mentors: [] }, essays: new Map(), essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
   view: 'home', sel: ls.get('sel', null), tab: ls.get('tab', 'info'),
   f: { q: '', status: 'active', mentor: '', field: '', r: '' }, me: '',
   draft: null, qDraft: null, fDraft: null, essayEdit: null, attSel: ls.get('attSel', null), pickOpen: false, picked: new Set(), pickQ: '', bulk: null, pending: false
@@ -399,6 +417,51 @@ function confirmBtn(label, onyes) {
 function mview() { const sp = document.querySelector('.split'); if (sp) sp.classList.toggle('show-detail', !!st.mOpen); }
 function goStudent(id) { st.mOpen = true; st.sel = id; ls.set('sel', id); st.draft = null; st.essayEdit = null; st.qDraft = null; st.fDraft = null; if (st.view !== 'students') location.hash = '#students'; else update(); }
 
+/* ---------- 대문 마스코트: 빈 곳을 돌아다니며 인사 ---------- */
+const MASCOT_LINES = ['일루민스터디 대표 윤상일이라능', '일루민스터디 대표 윤상일이라능', '오늘도 면접 화이팅이라능', '로그인은 저기라능'];
+function mascot() {
+  const home = document.querySelector('.home-in'); if (!home) return;
+  const el = h('div', { class: 'mascot', role: 'img', 'aria-label': '일루민스터디 대표 윤상일 캐릭터' },
+    h('div', { class: 'm-bub' }), h('img', { src: 'sangil.png', alt: '', draggable: 'false' }));
+  home.append(el);
+  const bub = el.querySelector('.m-bub'), img = el.querySelector('img');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x = 0, y = 0, tmr = 0, say = 0, n = 0;
+  const size = () => el.getBoundingClientRect();
+  const free = first => {
+    const hr = { width: home.clientWidth, height: Math.max(home.clientHeight, home.scrollHeight), left: home.getBoundingClientRect().left, top: home.getBoundingClientRect().top }, card = (document.querySelector('.home-card') || home).getBoundingClientRect(), r = size(), pad = 24;
+    const box = { l: card.left - hr.left - r.width - pad, r: card.right - hr.left + pad, t: card.top - hr.top + home.scrollTop - r.height - pad, b: card.bottom - hr.top + home.scrollTop + pad };
+    for (let i = 0; i < 40; i++) {
+      const tx = 8 + Math.random() * Math.max(1, hr.width - r.width - 16), ty = 40 + Math.random() * Math.max(1, hr.height - r.height - 56);
+      const inBox = (px, py) => px > box.l && px < box.r && py > box.t && py < box.b;
+      let clear = !inBox(tx, ty) && !(first && ty < box.t && hr.height - box.b > r.height + 40);
+      for (let k = 1; clear && !first && !inBox(x, y) && k < 24; k++) clear = !inBox(x + (tx - x) * k / 24, y + (ty - y) * k / 24);
+      if (clear) return [tx, ty];
+    }
+    return [x, y];
+  };
+  const talk = (txt, ms) => { clearTimeout(say); bub.textContent = txt; el.classList.toggle('below', y < 60); el.classList.add('talk'); say = setTimeout(() => el.classList.remove('talk'), ms || 2600); };
+  const place = (nx, ny, dur) => { el.style.transitionDuration = (dur || 0) + 'ms'; el.style.transform = 'translate(' + nx + 'px,' + ny + 'px)'; x = nx; y = ny; };
+  const step = () => {
+    if (!el.isConnected) return;
+    const [tx, ty] = free(), dist = Math.hypot(tx - x, ty - y), dur = Math.max(900, dist / 0.11);
+    img.classList.toggle('flip', tx < x);
+    el.classList.add('walk'); place(tx, ty, dur);
+    tmr = setTimeout(() => {
+      if (!el.isConnected) return;
+      el.classList.remove('walk');
+      if (n++ % 2 === 0) talk(MASCOT_LINES[Math.floor(Math.random() * MASCOT_LINES.length)]);
+      tmr = setTimeout(step, 1800 + Math.random() * 1800);
+    }, dur);
+  };
+  el.addEventListener('click', () => { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); talk('일루민스터디 대표 윤상일이라능', 2200); });
+  setTimeout(() => {
+    if (!el.isConnected) return;
+    const [sx, sy] = free(true); place(sx, sy, 0);
+    setTimeout(() => talk('안녕! 일루민스터디 대표 윤상일이라능', 3000), 400);
+    if (!still) tmr = setTimeout(step, 3400);
+  }, 350);
+}
 /* ---------- 대문 ---------- */
 const FEATS = [
   ['학생 프로필', '이름을 검색하면 연락처, 출신중, 담당 멘토, 진로가 한 화면에 뜹니다.'],
@@ -421,7 +484,10 @@ const isAdminId = id => !!id && st.adminIds.has(id);
 const isOut = id => st.outIds.has(id) && !(st.isOwner && id === st.uid);
 const approved = () => !!st.fbUser && (st.isOwner || (st.approvedIds.has(st.uid) && !isOut(st.uid)));
 const signedIn = () => approved() && !!myMentor();
-const isAdmin = () => signedIn() && (st.isOwner || isAdminId(st.uid));
+/* 경영진: admins/execs. 경영진 본인과 소유자에게만 보이고, 다른 사람에게는 일반 멘토처럼 보인다 */
+const isExecId = id => !!id && st.execIds.has(id);
+const isExec = () => signedIn() && (st.isOwner || isExecId(st.uid));
+const isAdmin = () => signedIn() && (st.isOwner || isAdminId(st.uid) || isExecId(st.uid));
 const mref = id => st.db.doc('mentors/' + id);
 const blankJoin = () => ({ name: '', phone: '', email: '', pw: '', pw2: '' });
 function pwMsg() {
@@ -499,13 +565,12 @@ const home = {
   mount() {
     $('#main').replaceChildren(h('div', { class: 'home' },
       h('div', { class: 'blobs', 'aria-hidden': 'true' }, h('i', { class: 'v1' }), h('i', { class: 'b1' }), h('i', { class: 'v2' }), h('i', { class: 'b2' })),
-      h('div', { class: 'home-in' },
-        h('div', { class: 'home-top' }, h('span', { class: 'logo', role: 'img', 'aria-label': 'illumine' }), h('span', { class: 'muted small' }, '모의면접 멘토링 내부용')),
-        h('h1', { class: 'hero' }, '일루민스터디 통합행정시스템'),
-        h('p', { class: 'lead' }, '모의면접 멘토링에 필요한 학생 정보를 한곳에서 찾고 기록합니다.'),
-        h('div', { class: 'home-grid' },
-          h('ol', { class: 'feats' }, FEATS.map(([t, d], i) => h('li', null, h('span', { class: 'fn num' }, String(i + 1).padStart(2, '0')), h('div', null, h('b', null, t), h('span', { class: 'd' }, d))))),
+      h('div', { class: 'home-in center' },
+        h('div', { class: 'home-card' },
+          h('h1', { class: 'home-logo' }, h('span', { class: 'logo', role: 'img', 'aria-label': 'illumine' })),
+          h('div', { class: 'home-sub' }, '통합행정시스템'),
           h('div', { id: 'join' })))));
+    mascot();
   },
   update() {
     const box = $('#join'); if (!box) return;
@@ -604,9 +669,9 @@ const dash = {
           h('div', { class: 'empty' }, st.loaded.sessions ? '이후 일정이 없어요.' : ''), { body: 'flush', foot: '일정을 누르면 그 날의 출석부로 가요.' })),
       h('div', { class: 'two' },
         panel('멘토별', null, h('table', { class: 't' },
-          h('thead', null, h('tr', null, h('th', null, '멘토'), h('th', null, '멘티'), h('th', null, '최종 합격'), h('th', null, '피드백지'))),
+          h('thead', null, h('tr', null, h('th', null, '멘토'), h('th', null, '멘티'), h('th', null, '최종 합격'), h('th', null, '피드백지 완료'))),
           h('tbody', null, Object.keys(byM).sort((a, b) => a.localeCompare(b, 'ko')).map(k => h('tr', null, h('td', null, k), h('td', { class: 'num' }, byM[k].length),
-            h('td', { class: 'num' }, byM[k].filter(s => s.rf === '합격').length), h('td', { class: 'num' }, st.feedback.filter(x => byM[k].some(s => s.id === x.student)).length))))), { body: 'flush' }),
+            h('td', { class: 'num' }, byM[k].filter(s => s.rf === '합격').length), h('td', { class: 'num' }, byM[k].filter(s => sheetState(s.id) === '완료').length + ' / ' + byM[k].length))))), { body: 'flush' }),
         panel('진로 분야별', null, h('table', { class: 't' },
           h('thead', null, h('tr', null, h('th', null, '분야'), h('th', null, '인원'))),
           h('tbody', null, Object.entries(byF).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('tr', null, h('td', null, k), h('td', { class: 'num' }, v))))), { body: 'flush' })),
@@ -689,12 +754,83 @@ const mine = {
     box.replaceChildren(...(rows.length ? rows.map(s => h('button', { type: 'button', class: 'row', role: 'option', 'aria-selected': String(s.id === st.sel), onclick: () => { st.mOpen = true; st.sel = s.id; ls.set('sel', s.id); st.tDraft = st.qDraft = st.fDraft = null; mine.update(); mview(); } },
         h('span', { class: 'nm' }, nm(s)),
         h('span', { class: 'chips' }, !st.essayHas.has(s.id) && chip('자소서 미제출', 'warn')),
-        h('span', { class: 'sub' }, ['녹취 ' + n(st.transcripts, s.id), '문항 ' + n(st.questions, s.id), '피드백 ' + n(st.feedback, s.id), s.school].filter(Boolean).join(' · ')))) :
+        h('span', { class: 'sub' }, ['녹취 ' + n(st.transcripts, s.id), '문항 ' + n(st.questions, s.id), '피드백지 ' + sheetState(s.id), s.school].filter(Boolean).join(' · ')))) :
       [h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요. 학생 프로필의 담당 멘토 칸이 내 이름인 학생이 여기 보여요.' : '')]));
     if (rows.length) students.detail(); else { const d = $('#detail'); if (d) d.replaceChildren(h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요.' : '불러오는 중…')); }
   }
 };
 
+const SHEET_KEYS = ['half', 'real', 'q1', 'q2'];
+const localTime = iso => { if (!iso) return ''; const d = new Date(iso), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] != null).map(k => [k, o[k]]));
+function sheetState(id) { const x = st.sheets.get(id); if (!x) return '미작성'; const n = SHEET_KEYS.filter(k => (x[k] || '').trim()).length; return n === SHEET_KEYS.length ? '완료' : n ? '일부' : '미작성'; }
+function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector('script[data-src="' + src + '"]')) return ok(); const e = document.createElement('script'); e.src = src; e.dataset.src = src; e.onload = ok; e.onerror = no; document.head.append(e); }); }
+async function exportSheets() {
+  try { if (!window.XLSX) await loadScript('xlsx.js'); } catch { toast('엑셀 기능을 불러오지 못했어요'); return; }
+  const X = window.XLSX, act = st.students.filter(s => s.status !== 'excluded').sort((a, b) => (a.mentor || '힣').localeCompare(b.mentor || '힣', 'ko') || a.name.localeCompare(b.name, 'ko'));
+  const head = ['순번', '이름', '번호', '담당 멘토', '진행 방식', '전형', '출신 중학교', '장래희망', '작성 상태', '하프 모의고사 피드백', '실전 모의고사 피드백', '개별문항 1', '개별문항 2', '마지막 작성자', '마지막 저장'];
+  const rows = act.map((s, i) => { const x = st.sheets.get(s.id) || {};
+    return [i + 1, s.name, s.num || '', s.mentor || '', s.mode || '', s.track || '', s.school || '', s.career || s.applied || '', sheetState(s.id), x.half || '', x.real || '', x.q1 || '', x.q2 || '', x.author || '', localTime(x.updatedAt)]; });
+  const ws = X.utils.aoa_to_sheet([head, ...rows]);
+  ws['!cols'] = [5, 8, 7, 9, 9, 6, 14, 16, 8, 60, 60, 45, 45, 10, 16].map(w => ({ wch: w }));
+  ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: head.length - 1 } }) };
+  ws['!freeze'] = { xSplit: 2, ySplit: 1 };
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, '피드백지');
+  X.writeFile(wb, '일루민_피드백지_' + today().replace(/-/g, '') + '.xlsx');
+  toast(rows.length + '명의 피드백지를 엑셀로 내보냈어요');
+}
+async function exportAllXlsx() {
+  try { if (!window.XLSX) await loadScript('xlsx.js'); } catch { toast('엑셀 기능을 불러오지 못했어요'); return; }
+  toast('내보낼 자료를 모으고 있어요…');
+  let essays = new Map();
+  try { const q = await st.db.collection('essays').get(); essays = new Map(q.docs.map(d => [d.id, d.data() || {}])); } catch { toast('자소서를 불러오지 못했어요'); return; }
+  const X = window.XLSX, wb = X.utils.book_new(), byName = (a, b) => a.name.localeCompare(b.name, 'ko');
+  const add = (name, head, rows, cols) => { const ws = X.utils.aoa_to_sheet([head, ...rows]); ws['!cols'] = cols.map(w => ({ wch: w })); if (rows.length) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: head.length - 1 } }) }; X.utils.book_append_sheet(wb, ws, name); };
+  const all = st.students.slice().sort(byName), act = all.filter(s => s.status !== 'excluded'), sname = id => { const s = stu(id); return s ? s.name + (s.num || '') : id; };
+  // 1. 학생 명단
+  add('학생 명단', ['이름', '번호', '상태', '담당 멘토', '진행 방식', '전형', '학생 연락처', '보호자 연락처', '이메일', '출신 중학교', '진로 분야', '장래희망', '신청 때 적은 진로', '희망 전공·경로', '1차 결과', '최종 결과', '메모'],
+    all.map(s => [s.name, s.num || '', s.status === 'excluded' ? '제외' : '참여', s.mentor || '', s.mode || '', s.track || '', s.phone || '', s.guardianPhone || '', s.email || '', s.school || '', s.field || '', s.career || '', s.applied || '', s.major || '', s.r1 || '', s.rf || '', s.memo || '']),
+    [8, 6, 5, 8, 9, 6, 14, 14, 24, 14, 14, 18, 18, 24, 7, 7, 30]);
+  // 2. 멘토·멘티
+  const names = mentors(), md = new Map(st.mentorDocs.map(m => [m.name, m]));
+  add('멘토·멘티', ['담당 멘토', '멘토 연락처', '멘토 이메일', '멘티 수', '멘티 명단'],
+    [...names, '미배정'].map(m => { const ms = act.filter(s => (s.mentor || '미배정') === m), d = md.get(m) || {}; return [m, d.phone || '', d.email || '', ms.length, ms.map(s => s.name + (s.num || '')).join(', ')]; }).filter(r => r[3] || r[0] !== '미배정'),
+    [9, 14, 24, 7, 80]);
+  // 3. 출석부 (학생 × 일정)
+  const ses = st.sessions.slice(), att = [...st.att.values()], inAtt = new Set(att.map(a => a.student));
+  const rowsA = all.filter(s => s.status !== 'excluded' || inAtt.has(s.id)).map(s => { const cells = ses.map(x => (st.att.get(x.id + '__' + s.id) || {}).status || ''); return [s.name, s.num || '', s.mentor || '', ...cells, cells.filter(v => v === '출석' || v === '지각').length + ' / ' + cells.filter(Boolean).length]; });
+  add('출석부', ['이름', '번호', '담당 멘토', ...ses.map(x => fdate(x.date) + ' ' + [x.kind, x.label].filter(Boolean).join(' ')), '출석/배정'], rowsA, [8, 6, 8, ...ses.map(() => 12), 9]);
+  // 4. 일정
+  add('일정', ['일자', '종류', '이름', '시간', '담당자', '배정', '출석', '지각', '결석'],
+    ses.map(x => { const a = att.filter(v => v.session === x.id), c = k => a.filter(v => v.status === k).length; return [x.date, x.kind || '', x.label || '', x.time || '', (x.staff || '').replace(/\n/g, ' / '), a.length, c('출석'), c('지각'), c('결석')]; }),
+    [11, 6, 12, 12, 60, 6, 6, 6, 6]);
+  // 5. 자기소개서
+  add('자기소개서', ['이름', '번호', '담당 멘토', '1번 문항', '1번 글자 수', '2번 문항', '2번 글자 수', '3번 문항', '3번 글자 수'],
+    all.map(s => { const e = essays.get(s.id) || {}, sec = e.sections || [], c = t => (t || '').replace(/\s/g, '').length; return [s.name, s.num || '', s.mentor || '', sec[0] || '', sec[0] ? c(sec[0]) : '', sec[1] || '', sec[1] ? c(sec[1]) : '', sec[2] || '', sec[2] ? c(sec[2]) : '']; }).filter(r => r[3] || r[5] || r[7]),
+    [8, 6, 8, 70, 8, 70, 8, 60, 8]);
+  // 6. 피드백지
+  add('피드백지', ['이름', '번호', '담당 멘토', '작성 상태', '하프 모의고사 피드백', '실전 모의고사 피드백', '개별문항 1', '개별문항 2', '마지막 작성자', '마지막 저장'],
+    act.map(s => { const x = st.sheets.get(s.id) || {}; return [s.name, s.num || '', s.mentor || '', sheetState(s.id), x.half || '', x.real || '', x.q1 || '', x.q2 || '', x.author || '', localTime(x.updatedAt)]; }),
+    [8, 6, 8, 8, 60, 60, 45, 45, 10, 16]);
+  // 7. 개별문항
+  add('개별문항', ['이름', '번호', '회차', '영역', '인용 어구', '문항', '메모', '출제자', '출제일'],
+    st.questions.slice().sort((a, b) => sname(a.student).localeCompare(sname(b.student), 'ko')).map(q => { const s = stu(q.student) || {}; return [s.name || '', s.num || '', q.round || '', q.area || '', q.quote || '', q.text || '', q.memo || '', q.author || '', localTime(q.createdAt)]; }),
+    [8, 6, 8, 12, 24, 70, 30, 8, 16]);
+  // 8. 녹취록
+  add('녹취록', ['이름', '번호', '면접 일자', '회차', '등록자', '녹취 내용'],
+    st.transcripts.slice().sort((a, b) => sname(a.student).localeCompare(sname(b.student), 'ko') || (a.date || '').localeCompare(b.date || '')).map(t => { const s = stu(t.student) || {}; return [s.name || '', s.num || '', t.date || '', t.round || '', t.author || '', t.text || '']; }),
+    [8, 6, 11, 8, 8, 100]);
+  X.writeFile(wb, '일루민_전체자료_' + today().replace(/-/g, '') + '.xlsx');
+  toast('8개 시트로 내보냈어요');
+}
+function sheetPanel() {
+  const act = st.students.filter(s => s.status !== 'excluded'), c = k => act.filter(s => sheetState(s.id) === k).length;
+  return panel('엑셀로 내보내기', null, h('div', { class: 'bar' },
+      h('button', { class: 'btn pri', type: 'button', onclick: exportSheets }, '피드백지만 내보내기'),
+      h('button', { class: 'btn', type: 'button', onclick: exportAllXlsx }, '전체 자료 내보내기'),
+      chip('완료 ' + c('완료'), 'ok'), chip('일부 ' + c('일부'), 'warn'), chip('미작성 ' + c('미작성'))),
+    { foot: '피드백지만 내보내기: 참여 학생 전원의 하프·실전 피드백, 개별문항 1·2. 전체 자료 내보내기: 학생 명단, 멘토·멘티, 출석부, 일정, 자기소개서, 피드백지, 개별문항, 녹취록을 시트 8개로 한 파일에. 학생 개인정보가 들어 있으니 공유에 주의해 주세요.' });
+}
 /* ---------- 학생 ---------- */
 function filtered() {
   const f = st.f, q = f.q.trim(), qd = q.replace(/\D/g, '');
@@ -760,7 +896,7 @@ const students = {
     const s = stu(st.sel);
     if (!s) { box.replaceChildren(h('div', { class: 'empty' }, !st.loaded.students ? '불러오는 중…' : st.view === 'mine' ? '왼쪽에서 멘티를 골라 주세요.' : '왼쪽에서 학생을 고르거나, 위 검색창에 이름을 입력해 주세요.')); return; }
     const r = resLabel(s), body = h('div', { id: 'tabbody' });
-    const nQ = st.questions.filter(x => x.student === s.id).length, nF = st.feedback.filter(x => x.student === s.id).length, nT = st.transcripts.filter(x => x.student === s.id).length;
+    const nQ = st.questions.filter(x => x.student === s.id).length, nF = sheetState(s.id), nT = st.transcripts.filter(x => x.student === s.id).length;
     const myAtt = [...st.att.values()].filter(a => a.student === s.id);
     box.replaceChildren(h('div', { class: 'wrap' },
       h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록'), 
@@ -772,7 +908,7 @@ const students = {
         tile('장래희망', s.career || s.applied || '미입력', s.major || (s.career && s.applied ? '신청 때: ' + s.applied : ' '), true),
         tile('출석', myAtt.filter(a => a.status === '출석' || a.status === '지각').length + ' / ' + myAtt.length, '녹취록 ' + nT + ' · 개별문항 ' + nQ + ' · 피드백지 ' + nF)),
       h('div', { class: 'seg tabs', role: 'tablist' }, TABS.map(([k, l]) =>
-        h('button', { type: 'button', role: 'tab', 'aria-selected': String(st.tab === k), onclick: () => { st.tab = k; ls.set('tab', k); students.detail(); } }, l + (k === 'q' && nQ ? ' ' + nQ : k === 'fb' && nF ? ' ' + nF : k === 'tr' && nT ? ' ' + nT : '')))),
+        h('button', { type: 'button', role: 'tab', 'aria-selected': String(st.tab === k), onclick: () => { st.tab = k; ls.set('tab', k); students.detail(); } }, l + (k === 'q' && nQ ? ' ' + nQ : k === 'fb' && nF !== '미작성' ? ' · ' + nF : k === 'tr' && nT ? ' ' + nT : '')))),
       body));
     tabs[st.tab](s, body);
   }
@@ -918,30 +1054,30 @@ const tabs = {
           h('div', { class: 'empty' }, '아직 출제한 개별문항이 없어요.'), { body: 'items' }))));
   },
   fb(s, box) {
-    const list = st.feedback.filter(x => x.student === s.id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
-    if (!st.fDraft || st.fDraft.student !== s.id) st.fDraft = { student: s.id, id: null, date: today(), round: '', mentor: st.me || '', common: '', indiv: '', attitude: '', overall: '' };
-    if (!st.fDraft.id) st.fDraft.mentor = st.me || '';
-    const d = st.fDraft, inp = (k, props) => h(props && props.rows ? 'textarea' : 'input', Object.assign({ class: 'in', id: 'fb-' + k, value: d[k] || '', oninput: e => { d[k] = e.target.value; } }, props || {}));
-    const PARTS = [['common', '공통문항'], ['indiv', '개별문항'], ['attitude', '태도·전달력'], ['overall', '총평·다음 과제']];
-    box.replaceChildren(h('div', { class: 'stack' },
-      panel(d.id ? '피드백지 고치기' : '피드백지 작성', null, h('form', { class: 'stack', onsubmit: async e => {
-          e.preventDefault(); if (!PARTS.some(([k]) => (d[k] || '').trim())) { toast('피드백 내용을 한 칸 이상 적어 주세요'); return; }
-          const body = { student: s.id, date: d.date, round: (d.round || '').trim(), mentor: (d.mentor || '').trim(), createdAt: d.createdAt || new Date().toISOString() };
-          PARTS.forEach(([k]) => { body[k] = (d[k] || '').trim(); });
-          const id = d.id || newId('f');
-          if (await write(() => st.db.doc('feedback/' + id).set(body), d.id ? '피드백지를 고쳤어요' : '피드백지를 저장했어요')) { st.fDraft = null; schedule(); }
-        } },
-        h('div', { class: 'grid3' }, field('일자', inp('date', { type: 'date' })), field('회차', inp('round', { placeholder: '예: 하프, 실전', list: 'dl-round2' })), field('작성 멘토', inp('mentor', { readonly: true, title: '로그인한 이름으로 고정돼요' }))),
-        datalist('dl-round2', rounds()),
-        h('div', { class: 'grid2' }, PARTS.map(([k, l]) => field(l, inp(k, { rows: 4 })))),
-        h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, d.id ? '고친 내용 저장' : '저장'),
-          d.id && h('button', { class: 'btn', type: 'button', onclick: () => { st.fDraft = null; students.detail(); } }, '취소')))),
-      panel('작성한 피드백지 ' + list.length, null, list.length ? list.map(x => h('div', { class: 'item stack' },
-        h('div', { class: 'bar' }, h('b', { class: 'num', style: 'font-weight:500;font-size:15px' }, fdate(x.date)), x.round && chip(x.round, 'acc'), x.mentor && chip(x.mentor + ' 멘토'), h('span', { class: 'sp' }),
-          h('button', { class: 'btn sm', type: 'button', onclick: () => { st.fDraft = Object.assign({}, x); students.detail(); $('#detail').scrollTop = 0; } }, '고치기'),
-          confirmBtn('삭제', () => write(() => st.db.doc('feedback/' + x.id).delete(), '삭제했어요'))),
-        h('div', { class: 'grid2' }, PARTS.filter(([k]) => x[k]).map(([k, l]) => h('div', null, h('div', { class: 'pt' }, l), h('div', { class: 'pre', style: 'margin-top:4px' }, x[k])))))) :
-        h('div', { class: 'empty' }, '아직 작성한 피드백지가 없어요.'), { body: 'items' })));
+    const saved = st.sheets.get(s.id) || {};
+    if (!st.fDraft || st.fDraft.student !== s.id || (!st.fDraft.dirty && st.fDraft.at !== saved.updatedAt))
+      st.fDraft = Object.assign({ student: s.id, half: '', real: '', q1: '', q2: '' }, pick(saved, SHEET_KEYS), { at: saved.updatedAt, dirty: false });
+    const d = st.fDraft, myQ = st.questions.filter(x => x.student === s.id);
+    const inp = (k, rows, ph) => h('textarea', { class: 'in', id: 'fb-' + k, rows, placeholder: ph, value: d[k] || '', oninput: e => { d[k] = e.target.value; d.dirty = true; } });
+    const fromQ = k => myQ.length ? h('select', { class: 'in sm-sel', 'aria-label': '출제한 문항에서 불러오기', onchange: e => { const x = myQ.find(q => q.id === e.target.value); if (x) { d[k] = x.text; d.dirty = true; students.detail(); } } },
+      h('option', { value: '' }, '개별문항 탭에서 불러오기'), myQ.map(x => h('option', { value: x.id }, (x.text || '').slice(0, 40)))) : null;
+    const save = async () => {
+      if (!SHEET_KEYS.some(k => (d[k] || '').trim())) { toast('한 칸 이상 적어 주세요'); return; }
+      const now = new Date().toISOString(), body = { student: s.id, author: st.me || '', updatedAt: now, createdAt: saved.createdAt || now };
+      SHEET_KEYS.forEach(k => { body[k] = (d[k] || '').trim(); });
+      if (await write(() => st.db.doc('sheets/' + s.id).set(body), '피드백지를 저장했어요')) { d.dirty = false; d.at = now; schedule(); }
+    };
+    const stt = sheetState(s.id);
+    box.replaceChildren(h('div', { class: 'two' },
+      h('div', { class: 'sticky' }, essayView(s, true)),
+      panel('피드백지', chip(stt, stt === '완료' ? 'ok' : stt === '일부' ? 'warn' : ''), h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); save(); } },
+        field('하프 모의고사 피드백', inp('half', 8, '하프 모의면접에서 본 강점, 고칠 점, 다음에 연습할 것')),
+        field('실전 모의고사 피드백', inp('real', 8, '실전 모의면접에서 본 강점, 고칠 점, 최종 점검 사항')),
+        h('div', { class: 'pt', style: 'margin-top:4px' }, '개별문항 2문항'),
+        h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'bar' }, h('b', { style: 'font-weight:500' }, '개별문항 1'), h('span', { class: 'sp' }), fromQ('q1')), inp('q1', 4, '자기소개서 어구를 인용한 개별문항')),
+        h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'bar' }, h('b', { style: 'font-weight:500' }, '개별문항 2'), h('span', { class: 'sp' }), fromQ('q2')), inp('q2', 4, '자기소개서 어구를 인용한 개별문항')),
+        h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), d.dirty && h('span', { class: 'muted small' }, '저장하지 않은 내용이 있어요'))),
+        { foot: saved.updatedAt ? '마지막 저장 · ' + (saved.author || '') + ' · ' + localTime(saved.updatedAt).slice(5).replace('-', '.') : '학생 한 명당 피드백지 하나예요. 하프·실전이 끝날 때마다 이어서 채우고 저장해 주세요.' })));
   }
 };
 function setAtt(sessionId, studentId, status) {
@@ -1037,13 +1173,18 @@ function parseBulk(text) {
 }
 const TEMP_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
 function accounts() {
-  const own = m => m.id === st.uid && st.isOwner, out = m => isOut(m.id) && !own(m), ok = m => own(m) || (st.approvedIds.has(m.id) && !out(m)), wait = m => !ok(m) && !out(m);
+  const own = m => m.id === st.ownerId || (m.id === st.uid && st.isOwner), out = m => isOut(m.id) && !own(m), ok = m => own(m) || (st.approvedIds.has(m.id) && !out(m)), wait = m => !ok(m) && !out(m);
   const rank = m => wait(m) ? 0 : out(m) ? 2 : 1;
   const all = st.mentorDocs.slice().sort((a, b) => rank(a) - rank(b) || (a.name || '').localeCompare(b.name || '', 'ko'));
   /* 승인·관리자·탈퇴는 admins/list 한 칸에 있고 소유자 계정만 쓸 수 있다 */
-  const save = (ch, msg) => write(() => st.db.doc('admins/list').set(Object.assign({ approved: [...st.approvedIds], admins: [...st.adminIds], out: [...st.outIds] }, ch)), msg);
+  const save = (ch, msg) => write(() => st.db.doc('admins/list').set(Object.assign({ owner: st.ownerId || st.uid, approved: [...st.approvedIds], admins: [...st.adminIds], out: [...st.outIds] }, ch)), msg);
   const without = (set, id) => [...set].filter(v => v !== id);
-  const acts = m => own(m) ? [] : wait(m) ?
+  /* 경영진 명단: 소유자는 넣고 빼기, 경영진은 넣기만 (저장소 규칙도 같음) */
+  const saveExecs = (ids, msg) => write(() => st.db.doc('admins/execs').set({ ids }), msg);
+  const execBtn = m => !ok(m) || own(m) ? null : isExecId(m.id) ?
+      (st.isOwner ? confirmBtn('경영진 해제', () => saveExecs(without(st.execIds, m.id), m.name + ' 멘토의 경영진 권한을 지웠어요')) : null) :
+      h('button', { class: 'btn sm', type: 'button', onclick: () => saveExecs([...st.execIds, m.id], m.name + ' 멘토를 경영진으로 등록했어요') }, '경영진 등록');
+  const acts = m => !st.isOwner ? [execBtn(m)] : own(m) ? [] : wait(m) ?
     [h('button', { class: 'btn sm pri', type: 'button', onclick: () => save({ approved: [...st.approvedIds, m.id], out: without(st.outIds, m.id) }, m.name + ' 멘토를 승인했어요') }, '승인'),
      confirmBtn('거절', () => save({ out: [...st.outIds, m.id] }, m.name + ' 멘토의 가입을 거절했어요'))] :
     out(m) ?
@@ -1051,16 +1192,17 @@ function accounts() {
      confirmBtn('기록 삭제', async () => { if (await write(() => mref(m.id).delete(), m.name + ' 멘토 기록을 삭제했어요')) save({ out: without(st.outIds, m.id), approved: without(st.approvedIds, m.id), admins: without(st.adminIds, m.id) }); })] :
     [h('button', { class: 'btn sm', type: 'button', onclick: () => { const on = st.adminIds.has(m.id); save({ admins: on ? without(st.adminIds, m.id) : [...st.adminIds, m.id] }, m.name + (on ? ' 멘토의 관리자 권한을 뺐어요' : ' 멘토를 관리자로 지정했어요')); } }, st.adminIds.has(m.id) ? '관리자 해제' : '관리자 지정'),
      m.provider !== 'google' && m.email && confirmBtn('재설정 메일', async () => { try { await window.fbx.resetMail(m.email); toast(m.name + ' 멘토에게 비밀번호 재설정 메일을 보냈어요'); } catch (e) { fail(e); } }),
-     confirmBtn('탈퇴 처리', () => save({ out: [...st.outIds, m.id], admins: without(st.adminIds, m.id), approved: without(st.approvedIds, m.id) }, m.name + ' 멘토를 탈퇴 처리했어요'))];
+     execBtn(m),
+     confirmBtn('탈퇴 처리', async () => { if (await save({ out: [...st.outIds, m.id], admins: without(st.adminIds, m.id), approved: without(st.approvedIds, m.id) }, m.name + ' 멘토를 탈퇴 처리했어요') && isExecId(m.id)) saveExecs(without(st.execIds, m.id)); })];
   const nWait = all.filter(wait).length;
   return panel('멘토 계정 ' + all.filter(ok).length + (nWait ? ' · 승인 대기 ' + nWait : ''), null,
     h('table', { class: 't' },
-      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '전화번호'), h('th', null, '이메일'), h('th', null, '가입일'), st.isOwner && h('th', null, '관리'))),
+      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '전화번호'), h('th', null, '이메일'), h('th', null, '가입일'), (st.isOwner || isExec()) && h('th', null, '관리'))),
       h('tbody', null, all.map(m => h('tr', null,
-        h('td', null, h('div', { class: 'chips' }, h('b', { style: 'font-weight:500' }, m.name), m.id === st.uid && chip('나'), own(m) ? chip('소유자', 'acc') : wait(m) ? chip('승인 대기', 'warn') : out(m) ? chip('탈퇴', 'bad') : isAdminId(m.id) && chip('관리자', 'acc'), m.provider === 'google' && chip('구글'))),
+        h('td', null, h('div', { class: 'chips' }, h('b', { style: 'font-weight:500' }, m.name), m.id === st.uid && chip('나'), own(m) ? chip('소유자', 'acc') : wait(m) ? chip('승인 대기', 'warn') : out(m) ? chip('탈퇴', 'bad') : [isExec() && isExecId(m.id) && chip('경영진', 'acc'), isAdminId(m.id) && chip('관리자', 'acc')], m.provider === 'google' && chip('구글'))),
         h('td', { class: 'muted num' }, m.phone || ''), h('td', { class: 'muted' }, m.email || ''), h('td', { class: 'muted num' }, (m.joinedAt || '').slice(0, 10)),
-        st.isOwner && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, acts(m))))))),
-    { body: 'flush', foot: st.isOwner ? '새로 가입한 멘토는 승인해야 학생 정보를 볼 수 있어요. 탈퇴 처리한 계정은 로그인해도 아무것도 볼 수 없어요. 재설정 메일은 가입한 이메일로 비밀번호를 새로 정하는 링크를 보내요.' : '승인, 관리자 지정, 탈퇴 처리는 소유자 계정에서만 할 수 있어요.' });
+        (st.isOwner || isExec()) && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, acts(m))))))),
+    { body: 'flush', foot: st.isOwner ? '새로 가입한 멘토는 승인해야 학생 정보를 볼 수 있어요. 탈퇴 처리한 계정은 로그인해도 아무것도 볼 수 없어요. 재설정 메일은 가입한 이메일로 비밀번호를 새로 정하는 링크를 보내요.' : (isExec() ? '경영진은 새 경영진을 등록할 수 있어요. 경영진 해제와 승인, 관리자 지정, 탈퇴 처리는 소유자 계정에서만 할 수 있어요. 경영진 표시는 경영진에게만 보여요.' : '승인, 관리자 지정, 탈퇴 처리는 소유자 계정에서만 할 수 있어요.') });
 }
 function dataPanel() {
   const imp = async e => {
@@ -1093,6 +1235,7 @@ const manage = {
     box.replaceChildren(h('div', { class: 'wrap stack' },
       h('div', { class: 'dhead' }, h('h1', null, '관리자')),
       accounts(), st.isOwner && dataPanel(),
+      sheetPanel(),
       h('div', { class: 'two' },
         panel('담임 멘토 명단', null, h('div', { class: 'stack' },
           h('div', { class: 'chips' }, ms.length ? ms.map(m => h('span', { class: 'chip acc' }, m, h('button', { type: 'button', class: 'link', style: 'text-decoration:none;color:var(--muted)', 'aria-label': m + ' 빼기', onclick: () => saveMentors(ms.filter(v => v !== m)) }, '×'))) : h('span', { class: 'muted' }, '아직 없어요.')),
@@ -1156,9 +1299,9 @@ window.addEventListener('hashchange', route);
 function syncMe() { const m = myMentor(); st.me = m && approved() ? m.name : ''; showMe(); }
 function showMe() {
   const ad = isAdmin();
-  $('#meName').textContent = st.me || '로그인 전'; $('#meAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#meRole').textContent = ad ? '관리자' : '멘토';
+  $('#meName').textContent = st.me || '로그인 전'; $('#meAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#meRole').textContent = typeof isExec === 'function' && isExec() && !st.isOwner ? '경영진' : ad ? '관리자' : '멘토';
   $('#adminLabel').hidden = !ad; $('#adminItem').hidden = !ad;
-  $('#mmeName').textContent = st.me || '로그인 전'; $('#mmeAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#mmeRole').textContent = ad ? '관리자' : '멘토';
+  $('#mmeName').textContent = st.me || '로그인 전'; $('#mmeAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#mmeRole').textContent = typeof isExec === 'function' && isExec() && !st.isOwner ? '경영진' : ad ? '관리자' : '멘토';
 }
 $('#outBtn').addEventListener('click', signOut);
 $('#mmeOut').addEventListener('click', () => { $('#mme').open = false; signOut(); });
@@ -1171,7 +1314,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTA
 let unsubs = [], dataOn = false;
 function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
 function resetData() {
-  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], essays: new Map(), essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
+  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), essays: new Map(), essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
 }
 function boot() {
   showMe(); route();
@@ -1188,6 +1331,7 @@ function boot() {
       sub('questions', st.db.collection('questions'), s => { st.questions = rows(s); });
       sub('feedback', st.db.collection('feedback'), s => { st.feedback = rows(s); });
       sub('transcripts', st.db.collection('transcripts'), s => { st.transcripts = rows(s); });
+      sub('sheets', st.db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
       sub('essays', st.db.collection('essays'), s => { st.essayHas = new Set(s.docs.filter(d => ((d.data() || {}).sections || []).some(v => (v || '').trim())).map(d => d.id)); });
       sub('mentors', st.db.collection('mentors'), s => { st.mentorDocs = rows(s).filter(m => m.name); syncMe(); });
       sub('config', st.db.doc('config/main'), d => { st.config = d.exists ? Object.assign({ mentors: [] }, d.data()) : { mentors: [] }; });
@@ -1195,11 +1339,13 @@ function boot() {
     fbx.onAuth(user => {
       stopAll(); resetData(); st.loaded = {};
       st.fbUser = user || null; st.uid = user ? user.uid : null; st.isOwner = fbx.isOwner(user); st.selfDoc = null;
-      st.approvedIds = new Set(); st.adminIds = new Set(); st.outIds = new Set();
+      st.approvedIds = new Set(); st.adminIds = new Set(); st.outIds = new Set(); st.execIds = new Set();
       st.uidDone = true;
       if (!user) { syncMe(); gateCheck(); update(); return; }
       sub('self', st.db.doc('mentors/' + user.uid), d => { st.selfDoc = d.exists ? d.data() : null; syncMe(); });
-      sub('admins', st.db.doc('admins/list'), d => { const v = d.exists ? d.data() || {} : {}; st.approvedIds = new Set(v.approved || []); st.adminIds = new Set(v.admins || []); st.outIds = new Set(v.out || []);
+      sub('execs', st.db.doc('admins/execs'), d => { st.execIds = new Set(d.exists ? (d.data() || {}).ids || [] : []); showMe(); });
+      sub('admins', st.db.doc('admins/list'), d => { const v = d.exists ? d.data() || {} : {}; st.approvedIds = new Set(v.approved || []); st.adminIds = new Set(v.admins || []); st.outIds = new Set(v.out || []); st.ownerId = v.owner || null;
+        if (st.isOwner && (v.owner !== user.uid || !st.approvedIds.has(user.uid))) st.db.doc('admins/list').set(Object.assign({}, v, { owner: user.uid, approved: [...new Set([...(v.approved || []), user.uid])] })).catch(() => {});
         if (approved()) dataSubs(); else if (dataOn) { location.reload(); return; }
         syncMe(); });
       update();
