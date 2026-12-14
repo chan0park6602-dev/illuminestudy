@@ -196,6 +196,30 @@ h1{font-size:24px;font-weight:500;margin:0;letter-spacing:-.01em}
 .stack{display:grid;gap:14px;min-width:0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.dgrid>.panel{margin:0;height:100%;box-sizing:border-box;display:flex;flex-direction:column}.dgrid>.panel>.pb{flex:1}
+.dgrid>.span2{grid-column:1/-1}
+.dgrid>.tlpanel>.pb{display:flex;flex-direction:column;justify-content:center}
+.dash .tiles{grid-template-columns:minmax(0,.7fr) minmax(0,.7fr) minmax(0,.5fr) minmax(0,.5fr);gap:18px}
+@media (max-width:1100px){.dash .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dgrid .kpi.dd>.pb{display:flex;flex-direction:column;justify-content:center}
+@media (max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.kpi .pb{padding:20px 22px}.kpi-b{display:flex;gap:20px;align-items:center}
+.kring{position:relative;flex:none;width:104px;height:104px;line-height:0}.kring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;line-height:1}.kring small{font-size:12px;margin-left:1px}
+.kpi-t{display:flex;flex-direction:column;gap:4px;min-width:0}.kpi-l{font-size:13px;font-weight:600;color:var(--muted)}
+.kpi-n{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.kpi-n small{font-size:14px;font-weight:500;color:var(--muted)}
+.kpi-s{font-size:12.5px;color:#b4471c;font-weight:500}.kpi-ok{font-size:13px;color:#1f9d63;font-weight:600}
+.kpi-miss{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}
+.mchip{border:1px solid #f1d4c4;background:#fff6f1;color:#9a3a12;border-radius:99px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}.mchip:hover{background:#ffe9dd}
+.dd-n{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1;margin:10px 0 14px;background:linear-gradient(90deg,#18171c,#6753e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dcells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.dc{height:34px;border-radius:8px;background:#f1eff6;display:grid;place-items:center;position:relative}.dc i{font-style:normal;font-size:11px;color:var(--muted);font-weight:600}
+.dc.past{background:#e3e0ec}.dc.past i{color:#aaa6b8}
+.dc.ses.half{box-shadow:inset 0 -3px 0 #a99cf3}.dc.ses.real{box-shadow:inset 0 -3px 0 #6753e6}
+.dc.now{background:#fff;outline:2px solid #e5484d;outline-offset:-2px}.dc.now i{color:#e5484d}
+.dc.goal{background:#18171c}.dc.goal i{color:#fff}
+.dd-lg{display:flex;gap:12px;margin-top:10px;font-size:11.5px;color:var(--muted)}.dd-lg span{display:flex;align-items:center;gap:5px}.lg{width:10px;height:10px;border-radius:3px;display:inline-block}.lg.half{background:#a99cf3}.lg.real{background:#6753e6}.lg.now{background:#fff;border:2px solid #e5484d;border-radius:50%;box-sizing:border-box}
+@media (max-width:640px){.kpi-b{gap:14px}.kring{width:84px;height:84px}.kring svg{width:84px;height:84px}.dd-n{font-size:38px}.dc{height:28px}.dc i{font-size:10px}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .span2{grid-column:1/-1}
 .tile .pb{padding:12px 14px}
@@ -227,6 +251,19 @@ table.t{width:100%;border-collapse:collapse}
 .essay p{margin:0 0 .7em;max-width:44em;line-height:1.85;white-space:pre-wrap;word-break:keep-all}
 .essay p:last-child{margin-bottom:0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.ivdash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+.ivdash .iv-essay{grid-row:span 2;position:sticky;top:0;max-height:calc(100vh - 210px);overflow:auto;border-radius:14px}
+.ivdash.wide{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr)}.ivdash.wide .iv-col{position:sticky;top:0;max-height:calc(100vh - 210px);overflow:auto;border-radius:14px}
+.ivdash.wide .iv-essay{grid-row:auto}
+@media (min-width:1001px){.split.ivwide{grid-template-columns:1fr}.split.ivwide>.side{display:none}}
+@media (max-width:1000px){.wide-tg{display:none}.ivdash,.ivdash.wide,.ivdash.half{grid-template-columns:1fr!important}.ivdash .iv-col{position:static!important;max-height:none!important}}
+.ivdash:not(.wide):not(.half) .cqpanel .pb{max-height:40vh;overflow:auto}
+.ivdash.half{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.ivdash.half .iv-col{position:sticky;top:0;max-height:calc(100vh - 210px);overflow:auto;border-radius:14px}
+.split.ivwide .wrap{max-width:none}
+.cq{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.7}
+.cq-h{font-size:12px;color:var(--muted);font-weight:500}.cq-i{font-size:12.5px;color:var(--muted)}
+.cq-p{display:grid;grid-template-columns:28px 1fr;gap:4px;color:#2f2d38}.cq-p b{color:var(--acc);font-weight:700}
+.cq-q{margin-top:2px;padding:12px 14px;border-radius:12px;background:#f1edff;border:1px solid #e1d9ff}.cq-q b{display:block;font-size:12px;color:#3a17c2;margin-bottom:4px}.cq-q div{white-space:pre-wrap;font-weight:600;color:#1d1a2b}
 .sticky{position:sticky;top:0;max-height:calc(100vh - 250px);overflow:auto;border-radius:14px}
 .quote{border-left:2px solid var(--acc);padding:1px 0 1px 10px;color:var(--muted);margin:8px 0}
 .txt{font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:keep-all}
@@ -340,6 +377,14 @@ table.t{width:100%;border-collapse:collapse}
 .ck input{width:16px;height:16px;accent-color:var(--acc);margin:0}.ck.fixed{opacity:.75;cursor:default}
 .ck.on{background:#efebff;color:#3a17c2}
 .rank{display:flex;flex-direction:column;gap:8px}
+.rk.wide{grid-template-columns:28px 80px 1fr 44px 92px}
+.two:has(>.panel .rank){align-items:start}
+.prog{display:grid;gap:8px;padding:12px 12px 2px}.prog:empty{display:none}.prog.two{grid-template-columns:1fr 1fr}
+.ring{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#f7f6fb;min-width:0}
+.ring-g{position:relative;flex:none;width:56px;height:56px;line-height:0}.ring-g b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1}.ring-g small{font-size:9px;font-weight:600}
+.ring-t{display:flex;flex-direction:column;gap:1px;min-width:0}.ring-t b{font-size:12.5px;font-weight:600;line-height:1.3}.ring-t span{font-size:13px;color:var(--ink)}.ring-t small{font-size:11px;color:var(--muted)}
+.ring.full{background:#eaf7f0}
+.prog.two .ring{flex-direction:column;align-items:flex-start;gap:8px}
 .rk{display:grid;grid-template-columns:28px 80px 1fr 44px 46px;gap:10px;align-items:center;font-size:14px}
 .rk-n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);font-size:12px;font-weight:600;color:var(--muted)}
 .rk.top .rk-n{background:var(--acc);color:#fff}.rk-m{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk b{text-align:right;font-weight:600}
@@ -729,7 +774,7 @@ function sesList() {
       return h('button', { type: 'button', class: 'sl' + (past ? ' past' : '') + (x.date === t ? ' today' : ''), onclick: () => openSession(x) },
         h('span', { class: 'sl-d num' }, fdate(x.date)), h('b', { class: 'tag s' }, x.kind || '일정'),
         h('span', { class: 'sl-m' }, [x.label, x.time].filter(Boolean).join(' · ') || ' '),
-        h('span', { class: 'sp' }), mine.length ? h('span', { class: 'me-role' }, mine.join(', ')) : null, h('span', { class: 'muted small num' }, past ? '끝남' : a + '명')); })) :
+        h('span', { class: 'sp' }), (mr => mr.length ? h('span', { class: 'me-role' }, mr.join(', ')) : null)(mine.filter(r => !r.includes('면접관'))), h('span', { class: 'muted small num' }, past ? '끝남' : a + '명')); })) :
       h('div', { class: 'empty' }, st.loaded.sessions ? '등록된 일정이 없어요.' : ''));
 }
 /* 공지사항: 관리자·경영진·소유자가 쓰고, 모두가 홈에서 봄 */
@@ -763,6 +808,36 @@ function noticePanel() {
       list.length ? h('div', { class: 'nlist' }, shown.map(item)) : (!d ? h('div', { class: 'empty' }, st.loaded.notices ? '아직 공지가 없어요.' : '') : null),
       list.length > 4 ? h('button', { class: 'link small', type: 'button', onclick: () => { st.nAll = !st.nAll; dash.update(); } }, st.nAll ? '접기' : '이전 공지 ' + (list.length - 4) + '개 더 보기') : null));
 }
+/* 홈 인포그래픽: 자소서 수합률 · 실제 면접 D-day */
+function kpiRow(act) {
+  const t = today(), sub = act.filter(s => st.essayHas.has(s.id)), miss = act.filter(s => !st.essayHas.has(s.id));
+  const p = act.length ? Math.round(sub.length / act.length * 100) : 0, R = 40, C = 2 * Math.PI * R;
+  const g = document.createElement('span'); g.className = 'kring';
+  g.innerHTML = '<svg viewBox="0 0 100 100" width="104" height="104"><circle cx="50" cy="50" r="' + R + '" fill="none" stroke="#ebe8f4" stroke-width="10"/><circle cx="50" cy="50" r="' + R + '" fill="none" stroke="' + (p >= 100 ? '#1f9d63' : 'url(#kgr)') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * p / 100) + ' ' + C + '" transform="rotate(-90 50 50)"/><defs><linearGradient id="kgr" x1="0" x2="1"><stop offset="0" stop-color="#8f7ff0"/><stop offset="1" stop-color="#6753e6"/></linearGradient></defs></svg><b class="num">' + p + '<small>%</small></b>';
+  const dl = ADM.find(e => e.t === '자기소개서 제출'), dlN = dl ? Math.round((new Date(dl.e + 'T00:00:00') - new Date(t + 'T00:00:00')) / 864e5) : null;
+  const essayCard = h('section', { class: 'panel kpi' }, h('div', { class: 'pb kpi-b' }, g,
+    h('div', { class: 'kpi-t' }, h('span', { class: 'kpi-l' }, '자기소개서 수합률'), h('b', { class: 'num kpi-n' }, sub.length, h('small', null, ' / ' + act.length + '명')),
+      dl && dlN != null && dlN >= 0 ? h('span', { class: 'kpi-s' }, '학교 제출 마감 ' + dl.sub.replace('마감 ', '') + ' · ' + (dlN === 0 ? '오늘' : 'D-' + dlN)) : null,
+      miss.length ? h('div', { class: 'kpi-miss' }, h('span', { class: 'muted small' }, '미제출 ' + miss.length + '명'), miss.slice(0, 8).map(s => h('button', { class: 'mchip', type: 'button', onclick: () => goStudent(s.id) }, s.name)), miss.length > 8 ? h('span', { class: 'muted small' }, '외 ' + (miss.length - 8) + '명') : null) :
+        act.length ? h('span', { class: 'kpi-ok' }, '전원 제출 완료') : null)));
+  const iv = ADM.find(e => e.t === '면접'), fin = ADM.find(e => e.t === '최종 합격자 발표');
+  const target = iv && iv.s >= t ? iv : fin && fin.s >= t ? fin : null;
+  let ddCard = null;
+  if (target) {
+    const n = Math.round((new Date(target.s + 'T00:00:00') - new Date(t + 'T00:00:00')) / 864e5), from = '2026-12-14', cells = [];
+    for (let d = new Date(from + 'T00:00:00'); d <= new Date(target.s + 'T00:00:00'); d.setDate(d.getDate() + 1)) {
+      const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), ses = st.sessions.find(x => x.date === k && ivField(x));
+      cells.push(h('span', { class: 'dc' + (k < t ? ' past' : k === t ? ' now' : '') + (k === target.s ? ' goal' : '') + (ses ? ' ses ' + ivField(ses) : ''), title: fdate(k) + (ses ? ' · ' + ses.kind : '') }, h('i', null, d.getDate())));
+    }
+    ddCard = h('section', { class: 'panel kpi dd' }, h('div', { class: 'pb' },
+      h('div', { class: 'bar' }, h('span', { class: 'kpi-l' }, target === iv ? '실제 면접까지' : '최종 발표까지'), h('span', { class: 'sp' }), h('span', { class: 'muted small num' }, fdate(target.s) + ' · 동탄국제고')),
+      h('div', { class: 'dd-n num' }, n === 0 ? 'D-DAY' : 'D-' + n),
+      h('div', { class: 'dcells' }, cells),
+      h('div', { class: 'dd-lg' }, h('span', null, h('i', { class: 'lg half' }), '하프'), h('span', null, h('i', { class: 'lg real' }), '실전'), h('span', null, h('i', { class: 'lg now' }), '오늘'))));
+  }
+  if (!ddCard) essayCard.classList.add('span2');
+  return [essayCard, ddCard].filter(Boolean);
+}
 const dash = {
   mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'dash', id: 'dash' }))); },
   update() {
@@ -785,15 +860,16 @@ const dash = {
     box.replaceChildren(
       h('header', { class: 'dash-head' }, h('div', null, h('p', { class: 'muted' }, now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })),
         h('h1', null, (st.me ? st.me + ' 멘토님, ' : '') + (up[0] ? '다음 멘토링은 ' : '예정된 멘토링이 '), up[0] ? h('em', null, dday(up[0]) === '오늘' ? '오늘' : fdate(up[0].date)) : h('em', null, '없어요'), up[0] ? (dday(up[0]) === '오늘' ? '이에요' : '이에요 (' + dday(up[0]) + ')') : ''))),
-      h('div', { class: 'dash-mid' },
-        h('div', { class: 'stack' },
-          up[0] ? nextCard(up[0]) : panel('다음 멘토링', null, h('div', { class: 'empty' }, st.loaded.sessions ? '예정된 일정이 없어요.' : '')),
-          admTimeline()),
-        h('div', { class: 'stack' }, noticePanel(), sesList())),
+      h('div', { class: 'dgrid' },
+        ...(ready ? kpiRow(act) : []),
+        up[0] ? nextCard(up[0]) : panel('다음 멘토링', null, h('div', { class: 'empty' }, st.loaded.sessions ? '예정된 일정이 없어요.' : '')),
+        noticePanel(),
+        admTimeline(),
+        sesList()),
       secHead('현황 보고서', null, h('span', { class: 'muted small num' }, ready ? '실시간 집계' : '불러오는 중…')),
       h('div', { class: 'tiles' },
         tile('참여 학생', ready ? act.length : '…', '제외 ' + (st.students.length - act.length) + '명'),
-        tile('자기소개서 미제출', ready && st.loaded.essays ? n(s => !st.essayHas.has(s.id)) : '…', '참여 학생 기준'),
+        tile('개별문항 완료', ready ? n(s => qDone(s.id)) : '…', '실전 2 + 제공 2 모두 채운 학생'),
         tile('피드백지 완료', ready ? sheetDone : '…', '참여 ' + act.length + '명 중 · 일부 ' + n(s => sheetState(s.id) === '일부') + '명'),
         tile('최종 합격', ready ? n(s => s.rf === '합격') : '…', '예비 ' + n(s => s.rf === '예비') + ' · 불합격 ' + n(s => s.rf === '불합격'))),
       panel('진로 분야별', null, h('div', { class: 'hbars' }, Object.entries(byF).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'hb' }, h('span', { class: 'hb-l' }, k), h('span', { class: 'hb-t' }, h('i', { style: 'width:' + Math.round(v / fMax * 100) + '%' })), h('b', { class: 'num' }, v))))),
@@ -851,6 +927,48 @@ function admTimeline() {
     { cls: 'tlpanel', foot: '2027학년도 동탄국제고 신입생 전형요강 기준 · 추가모집은 2027.1.7~1.14' });
 }
 
+/* ---------- 진행도 부품 ---------- */
+function ring(done, total, title, sub) {
+  const p = total ? Math.round(done / total * 100) : 0, r = 22, c = 2 * Math.PI * r;
+  const g = document.createElement('span'); g.className = 'ring-g';
+  g.innerHTML = '<svg viewBox="0 0 56 56" width="56" height="56"><circle cx="28" cy="28" r="' + r + '" fill="none" stroke="#ebe8f4" stroke-width="6"/><circle cx="28" cy="28" r="' + r + '" fill="none" stroke="' + (p >= 100 ? '#1f9d63' : 'url(#rgr)') + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * p / 100) + ' ' + c + '" transform="rotate(-90 28 28)"/><defs><linearGradient id="rgr" x1="0" x2="1"><stop offset="0" stop-color="#8f7ff0"/><stop offset="1" stop-color="#6753e6"/></linearGradient></defs></svg><b class="num">' + p + '<small>%</small></b>';
+  return h('div', { class: 'ring' + (p >= 100 ? ' full' : '') }, g, h('div', { class: 'ring-t' }, h('b', null, title), h('span', { class: 'num' }, done + ' / ' + total), sub ? h('small', null, sub) : null));
+}
+/* 학생이 배정된 다음 실전 일정 (오늘 포함, 지나면 없음) */
+function nextReal(sid) {
+  const t = today();
+  return st.sessions.filter(x => ivField(x) === 'real' && (x.date || '') >= t && st.att.has(x.id + '__' + sid)).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+const filledN = (id, ks) => { const x = st.sheets.get(id) || {}; return ks.filter(k => (x[k] || '').trim()).length; };
+/* 면접관별 피드백 대상: 면접 날이 지난(오늘 포함) 하프·실전 일정에 배정된 학생 중 결석 제외 */
+function ivTargets(x) { return [...st.att.values()].filter(a => a.session === x.id && a.status !== '결석' && stu(a.student)); }
+
+/* 공통문항: 일정마다 붙여 넣은 원문을 제시문·문제로 나눠 보여 줌 */
+function commonView(text) {
+  const lines = (text || '').split('\n').map(v => v.trim()).filter(Boolean), out = [], head = [];
+  let mode = 'head', q = [];
+  lines.forEach(l => {
+    if (/^■\s*문제/.test(l)) { mode = 'q'; const r = l.replace(/^■\s*문제\s*/, ''); if (r) q.push(r); return; }
+    if (mode === 'q') { q.push(l); return; }
+    const m = /^(\([가-힣A-Za-z0-9]\)|[①-⑩]|\[[^\]]{1,6}\])\s*(.*)$/.exec(l);
+    if (m) { mode = 'p'; out.push(h('div', { class: 'cq-p' }, h('b', null, m[1]), h('span', null, m[2]))); return; }
+    if (/^※/.test(l)) { out.push(h('div', { class: 'cq-i' }, l)); return; }
+    if (mode === 'head') head.push(l); else { const last = out[out.length - 1]; if (last && last.className === 'cq-p') last.lastChild.textContent += ' ' + l; else out.push(h('div', { class: 'cq-i' }, l)); }
+  });
+  return h('div', { class: 'cq' }, head.length ? h('div', { class: 'cq-h' }, head.join(' · ')) : null, out, q.length ? h('div', { class: 'cq-q' }, h('b', null, '문제'), h('div', null, q.join('\n'))) : null);
+}
+function commonPanel(x) {
+  const editing = st.cqEdit && st.cqEdit.id === x.id, can = isAdmin(), txt = (x.common || '').trim();
+  const same = st.sessions.filter(v => v.kind === x.kind);
+  const save = () => { const v = (st.cqEdit.text || '').trim(), ts = st.cqEdit.all ? same : [x];
+    return write(() => Promise.all(ts.map(t => st.db.doc('sessions/' + t.id).update({ common: v }))), ts.length > 1 ? x.kind + ' 일정 ' + ts.length + '개에 공통문항을 넣었어요' : '공통문항을 저장했어요').then(ok => { if (ok) { st.cqEdit = null; iv.update(); } }); };
+  const right = can && !editing ? h('button', { class: 'link small', type: 'button', onclick: () => { st.cqEdit = { id: x.id, text: x.common || '' }; iv.update(); } }, txt ? '편집' : '넣기') : chip('공통문항');
+  return panel((x.kind || '') + ' 공통문항', right, editing ? h('div', { class: 'stack' },
+      h('textarea', { class: 'in', id: 'cq-text', rows: 12, placeholder: '한글 파일 내용을 그대로 붙여 넣으세요. (가)(나)(다) 제시문과 "■ 문제" 아래 문항을 알아서 나눠 보여 줘요.', value: st.cqEdit.text, oninput: e => { st.cqEdit.text = e.target.value; } }),
+      h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: save }, '저장'), h('button', { class: 'btn', type: 'button', onclick: () => { st.cqEdit = null; iv.update(); } }, '취소'), h('span', { class: 'sp' }), same.length > 1 ? h('label', { class: 'ck' + (st.cqEdit.all ? ' on' : '') }, h('input', { type: 'checkbox', checked: !!st.cqEdit.all, onchange: e => { st.cqEdit.all = e.target.checked; iv.update(); } }), x.kind + ' 일정 ' + same.length + '개 모두에 넣기') : null)) :
+    txt ? commonView(txt) : h('div', { class: 'muted' }, can ? '아직 공통문항이 없어요. 오른쪽 위 "넣기"로 붙여 넣어 주세요.' : '아직 공통문항이 등록되지 않았어요.'), { cls: 'cqpanel' });
+}
+
 /* ---------- 내 면접 (면접관용): 그날 배정된 학생 → 자소서·개별문항 보며 피드백 작성 ---------- */
 const ivField = x => !x ? null : (x.kind || '').includes('실전') ? 'real' : (x.kind || '').includes('하프') ? 'half' : null;
 const amIv = (x, who) => rolesByMentor(x).some(([k, rs]) => k === (who || st.me) && rs.some(r => r.includes('면접관')));
@@ -861,8 +979,9 @@ function ivDefault() {
 }
 const iv = {
   mount() {
-    $('#main').replaceChildren(h('div', { class: 'split' },
-      h('aside', { class: 'side' }, h('div', { class: 'side-filters', id: 'iv-head' }), h('div', { class: 'count', id: 'count' }), h('div', { class: 'list', id: 'list', role: 'listbox', 'aria-label': '면접 학생 목록' })),
+    st.ivWide = ls.get('ivWide', false);
+    $('#main').replaceChildren(h('div', { class: 'split' + (st.ivWide ? ' ivwide' : '') },
+      h('aside', { class: 'side' }, h('div', { class: 'side-filters', id: 'iv-head' }), h('div', { class: 'prog', id: 'iv-prog' }), h('div', { class: 'count', id: 'count' }), h('div', { class: 'list', id: 'list', role: 'listbox', 'aria-label': '면접 학생 목록' })),
       h('section', { class: 'detail', id: 'detail' })));
   },
   update() {
@@ -878,12 +997,14 @@ const iv = {
     if (!x) { $('#count').textContent = ''; list.replaceChildren(h('div', { class: 'empty' }, st.loaded.sessions ? '하프·실전 일정이 없어요. 출석부에서 일정을 추가해 주세요.' : '')); return iv.detail(null, null); }
     const rows = [...st.att.values()].filter(a => a.session === x.id).map(a => [stu(a.student), a]).filter(([s]) => s).sort((a, b) => a[0].name.localeCompare(b[0].name, 'ko'));
     const done = rows.filter(([s]) => ((st.sheets.get(s.id) || {})[f] || '').trim()).length;
-    $('#count').textContent = (f === 'real' ? '실전' : '하프') + ' 피드백 ' + done + ' / ' + rows.length + '명';
+    const started = x.date <= today(), tg = ivTargets(x), tDone = tg.filter(a => ((st.sheets.get(a.student) || {})[f] || '').trim()).length;
+    const prog = $('#iv-prog'); if (prog) prog.replaceChildren(...(started && amIv(x) ? [ring(tDone, tg.length, '내 ' + (f === 'real' ? '실전' : '하프') + ' 피드백지', fdate(x.date) + ' · 결석 제외')] : []));
+    $('#count').textContent = started ? (f === 'real' ? '실전' : '하프') + ' 피드백 ' + tDone + ' / ' + tg.length + '명' + (rows.length > tg.length ? ' · 결석 ' + (rows.length - tg.length) + '명 제외' : '') : '면접 전이에요 · 배정 ' + rows.length + '명';
     if (st.ivSel && !rows.some(([s]) => s.id === st.ivSel)) st.ivSel = null;
     if (!st.ivSel && rows.length && !matchMedia('(max-width:1000px)').matches) st.ivSel = rows[0][0].id;
     list.replaceChildren(...(rows.length ? rows.map(([s, a]) => { const fb = ((st.sheets.get(s.id) || {})[f] || '').trim();
       return h('button', { type: 'button', class: 'row', role: 'option', 'aria-selected': String(s.id === st.ivSel), onclick: () => { st.ivSel = s.id; st.ivDraft = null; st.mOpen = true; iv.update(); mview(); } },
-        h('span', { class: 'nm' }, nm(s)), h('span', { class: 'chips' }, a.status && a.status !== '예정' ? chip(a.status, a.status === '결석' ? 'bad' : a.status === '지각' ? 'warn' : 'ok') : null, chip(fb ? '작성' : '미작성', fb ? 'ok' : '')),
+        h('span', { class: 'nm' }, nm(s)), h('span', { class: 'chips' }, a.status && a.status !== '예정' ? chip(a.status, a.status === '결석' ? 'bad' : a.status === '지각' ? 'warn' : 'ok') : null, x.date <= today() ? chip(fb ? '작성' : '미작성', fb ? 'ok' : '') : null),
         h('span', { class: 'sub' }, [s.mentor && s.mentor + ' 멘토', s.career || s.applied].filter(Boolean).join(' · '))); }) :
       [h('div', { class: 'empty' }, '이 일정에 배정된 학생이 없어요.')]));
     iv.detail(x, f);
@@ -905,19 +1026,21 @@ const iv = {
       h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록'),
       h('div', { class: 'dhead' }, h('h1', null, s.name), s.num && h('span', { class: 'muted num' }, s.num),
         h('div', { class: 'chips' }, s.field && chip(s.field, 'acc'), s.track && chip(s.track + ' 전형'), s.mentor && chip('담당 ' + s.mentor)), h('span', { class: 'sp' }),
-        seg([['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']], a.status, v => setAtt(x.id, s.id, a.status === v ? '예정' : v))),
-      h('div', { class: 'two', style: 'margin-top:14px' },
-        h('div', { class: 'sticky' }, essayView(s, true)),
-        h('div', { class: 'stack' },
-          f === 'real' ? panel('실전 면접 개별문항', chip('담당 멘토 출제'), qs.some(Boolean) ? h('ol', { class: 'qlist' }, qs.map(q => h('li', null, q || h('span', { class: 'muted' }, '아직 없어요')))) :
-            h('div', { class: 'muted' }, '담당 멘토가 아직 실전 면접용 개별문항을 적지 않았어요.')) :
-            panel('하프 모의면접', chip('공통문항'), h('div', { class: 'muted' }, '하프는 공통문항만 물어봐요. 개별문항은 실전 모의면접에서 나와요.')),
+        seg([['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']], a.status, v => setAtt(x.id, s.id, a.status === v ? '예정' : v)),
+        h('button', { class: 'btn sm wide-tg', type: 'button', onclick: () => { st.ivWide = !st.ivWide; ls.set('ivWide', st.ivWide); const sp = document.querySelector('.split'); if (sp) sp.classList.toggle('ivwide', st.ivWide); iv.detail(x, f); } }, st.ivWide ? '목록 보이기' : '넓게 보기')),
+      h('div', { class: 'ivdash' + (f === 'half' ? ' half' : st.ivWide ? ' wide' : '') },
+        f === 'half' ? null : h('div', { class: 'iv-col iv-essay' }, essayView(s, true)),
+        h('div', { class: 'iv-col iv-q stack' },
+          commonPanel(x),
+          f === 'real' ? panel('실전 개별문항', chip('담당 멘토 출제'), qs.some(Boolean) ? h('ol', { class: 'qlist' }, qs.map(q => h('li', null, q || h('span', { class: 'muted' }, '아직 없어요')))) :
+            h('div', { class: 'muted' }, '담당 멘토가 아직 실전 개별문항을 적지 않았어요.')) : null),
+        h('div', { class: 'iv-col iv-fb stack' },
           panel(label, saved[f + 'By'] ? chip('작성 ' + saved[f + 'By']) : null, h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); save(); } },
-              h('textarea', { class: 'in', id: 'iv-text', rows: 12, placeholder: '답변의 강점, 고칠 점, 다음에 연습할 것을 적어 주세요.', value: d.text, oninput: e => { d.text = e.target.value; d.dirty = true; } }),
-              h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), d.dirty && h('span', { class: 'muted small' }, '저장하지 않은 내용이 있어요'), h('span', { class: 'sp' }),
+              h('textarea', { class: 'in', id: 'iv-text', rows: 14, placeholder: '답변의 강점, 고칠 점, 다음에 연습할 것을 적어 주세요.', value: d.text, oninput: e => { d.text = e.target.value; d.dirty = true; } }),
+              h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), d.dirty && h('span', { class: 'muted small' }, '저장 안 됨'), h('span', { class: 'sp' }),
                 h('span', { class: 'muted small' }, saved.updatedAt ? '마지막 저장 ' + localTime(saved.updatedAt).slice(5).replace('-', '.') : ''))),
-            { foot: '저장하면 이 학생 피드백지의 "' + label + '" 칸에 들어가요. 작성자는 ' + (st.me || '로그인한 이름') + '으로 남아요.' }),
-          (saved[other] || '').trim() ? panel(other === 'half' ? '하프 모의고사 피드백 (지난 회차)' : '실전 모의고사 피드백', saved[other + 'By'] ? chip('작성 ' + saved[other + 'By']) : null, h('div', { class: 'pre' }, saved[other])) : null))));
+            { foot: '"' + label + '" 칸에 ' + (st.me || '로그인한 이름') + ' 이름으로 들어가요.' }),
+          (saved[other] || '').trim() ? panel(other === 'half' ? '지난 하프 피드백' : '실전 피드백', saved[other + 'By'] ? chip('작성 ' + saved[other + 'By']) : null, h('div', { class: 'pre' }, saved[other])) : null))));
   }
 };
 
@@ -928,6 +1051,7 @@ const mine = {
     $('#main').replaceChildren(h('div', { class: 'split' },
       h('aside', { class: 'side' },
         h('div', { class: 'side-filters' }, h('div', null, h('b', { style: 'font-size:15px;font-weight:600' }, '내 멘티'), h('div', { class: 'muted small', style: 'margin-top:2px' }, '담당 멘토가 ' + (st.me || '나') + '인 참여 학생'))),
+        h('div', { class: 'prog two', id: 'mine-prog' }),
         h('div', { class: 'count', id: 'count' }),
         h('div', { class: 'list', id: 'list', role: 'listbox', 'aria-label': '내 멘티 목록' })),
       h('section', { class: 'detail', id: 'detail' })));
@@ -938,10 +1062,14 @@ const mine = {
     if (rows.length && !rows.some(s => s.id === st.sel)) { st.sel = rows[0].id; st.tab = st.tab === 'info' ? 'essay' : st.tab; }
     $('#count').textContent = st.loaded.students ? rows.length + '명' : '불러오는 중…';
     const n = (arr, id) => arr.filter(x => x.student === id).length;
+    const sumK = ks => rows.reduce((a, s) => a + filledN(s.id, ks), 0), fullK = ks => rows.filter(s => filledN(s.id, ks) === ks.length).length;
+    const pg = $('#mine-prog'); if (pg) pg.replaceChildren(...(rows.length ? [ring(sumK(['r1', 'r2']), rows.length * 2, '실전 대비 개별문항', '완료 ' + fullK(['r1', 'r2']) + ' / ' + rows.length + '명'), ring(sumK(['q1', 'q2']), rows.length * 2, '추가 제공 개별문항', '완료 ' + fullK(['q1', 'q2']) + ' / ' + rows.length + '명')] : []));
+    const dchip = s => { const x = nextReal(s.id); if (!x) return null; const dd = dday(x), left = filledN(s.id, ['r1', 'r2']) < 2;
+      return chip('실전 ' + dd, dd === '오늘' || dd === '내일' || /^D-[1-3]$/.test(dd) ? (left ? 'bad' : 'warn') : 'acc'); };
     box.replaceChildren(...(rows.length ? rows.map(s => h('button', { type: 'button', class: 'row', role: 'option', 'aria-selected': String(s.id === st.sel), onclick: () => { st.mOpen = true; st.sel = s.id; ls.set('sel', s.id); st.tDraft = st.qDraft = st.fDraft = null; mine.update(); mview(); } },
         h('span', { class: 'nm' }, nm(s)),
-        h('span', { class: 'chips' }, !st.essayHas.has(s.id) && chip('자소서 미제출', 'warn')),
-        h('span', { class: 'sub' }, ['녹취 ' + n(st.transcripts, s.id), '문항 ' + n(st.questions, s.id), '피드백지 ' + sheetState(s.id), s.school].filter(Boolean).join(' · ')))) :
+        h('span', { class: 'chips' }, dchip(s), !st.essayHas.has(s.id) && chip('자소서 미제출', 'warn')),
+        h('span', { class: 'sub' }, ['실전 ' + filledN(s.id, ['r1', 'r2']) + '/2', '제공 ' + filledN(s.id, ['q1', 'q2']) + '/2', s.school].filter(Boolean).join(' · ')))) :
       [h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요. 학생 프로필의 담당 멘토 칸이 내 이름인 학생이 여기 보여요.' : '')]));
     if (rows.length) students.detail(); else { const d = $('#detail'); if (d) d.replaceChildren(h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요.' : '불러오는 중…')); }
   }
@@ -1026,11 +1154,26 @@ function qRankPanel() {
     .sort((a, b) => b.p - a.p || b.d - a.d || a.m.localeCompare(b.m, 'ko'));
   let rank = 0, prev = null;
   const tot = rows.reduce((a, r) => a + r.d, 0), all = rows.reduce((a, r) => a + r.n, 0);
-  return panel('개별문항 완성률 순위', chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '% · ' + tot + '/' + all, 'acc'),
+  return panel('담임 멘토 · 개별문항 완성률', chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '% · ' + tot + '/' + all, 'acc'),
     h('div', { class: 'rank' }, rows.map((r, i) => { if (r.p !== prev) { rank = i + 1; prev = r.p; }
       return h('div', { class: 'rk' + (rank <= 3 && r.p > 0 ? ' top' : '') }, h('span', { class: 'rk-n num' }, rank), h('span', { class: 'rk-m' }, r.m),
         h('span', { class: 'hb-t' }, h('i', { style: 'width:' + r.p + '%' })), h('b', { class: 'num' }, r.p + '%'), h('span', { class: 'muted small num' }, r.d + '/' + r.n)); })),
     { foot: '담당 멘토가 맡은 참여 학생 중, 실전 면접 개별문항 2개와 피드백지 개별문항 2개, 총 4문항을 모두 채운 학생 비율이에요. 경영진과 소유자에게만 보여요.' });
+}
+/* 면접관 피드백지 작성 현황: 면접 날이 된 일정만, 결석 제외 */
+function ivRankPanel() {
+  const t = today(), by = new Map();
+  st.sessions.filter(x => ivField(x) && (x.date || '') <= t).forEach(x => { const f = ivField(x), tg = ivTargets(x);
+    rolesByMentor(x).filter(([, rs]) => rs.some(r => r.includes('면접관'))).forEach(([k]) => { const o = by.get(k) || { n: 0, d: 0, mine: 0, ses: 0 }; o.ses++;
+      tg.forEach(a => { const sh = st.sheets.get(a.student) || {}; o.n++; if ((sh[f] || '').trim()) o.d++; if (sh[f + 'By'] === k) o.mine++; }); by.set(k, o); }); });
+  const rows = [...by].map(([m, o]) => Object.assign({ m, p: o.n ? Math.round(o.d / o.n * 100) : 0 }, o)).sort((a, b) => b.p - a.p || b.mine - a.mine || a.m.localeCompare(b.m, 'ko'));
+  let rank = 0, prev = null; const tot = rows.reduce((a, r) => a + r.d, 0), all = rows.reduce((a, r) => a + r.n, 0);
+  return panel('면접관 · 피드백지 작성 현황', rows.length ? chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '%', 'acc') : null,
+    rows.length ? h('div', { class: 'rank' }, rows.map((r, i) => { if (r.p !== prev) { rank = i + 1; prev = r.p; }
+      return h('div', { class: 'rk wide' + (rank <= 3 && r.p > 0 ? ' top' : '') }, h('span', { class: 'rk-n num' }, rank), h('span', { class: 'rk-m' }, r.m),
+        h('span', { class: 'hb-t' }, h('i', { style: 'width:' + r.p + '%' })), h('b', { class: 'num' }, r.p + '%'), h('span', { class: 'muted small num' }, r.d + '/' + r.n + ' · 직접 ' + r.mine)); })) :
+      h('div', { class: 'muted' }, '아직 면접 날이 지난 하프·실전 일정이 없어요.'),
+    { foot: '면접관으로 들어간 일정(오늘까지)에서 결석을 뺀 학생 중 그 칸의 피드백이 채워진 비율이에요. "직접"은 본인 이름으로 저장한 수예요. 경영진과 소유자에게만 보여요.' });
 }
 /* ---------- 학생 ---------- */
 function filtered() {
@@ -1440,7 +1583,7 @@ const manage = {
     const saveMentors = list => write(() => st.db.doc('config/main').set({ mentors: list }), '멘토 명단을 저장했어요');
     box.replaceChildren(h('div', { class: 'wrap stack' },
       h('div', { class: 'dhead' }, h('h1', null, '관리자')),
-      isExec() && qRankPanel(),
+      isExec() && h('div', { class: 'two' }, qRankPanel(), ivRankPanel()),
       accounts(), isExec() && dataPanel(),
       sheetPanel(),
       h('div', { class: 'two' },
