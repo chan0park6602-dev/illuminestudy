@@ -1368,29 +1368,36 @@ const tabs = {
   },
   q(s, box) {
     const list = st.questions.filter(x => x.student === s.id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-    if (!st.qDraft || st.qDraft.student !== s.id) st.qDraft = { student: s.id, id: null, round: '', area: '자기주도학습', quote: '', text: '', memo: '' };
+    if (!st.qDraft || st.qDraft.student !== s.id) st.qDraft = { student: s.id, id: null, use: 'r', area: '자기주도학습', quote: '', text: '', memo: '' };
     const d = st.qDraft, inp = (k, props) => h(props && props.rows ? 'textarea' : 'input', Object.assign({ class: 'in', id: 'q-' + k, value: d[k] || '', oninput: e => { d[k] = e.target.value; } }, props || {}));
     box.replaceChildren(h('div', { class: 'two' },
       h('div', { class: 'sticky' }, essayView(s, true)),
       h('div', { class: 'stack' },
         panel(d.id ? '문항 고치기' : '문항 추가', null, h('form', { class: 'stack', onsubmit: async e => {
             e.preventDefault(); if (!d.text.trim()) { toast('문항을 입력해 주세요'); return; }
-            const body = { student: s.id, round: (d.round || '').trim(), area: d.area, quote: (d.quote || '').trim(), text: d.text.trim(), memo: (d.memo || '').trim(), author: d.id ? (d.author || '') : (st.me || ''), createdAt: d.createdAt || new Date().toISOString() };
+            const use = d.use === 'q' ? 'q' : 'r', body = { student: s.id, use, area: d.area, quote: (d.quote || '').trim(), text: d.text.trim(), memo: (d.memo || '').trim(), author: d.id ? (d.author || '') : (st.me || ''), createdAt: d.createdAt || new Date().toISOString() };
+            if (d.round) body.round = d.round;
             const id = d.id || newId('q');
-            if (await write(() => st.db.doc('questions/' + id).set(body), d.id ? '문항을 고쳤어요' : '문항을 추가했어요')) { st.qDraft = null; schedule(); }
+            /* 새 문항이면 피드백지의 같은 용도 빈칸(1번→2번)에 자동으로 넣음 */
+            const sh = st.sheets.get(s.id) || {}, slot = d.id ? null : [use + '1', use + '2'].find(k => !(sh[k] || '').trim());
+            const label = (use === 'r' ? '실전 개별문항 ' : '제공 개별문항 ') + (slot ? slot.slice(1) : '');
+            const ok = await write(async () => {
+              await st.db.doc('questions/' + id).set(body);
+              if (slot) { const now = new Date().toISOString(), nb = Object.assign({}, sh, { student: s.id, [slot]: body.text, [slot + 'By']: st.me || '', author: st.me || '', updatedAt: now, createdAt: sh.createdAt || now }); delete nb.id; await st.db.doc('sheets/' + s.id).set(nb); }
+            }, d.id ? '문항을 고쳤어요' : slot ? '추가하고 피드백지 ' + label + '번 칸에도 넣었어요' : '추가했어요 · 피드백지 ' + (use === 'r' ? '실전' : '제공') + ' 칸 2개는 이미 차 있어요');
+            if (ok) { st.qDraft = null; schedule(); }
           } },
-          h('div', { class: 'grid2' }, field('회차', inp('round', { placeholder: '예: 하프, 실전 1차', list: 'dl-round' })),
+          h('div', { class: 'grid2' }, field('용도', seg([['r', '실전 모의면접용', 'acc'], ['q', '추가 제공용', 'acc']], d.use === 'q' ? 'q' : 'r', v => { d.use = v; students.detail(); })),
             field('영역', sel(['자기주도학습', '인성', '기타'], d.area, v => { d.area = v; }, { id: 'q-area' }))),
-          datalist('dl-round', rounds()),
           field('인용 어구 (자소서에서 그대로)', inp('quote', { placeholder: '예: 조율자 역할' })),
           field('문항', inp('text', { rows: 4, placeholder: '자기소개서에 ‘…’라고 했는데, ① … ② … 말하시오.' })),
           field('출제 의도·메모', inp('memo', { rows: 2 })),
           h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, d.id ? '고친 내용 저장' : '추가'),
             d.id && h('button', { class: 'btn', type: 'button', onclick: () => { st.qDraft = null; students.detail(); } }, '취소'))),
-          { foot: '출제자 ' + st.me + ' 이름으로 기록돼요.' }),
+          { foot: '출제자 ' + st.me + ' 이름으로 기록돼요. 새 문항은 피드백지의 같은 용도 빈칸에도 자동으로 들어가요.' }),
         panel('출제한 문항 ' + list.length, null, list.length ? list.map(x => h('div', { class: 'item' },
-          h('div', { class: 'bar' }, h('span', { class: 'chips' }, x.round && chip(x.round, 'acc'), x.area && chip(x.area)), h('span', { class: 'sp' }),
-            h('button', { class: 'btn sm', type: 'button', onclick: () => { st.qDraft = Object.assign({ memo: '', quote: '', round: '' }, x); students.detail(); } }, '고치기'),
+          h('div', { class: 'bar' }, h('span', { class: 'chips' }, x.use ? chip(x.use === 'q' ? '추가 제공용' : '실전 모의면접용', 'acc') : x.round && chip(x.round), x.area && chip(x.area)), h('span', { class: 'sp' }),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => { st.qDraft = Object.assign({ memo: '', quote: '', use: 'r' }, x); students.detail(); } }, '고치기'),
             confirmBtn('삭제', () => write(() => st.db.doc('questions/' + x.id).delete(), '삭제했어요'))),
           x.quote && h('div', { class: 'quote' }, '인용: ' + x.quote),
           h('div', { class: 'txt', style: 'margin-top:8px' }, x.text),
@@ -1404,8 +1411,8 @@ const tabs = {
       st.fDraft = Object.assign({ student: s.id, half: '', real: '', r1: '', r2: '', q1: '', q2: '' }, pick(saved, SHEET_KEYS), { at: saved.updatedAt, dirty: false });
     const d = st.fDraft, myQ = st.questions.filter(x => x.student === s.id);
     const inp = (k, rows, ph) => h('textarea', { class: 'in', id: 'fb-' + k, rows, placeholder: ph, value: d[k] || '', oninput: e => { d[k] = e.target.value; d.dirty = true; } });
-    const fromQ = k => myQ.length ? h('select', { class: 'in sm-sel', 'aria-label': '출제한 문항에서 불러오기', onchange: e => { const x = myQ.find(q => q.id === e.target.value); if (x) { d[k] = x.text; d.dirty = true; students.detail(); } } },
-      h('option', { value: '' }, '개별문항 탭에서 불러오기'), myQ.map(x => h('option', { value: x.id }, (x.text || '').slice(0, 40)))) : null;
+    const fromQ = k => { const qs = myQ.filter(x => !x.use || x.use === k[0]); return qs.length ? h('select', { class: 'in sm-sel', 'aria-label': '출제한 문항에서 불러오기', onchange: e => { const x = qs.find(q => q.id === e.target.value); if (x) { d[k] = x.text; d.dirty = true; students.detail(); } } },
+      h('option', { value: '' }, '개별문항 탭에서 불러오기'), qs.map(x => h('option', { value: x.id }, (x.text || '').slice(0, 40)))) : null; };
     const qRow = (k, l) => h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'bar' }, h('b', { style: 'font-weight:500' }, l), h('span', { class: 'sp' }), fromQ(k)), inp(k, 3, '자기소개서 어구를 인용한 개별문항'));
     const save = async () => {
       if (!SHEET_KEYS.some(k => (d[k] || '').trim())) { toast('한 칸 이상 적어 주세요'); return; }
