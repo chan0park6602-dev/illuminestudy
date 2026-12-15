@@ -527,6 +527,34 @@ body{background:var(--bg)}
 @media (max-width:700px){.scards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 6px}.scard{flex:0 0 78%;scroll-snap-align:start}
   .qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.nav a.item[aria-current="page"]{background:transparent;color:#b9adff}.nav a.item[aria-current="page"] svg{color:#b9adff}.nav a.item{height:50px}}
 
+
+.tbar>.pb{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px}
+.tbar.on{box-shadow:inset 3px 0 0 var(--acc)}
+.tb-m{display:flex;flex-direction:column;gap:3px;min-width:0}.tb-m b{font-size:19px;font-weight:600;letter-spacing:-.01em}.tb-m .muted{font-size:13px}
+.tb-btns{display:flex;gap:8px}
+.tb-dd{display:flex;align-items:baseline;gap:10px;padding-left:16px;border-left:1px solid var(--line)}.tb-dd b{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.dgrid.hm{align-items:start}.hm-side{display:flex;flex-direction:column;gap:18px;min-width:0}.hm-side>.panel{margin:0}
+.todo-p{min-height:100%}
+.todo{display:flex;flex-direction:column;gap:6px}
+.td{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.td:hover{background:var(--sel)}
+.td-dot{width:8px;height:8px;border-radius:99px;background:var(--muted);flex:none;opacity:.5}
+.td.warn .td-dot{background:var(--warn);opacity:1}.td.bad .td-dot{background:var(--bad);opacity:1}.td.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.td-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.td-t b{font-weight:600;font-size:14px}.td-t small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-who{font-style:normal;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin-right:7px;vertical-align:1px}.td-arr{color:var(--muted);font-size:18px}
+.td-none{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;padding:36px 0;text-align:center}.td-none b{font-size:16px}
+.pgrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.pg{display:flex;flex-direction:column;gap:6px}.pg-h{display:flex;justify-content:space-between;font-size:13px}.pg-h b{font-size:15px}
+.pg-t{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pg-t i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+@media (max-width:1100px){.pgrow{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-dd{border-left:0;padding-left:0;margin-left:0}}
+
+.tb-r{display:flex;align-items:center;gap:16px;margin-left:auto;flex-wrap:wrap}@media (max-width:700px){.tb-r{width:100%;gap:22px}.tb-dd{flex-direction:column;gap:2px}.tb-dd b{font-size:22px}.tb-r .mchip{order:3}}.tb-r .tb-dd{margin-left:0}.tb-dd.hot b{color:var(--bad)}
+.tdsecs{display:flex;flex-direction:column;gap:20px}.tdsec{display:flex;flex-direction:column;gap:10px}
+.tdsec-h{display:flex;align-items:baseline;gap:8px}.tdsec-h b{font-size:13px;font-weight:600}
+.pb2s{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pb2{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pb2:hover{background:var(--sel)}.pb2-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.pb2-h b{font-size:15px}
+.pb2 small{font-size:12px}.pb2.full .pg-t i{background:var(--ok)}
 /* dark fixes */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root:not([data-theme="light"]) #join .panel .f{color:#b4b1c0}:root:not([data-theme="light"]) #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root:not([data-theme="light"]) #join .panel .in:focus{background:#2a2933}:root:not([data-theme="light"]) .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root:not([data-theme="light"]) .mchip:hover{background:#4a2d1f}:root:not([data-theme="light"]) .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root:not([data-theme="light"]) .dc{background:#2a2933}:root:not([data-theme="light"]) .dc.past{background:#1f1e26}:root:not([data-theme="light"]) .dc.past i{color:#6f6c7c}:root:not([data-theme="light"]) .dc.now,:root:not([data-theme="light"]) .lg.now{background:#24232c}:root:not([data-theme="light"]) .dc.goal{background:#efedf2}:root:not([data-theme="light"]) .dc.goal i{color:#17161c}:root:not([data-theme="light"]) .ivr-q{background:#16302a;border-color:#22473e}:root:not([data-theme="light"]) .ivr-qt{color:#6fdcb8}:root:not([data-theme="light"]) .ivr-jump{background:var(--bg)}:root:not([data-theme="light"]) .ivr-fb{background:var(--surface)}:root:not([data-theme="light"]) .ivr-half,:root:not([data-theme="light"]) .fbq,:root:not([data-theme="light"]) .ring,:root:not([data-theme="light"]) .nform{background:#24232c}:root:not([data-theme="light"]) .ring.full{background:#173327}:root:not([data-theme="light"]) .cq-p{color:#cfcdd8}:root:not([data-theme="light"]) .cq-q{background:#2a2550}:root:not([data-theme="light"]) .cq-q b{color:#c4baff}:root:not([data-theme="light"]) .cq-q div{color:#e6e3f0}:root:not([data-theme="light"]) .hero{color:#8d7bff}:root:not([data-theme="light"]) .ck.on{background:#302a58;color:#d0c8ff}:root:not([data-theme="light"]) .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root:not([data-theme="light"]) .row[aria-selected="true"],:root:not([data-theme="light"]) .sl.today{background:#302a58}:root:not([data-theme="light"]) .sl:hover{background:#26243a}:root:not([data-theme="light"]) .pill{background:#302a58;color:#c4baff}:root:not([data-theme="light"]) .pill.on,:root:not([data-theme="light"]) .rk.top .rk-n,:root:not([data-theme="light"]) .cd.sel .num{background:#6753e6;color:#fff}:root:not([data-theme="light"]) .nt-b{color:#c9c6d4}:root:not([data-theme="light"]) .ic{background:#2a2550}:root:not([data-theme="light"]) .mark{background:#4a4220;color:#fff1b8}}
 :root[data-theme="dark"] #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root[data-theme="dark"] #join .panel .f{color:#b4b1c0}:root[data-theme="dark"] #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root[data-theme="dark"] #join .panel .in:focus{background:#2a2933}:root[data-theme="dark"] .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root[data-theme="dark"] .mchip:hover{background:#4a2d1f}:root[data-theme="dark"] .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root[data-theme="dark"] .dc{background:#2a2933}:root[data-theme="dark"] .dc.past{background:#1f1e26}:root[data-theme="dark"] .dc.past i{color:#6f6c7c}:root[data-theme="dark"] .dc.now,:root[data-theme="dark"] .lg.now{background:#24232c}:root[data-theme="dark"] .dc.goal{background:#efedf2}:root[data-theme="dark"] .dc.goal i{color:#17161c}:root[data-theme="dark"] .ivr-q{background:#16302a;border-color:#22473e}:root[data-theme="dark"] .ivr-qt{color:#6fdcb8}:root[data-theme="dark"] .ivr-jump{background:var(--bg)}:root[data-theme="dark"] .ivr-fb{background:var(--surface)}:root[data-theme="dark"] .ivr-half,:root[data-theme="dark"] .fbq,:root[data-theme="dark"] .ring,:root[data-theme="dark"] .nform{background:#24232c}:root[data-theme="dark"] .ring.full{background:#173327}:root[data-theme="dark"] .cq-p{color:#cfcdd8}:root[data-theme="dark"] .cq-q{background:#2a2550}:root[data-theme="dark"] .cq-q b{color:#c4baff}:root[data-theme="dark"] .cq-q div{color:#e6e3f0}:root[data-theme="dark"] .hero{color:#8d7bff}:root[data-theme="dark"] .ck.on{background:#302a58;color:#d0c8ff}:root[data-theme="dark"] .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root[data-theme="dark"] .row[aria-selected="true"],:root[data-theme="dark"] .sl.today{background:#302a58}:root[data-theme="dark"] .sl:hover{background:#26243a}:root[data-theme="dark"] .pill{background:#302a58;color:#c4baff}:root[data-theme="dark"] .pill.on,:root[data-theme="dark"] .rk.top .rk-n,:root[data-theme="dark"] .cd.sel .num{background:#6753e6;color:#fff}:root[data-theme="dark"] .nt-b{color:#c9c6d4}:root[data-theme="dark"] .ic{background:#2a2550}:root[data-theme="dark"] .mark{background:#4a4220;color:#fff1b8}
@@ -878,6 +906,67 @@ function kpiRow(act) {
   if (!ddCard) essayCard.classList.add('span2');
   return [essayCard, ddCard].filter(Boolean);
 }
+/* 홈: 오늘 바 · 내 할 일 · 진행 현황 */
+const QDUE = '2026-12-17'; /* 개별문항 마감 */
+const goIv = x => { st.ivSes = x.id; st.ivSel = null; st.mOpen = false; location.hash = '#iv'; };
+const daysTo = d => Math.round((new Date(d + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
+function todayBar(x, myRoles) {
+  const iv = ADM.find(e => e.t === '면접'), fin = ADM.find(e => e.t === '최종 합격자 발표'), t = today();
+  const goal = iv && iv.s >= t ? ['실제 면접', iv.s] : fin && fin.s >= t ? ['최종 발표', fin.s] : null;
+  const ddb = (l, d, cls) => h('div', { class: 'tb-dd ' + (cls || '') }, h('span', { class: 'muted small' }, l + ' ' + fdate(d)), h('b', { class: 'num' }, daysTo(d) === 0 ? 'D-DAY' : 'D-' + daysTo(d)));
+  const act = st.students.filter(s => s.status !== 'excluded'), noE = st.loaded.students ? act.filter(s => !st.essayHas.has(s.id)) : [];
+  const right = h('div', { class: 'tb-r' },
+    noE.length ? h('button', { class: 'mchip', type: 'button', title: noE.map(s => s.name).join(', '), onclick: () => goStudent(noE[0].id) }, '자소서 미제출 ' + noE.length + '명') : null,
+    QDUE >= t ? ddb('개별문항 마감', QDUE, daysTo(QDUE) <= 1 ? 'hot' : '') : null,
+    goal ? ddb(goal[0], goal[1]) : null);
+  if (!x) return h('section', { class: 'panel tbar' }, h('div', { class: 'pb' }, h('div', { class: 'tb-m' }, h('b', null, '예정된 멘토링이 없어요')), h('span', { class: 'sp' }), right));
+  const dd = dday(x), mine = myRoles(x), f = ivField(x);
+  return h('section', { class: 'panel tbar' + (dd === '오늘' ? ' on' : '') }, h('div', { class: 'pb' },
+    h('span', { class: 'pill' + (dd === '오늘' ? ' on' : '') }, dd),
+    h('div', { class: 'tb-m' }, h('b', { class: 'num' }, fdate(x.date) + (x.time ? '  ' + x.time : '')),
+      h('span', { class: 'muted' }, [x.kind && x.kind + ' 모의면접', x.label, '배정 ' + [...st.att.values()].filter(v => v.session === x.id).length + '명'].filter(Boolean).join(' · '),
+        mine.length ? h('span', { class: 'me-role' }, '  내 역할 · ' + mine.join(', ')) : null)),
+    h('div', { class: 'tb-btns' }, f && (amIv(x) || isAdmin()) ? h('button', { class: 'btn pri', type: 'button', onclick: () => goIv(x) }, '내 면접 열기') : null,
+      h('button', { class: 'btn', type: 'button', onclick: () => openSession(x) }, dd === '오늘' ? '금일 출석부' : '출석부')),
+    h('span', { class: 'sp' }), right));
+}
+function todoPanel(act) {
+  const t = today(), parts = [];
+  const pbar = (label, d, tot, go, sub) => { const p = tot ? Math.round(d / tot * 100) : 0;
+    return h('button', { type: 'button', class: 'pb2' + (p >= 100 ? ' full' : ''), onclick: go },
+      h('span', { class: 'pb2-h' }, h('span', null, label), h('b', { class: 'num' }, d + ' / ' + tot)),
+      h('span', { class: 'pg-t' }, h('i', { style: 'width:' + p + '%' })), sub ? h('small', { class: 'muted' }, sub) : null); };
+  /* 담임 멘토: 맡은 멘티의 개별문항 (문항 단위) */
+  const mineS = act.filter(s => s.mentor === st.me);
+  if (mineS.length) { const N = mineS.length, r = mineS.reduce((a, s) => a + qStat(s.id).r, 0), q = mineS.reduce((a, s) => a + qStat(s.id).q, 0);
+    const rl = mineS.filter(s => qStat(s.id).r < 2).length, ql = mineS.filter(s => qStat(s.id).q < 2).length, go = () => { location.hash = '#mine'; };
+    parts.push(h('div', { class: 'tdsec' }, h('div', { class: 'tdsec-h' }, h('b', null, '개별문항'), h('span', { class: 'muted small' }, '담임 멘티 ' + N + '명')),
+      h('div', { class: 'pb2s' }, pbar('실전 모의면접용', r, N * 2, go, rl ? '미완료 ' + rl + '명' : '모두 완료'), pbar('추가 제공용', q, N * 2, go, ql ? '미완료 ' + ql + '명' : '모두 완료')))); }
+  /* 면접관: 지난(오늘 포함) 면접의 피드백 */
+  const fs = st.sessions.filter(x => ivField(x) && (x.date || '') <= t && amIv(x)).sort((a, b) => a.date.localeCompare(b.date)).map(x => { const f = ivField(x);
+    let tg = ivTargets(x); if (tg.some(a => a.iv === st.me)) tg = tg.filter(a => a.iv === st.me);
+    return [x, tg.filter(a => ((st.sheets.get(a.student) || {})[f] || '').trim()).length, tg.length]; }).filter(([, , n]) => n);
+  if (fs.length) parts.push(h('div', { class: 'tdsec' }, h('div', { class: 'tdsec-h' }, h('b', null, '피드백지'), h('span', { class: 'muted small' }, '내가 면접관인 일정')),
+    h('div', { class: 'pb2s' }, fs.map(([x, d, n]) => pbar(fdate(x.date) + ' ' + (ivField(x) === 'real' ? '실전' : '하프'), d, n, () => goIv(x), d < n ? '미작성 ' + (n - d) + '명' : '모두 작성')))));
+  /* 운영진 */
+  if (isAdmin()) { const items = [], add = (lvl, text, sub, go) => items.push(h('button', { type: 'button', class: 'td ' + lvl, onclick: go }, h('i', { class: 'td-dot' }), h('span', { class: 'td-t' }, h('b', null, text), h('small', null, sub)), h('span', { class: 'td-arr', 'aria-hidden': 'true' }, '›')));
+    st.sessions.filter(x => x.date === t && ivField(x) && ivNames(x).length >= 2).forEach(x => { const tg = ivTargets(x), no = tg.filter(a => !a.iv).length;
+      if (tg.length && no) add('warn', '오늘 면접관별 학생 나누기 · 미정 ' + no + '명', '관리자 → 면접 운영', () => { st.mgSec = 'iv'; ls.set('mgSec', 'iv'); location.hash = '#manage'; }); });
+    const noM = act.filter(s => !s.mentor); if (noM.length) add('', '담임 멘토 미정 학생 ' + noM.length + '명', noM.slice(0, 4).map(s => s.name).join(', ') + (noM.length > 4 ? ' 외' : ''), () => { location.hash = '#students'; });
+    if (items.length) parts.push(h('div', { class: 'tdsec' }, h('div', { class: 'tdsec-h' }, h('b', null, '운영')), h('div', { class: 'todo' }, items))); }
+  return panel('내 할 일', null, parts.length ? h('div', { class: 'tdsecs' }, parts) :
+    h('div', { class: 'td-none' }, h('b', null, '밀린 일 없어요'), h('span', { class: 'muted small' }, '새 할 일이 생기면 여기에 떠요.')), { cls: 'todo-p' });
+}
+function progPanel(act) {
+  const N = act.length || 1, sum = k => act.reduce((a, s) => a + qStat(s.id)[k], 0);
+  const fb = f => { const ids = new Set(); st.sessions.filter(x => ivField(x) === f && (x.date || '') <= today()).forEach(x => ivTargets(x).forEach(a => ids.add(a.student)));
+    return [[...ids].filter(id => ((st.sheets.get(id) || {})[f] || '').trim()).length, ids.size]; };
+  const bar = (l, d, tot) => { const p = tot ? Math.round(d / tot * 100) : 0;
+    return h('div', { class: 'pg' }, h('div', { class: 'pg-h' }, h('span', null, l), h('b', { class: 'num' }, tot ? p + '%' : '–')), h('span', { class: 'pg-t' }, h('i', { style: 'width:' + p + '%' })), h('small', { class: 'muted num' }, tot ? d + ' / ' + tot : '아직 대상 없음')); };
+  const [hd, ht] = fb('half'), [rd, rt] = fb('real');
+  return panel('전체 진행 현황', h('a', { class: 'link small', href: '#manage' }, '자세히 ›'), h('div', { class: 'pgrow' },
+    bar('실전용 개별문항', sum('r'), N * 2), bar('추가제공 개별문항', sum('q'), N * 2), bar('하프 피드백', hd, ht), bar('실전 피드백', rd, rt)));
+}
 const dash = {
   mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'dash', id: 'dash' }))); },
   update() {
@@ -896,28 +985,19 @@ const dash = {
           h('button', { class: 'btn', type: 'button', onclick: () => openSession(x) }, dd === '오늘' ? '금일 출석부 조회' : '출석부 조회')),
         h('div', { class: 'muted' }, [[x.kind && x.kind + ' 모의면접', x.label].filter(Boolean).join(' · '), '배정 ' + assigned(x) + '명'].filter(Boolean).join(' · '), mine.length ? h('span', { class: 'me-role', style: 'margin-left:10px' }, '내 역할 · ' + mine.join(', ')) : null),
         rm.length ? h('div', { class: 'roles big' }, rm.map(([k, rs]) => h('span', { class: 'role' + (k === st.me ? ' me' : '') }, h('b', null, k), ' ', rs.join(', ')))) : h('div', { class: 'muted small' }, '담당자가 아직 적혀 있지 않아요. 출석부 일정의 담당자 칸에 적어 주세요.'))); };
-    const sheetDone = n(s => sheetState(s.id) === '완료');
-    box.replaceChildren(
+    box.replaceChildren(...[
       h('header', { class: 'dash-head' }, h('div', null, h('p', { class: 'muted' }, now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })),
         h('h1', null, (st.me ? st.me + ' 멘토님, ' : '') + (up[0] ? '다음 멘토링은 ' : '예정된 멘토링이 '), up[0] ? h('em', null, dday(up[0]) === '오늘' ? '오늘' : fdate(up[0].date)) : h('em', null, '없어요'), up[0] ? (dday(up[0]) === '오늘' ? '이에요' : '이에요 (' + dday(up[0]) + ')') : ''))),
-      h('div', { class: 'dgrid' },
-        ...(ready ? kpiRow(act) : []),
-        up[0] ? nextCard(up[0]) : panel('다음 멘토링', null, h('div', { class: 'empty' }, st.loaded.sessions ? '예정된 일정이 없어요.' : '')),
-        noticePanel(),
-        admTimeline(),
-        sesList()),
-      secHead('현황 보고서', null, h('span', { class: 'muted small num' }, ready ? '실시간 집계' : '불러오는 중…')),
-      h('div', { class: 'tiles' },
-        tile('참여 학생', ready ? act.length : '…', '제외 ' + (st.students.length - act.length) + '명'),
-        tile('개별문항 완료', ready ? n(s => qDone(s.id)) : '…', '실전 2 + 제공 2 모두 채운 학생'),
-        tile('피드백지 완료', ready ? sheetDone : '…', '참여 ' + act.length + '명 중 · 일부 ' + n(s => sheetState(s.id) === '일부') + '명'),
-        tile('최종 합격', ready ? n(s => s.rf === '합격') : '…', '예비 ' + n(s => s.rf === '예비') + ' · 불합격 ' + n(s => s.rf === '불합격'))),
-      panel('진로 분야별', null, h('div', { class: 'hbars' }, Object.entries(byF).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'hb' }, h('span', { class: 'hb-l' }, k), h('span', { class: 'hb-t' }, h('i', { style: 'width:' + Math.round(v / fMax * 100) + '%' })), h('b', { class: 'num' }, v))))),
-      panel('합불 입력', null, h('table', { class: 't' },
+      todayBar(up[0], myRoles),
+      h('div', { class: 'dgrid hm' },
+        ready ? todoPanel(act) : panel('내 할 일', null, h('div', { class: 'empty' }, '불러오는 중…')),
+        h('div', { class: 'hm-side' }, (st.notices.length || isAdmin()) ? noticePanel() : null, sesList())),
+      ready && isAdmin() ? progPanel(act) : null,
+      ready && isAdmin() && today() >= '2026-12-24' ? panel('최종 합불 입력', null, h('table', { class: 't' },
         h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '출신중'), h('th', null, '담당 멘토'), h('th', null, '최종 결과'))),
         h('tbody', null, act.map(s => h('tr', null,
           h('td', null, h('button', { class: 'link', type: 'button', onclick: () => goStudent(s.id) }, s.name)), h('td', { class: 'muted' }, s.school || ''), h('td', { class: 'muted' }, s.mentor || ''),
-          h('td', null, seg(RF.map(v => [v, v || '미정', rcls(v)]), s.rf, v => write(() => st.db.doc('students/' + s.id).update({ rf: v })))))))), { body: 'flush', foot: '고르는 즉시 저장돼요.' }));
+          h('td', null, seg(RF.map(v => [v, v || '미정', rcls(v)]), s.rf, v => write(() => st.db.doc('students/' + s.id).update({ rf: v })))))))), { body: 'flush', foot: '고르는 즉시 저장돼요.' }) : null].filter(Boolean));
   }
 };
 
