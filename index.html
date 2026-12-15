@@ -376,6 +376,12 @@ table.t{width:100%;border-collapse:collapse}
 .fbq{padding:12px 14px;border-radius:12px;background:#f7f6fb;display:flex;flex-direction:column;gap:8px}.fbq b{font-weight:600;font-size:13.5px}
 .ivsw-wrap{padding:10px 12px 0}.ivsw-wrap:empty{display:none}.ivsw{display:flex;flex-wrap:wrap;width:100%}.ivsw button{flex:1;white-space:nowrap}
 .split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.mg-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-top:-4px}.mg-nav::-webkit-scrollbar{display:none}
+.mg-tab{flex:none;position:relative;padding:10px 14px 12px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0}
+.mg-tab:hover{color:var(--ink);background:rgba(98,64,255,.05)}
+.mg-tab.on{color:var(--ink);font-weight:600}.mg-tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--acc)}
+.mg-desc{margin:-6px 0 0;font-size:13px;color:var(--muted)}
+@media (max-width:640px){.mg-tab{padding:9px 11px 11px;font-size:14px}}
 .qlist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.65}.qlist li::marker{color:var(--acc);font-weight:600}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .ck{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;user-select:none}
@@ -1658,12 +1664,19 @@ const manage = {
     const saveMentors = list => write(() => st.db.doc('config/main').set({ mentors: list }), '멘토 명단을 저장했어요');
     const fe = document.activeElement, fid = fe && fe.id && box.contains(fe) ? fe.id : null, fc = fid && 'selectionStart' in fe ? fe.selectionStart : null;
     queueMicrotask(() => { if (!fid) return; const e = document.getElementById(fid); if (e && e !== document.activeElement) { e.focus(); try { if (fc != null) e.setSelectionRange(fc, fc); } catch {} } });
-    box.replaceChildren(h('div', { class: 'wrap stack' },
-      h('div', { class: 'dhead' }, h('h1', null, '관리자')),
-      splitPanel(),
-      isExec() && h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q')),
-      accounts(), isExec() && dataPanel(),
-      sheetPanel(),
+    const SECS = [
+      ['iv', '면접 운영', '면접관별 학생 나누기', true],
+      ['stu', '학생 관리', '학생 추가 · 명단 일괄 입력 · 담임 멘토 명단', true],
+      ['exp', '엑셀 내보내기', '학생 명단 · 개별문항 · 피드백 · 출석부', true],
+      ['acc', '멘토 계정', '가입 승인 · 권한 · 비밀번호 재설정', true],
+      ['rank', '진행 현황', '담임 멘토 개별문항 완성률', isExec()],
+      ['data', '데이터 백업', '이전용 파일 가져오기 · 전체 백업', isExec() && typeof dataPanel === 'function']
+    ].filter(x => x[3]);
+    if (!SECS.some(x => x[0] === st.mgSec)) st.mgSec = ls.get('mgSec', 'iv'); if (!SECS.some(x => x[0] === st.mgSec)) st.mgSec = SECS[0][0];
+    const go = k => { st.mgSec = k; ls.set('mgSec', k); manage.update(); };
+    const content = {
+      iv: () => [splitPanel() || panel('면접관별 학생 나누기', null, h('div', { class: 'muted' }, '면접관이 두 명 이상인 하프·실전 일정이 없어요. 출석부 일정의 담당자 칸에 "면접관: 이름, 이름"을 적어 주세요.'))],
+      stu: () => [
       h('div', { class: 'two' },
         panel('담임 멘토 명단', null, h('div', { class: 'stack' },
           h('div', { class: 'chips' }, ms.length ? ms.map(m => h('span', { class: 'chip acc' }, m, h('button', { type: 'button', class: 'link', style: 'text-decoration:none;color:var(--muted)', 'aria-label': m + ' 빼기', onclick: () => saveMentors(ms.filter(v => v !== m)) }, '×'))) : h('span', { class: 'muted' }, '아직 없어요.')),
@@ -1688,7 +1701,18 @@ const manage = {
               h('td', null, hit.length === 1 ? chip('일치', 'ok') : hit.length ? chip('동명이인, 직접 입력', 'warn') : chip('명단에 없음', 'bad')),
               b.cols.map(c => h('td', { class: 'muted' }, o[c] || ''))))))),
         { foot: '엑셀이나 구글 시트에서 표를 복사해 붙여 넣으세요. 첫 줄은 항목 이름이고, 이름이 같은 학생의 해당 칸만 덮어써요. 항목: 이름, 연락처, 보호자연락처, 출신중, 담당멘토, 진행방식, 분야, 장래희망, 전공, 최종, 메모, 상태, 번호, 전형' }),
-      panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 승인된 멘토 계정에서만 보이고 고칠 수 있어요. 새 멘토에게는 사이트 주소를 알려 주고 회원가입을 부탁한 뒤, 위 멘토 계정 표에서 승인해 주세요.'))));
+      ],
+      exp: () => [sheetPanel()],
+      acc: () => [accounts(),
+      panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 승인된 멘토 계정에서만 보이고 고칠 수 있어요. 새 멘토에게는 사이트 주소를 알려 주고 회원가입을 부탁한 뒤, 이 화면의 멘토 계정 표에서 승인해 주세요.'))],
+      rank: () => [h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q'))],
+      data: () => [dataPanel()]
+    };
+    box.replaceChildren(h('div', { class: 'wrap stack' },
+      h('div', { class: 'dhead' }, h('h1', null, '관리자')),
+      h('nav', { class: 'mg-nav', role: 'tablist', 'aria-label': '관리자 메뉴' }, SECS.map(([k, t]) => h('button', { type: 'button', role: 'tab', class: 'mg-tab' + (st.mgSec === k ? ' on' : ''), 'aria-selected': String(st.mgSec === k), onclick: () => go(k) }, t))),
+      h('p', { class: 'mg-desc' }, (SECS.find(x => x[0] === st.mgSec) || [])[2] || ''),
+      h('div', { class: 'mg-body stack' }, ...content[st.mgSec]().filter(Boolean))));
   }
 };
 
