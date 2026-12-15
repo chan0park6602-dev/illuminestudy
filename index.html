@@ -989,10 +989,11 @@ const iv = {
     if (!st.sessions.find(x => x.id === st.ivSes)) { const d = ivDefault(); st.ivSes = d ? d.id : null; }
     const x = st.sessions.find(v => v.id === st.ivSes), f = ivField(x);
     const opts = st.sessions.filter(v => ivField(v)).map(v => [v.id, fdate(v.date) + ' ' + v.kind + (v.label ? ' ' + v.label : '') + (amIv(v) ? ' · 내가 면접관' : '')]);
-    if (!head.contains(document.activeElement)) head.replaceChildren(
+    const hk = (st.ivSes || '') + '|' + (x ? x.staff || '' : '') + '|' + opts.length;
+    if (head.dataset.k !== hk || !head.contains(document.activeElement)) { head.dataset.k = hk; head.replaceChildren(
       h('div', null, h('b', { style: 'font-size:15px;font-weight:600' }, '내 면접'), h('div', { class: 'muted small', style: 'margin-top:2px' }, x ? (amIv(x) ? '이 날 면접관이에요' : '이 날 면접관 명단에 내 이름이 없어요') : '')),
-      opts.length ? sel(opts, st.ivSes, v => { st.ivSes = v; st.ivSel = null; st.mOpen = false; iv.update(); mview(); }, { 'aria-label': '면접 일정' }) : null,
-      x && x.staff ? h('div', { class: 'roles' }, rolesByMentor(x).map(([k, rs]) => h('span', { class: 'role' + (k === st.me ? ' me' : '') }, h('b', null, k), ' ', rs.join(', ')))) : null);
+      opts.length ? sel(opts, st.ivSes, v => { document.activeElement && document.activeElement.blur(); st.ivSes = v; st.ivSel = null; st.mOpen = false; iv.update(); mview(); }, { 'aria-label': '면접 일정' }) : null,
+      x && x.staff ? h('div', { class: 'roles' }, rolesByMentor(x).map(([k, rs]) => h('span', { class: 'role' + (k === st.me ? ' me' : '') }, h('b', null, k), ' ', rs.join(', ')))) : null); }
     const list = $('#list');
     if (!x) { $('#count').textContent = ''; list.replaceChildren(h('div', { class: 'empty' }, st.loaded.sessions ? '하프·실전 일정이 없어요. 출석부에서 일정을 추가해 주세요.' : '')); return iv.detail(null, null); }
     const rows = [...st.att.values()].filter(a => a.session === x.id).map(a => [stu(a.student), a]).filter(([s]) => s).sort((a, b) => a[0].name.localeCompare(b[0].name, 'ko'));
