@@ -371,13 +371,16 @@ table.t{width:100%;border-collapse:collapse}
   .next-when b{font-size:20px}
 }
 
+.att-q{display:flex;align-items:center;gap:8px}.att-q .in{width:200px;min-height:30px;padding:3px 10px;font-size:13.5px}
+@media (max-width:640px){.att-q .in{width:150px}}
+.fbq{padding:12px 14px;border-radius:12px;background:#f7f6fb;display:flex;flex-direction:column;gap:8px}.fbq b{font-weight:600;font-size:13.5px}
 .qlist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.65}.qlist li::marker{color:var(--acc);font-weight:600}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .ck{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;user-select:none}
 .ck input{width:16px;height:16px;accent-color:var(--acc);margin:0}.ck.fixed{opacity:.75;cursor:default}
 .ck.on{background:#efebff;color:#3a17c2}
 .rank{display:flex;flex-direction:column;gap:8px}
-.rk.wide{grid-template-columns:28px 80px 1fr 44px 92px}
+.rk.wide{grid-template-columns:28px 76px 1fr 44px 112px}
 .two:has(>.panel .rank){align-items:start}
 .prog{display:grid;gap:8px;padding:12px 12px 2px}.prog:empty{display:none}.prog.two{grid-template-columns:1fr 1fr}
 .ring{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#f7f6fb;min-width:0}
@@ -1022,7 +1025,7 @@ const iv = {
       const now = new Date().toISOString(), body = Object.assign({}, saved, { student: s.id, [f]: v, [f + 'By']: st.me || '', author: st.me || '', updatedAt: now, createdAt: saved.createdAt || now }); delete body.id;
       if (await write(() => st.db.doc('sheets/' + s.id).set(body), s.name + ' 학생 피드백을 저장했어요')) { d.dirty = false; d.at = now; schedule(); }
     };
-    const qs = [saved.r1, saved.r2].map(v => (v || '').trim());
+    const qs = (l => [l[0] || '', l[1] || ''].concat(l.slice(2)))(qLists(s.id).r);
     box.replaceChildren(h('div', { class: 'wrap' },
       h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록'),
       h('div', { class: 'dhead' }, h('h1', null, s.name), s.num && h('span', { class: 'muted num' }, s.num),
@@ -1063,21 +1066,20 @@ const mine = {
     if (rows.length && !rows.some(s => s.id === st.sel)) { st.sel = rows[0].id; st.tab = st.tab === 'info' ? 'essay' : st.tab; }
     $('#count').textContent = st.loaded.students ? rows.length + '명' : '불러오는 중…';
     const n = (arr, id) => arr.filter(x => x.student === id).length;
-    const sumK = ks => rows.reduce((a, s) => a + filledN(s.id, ks), 0), fullK = ks => rows.filter(s => filledN(s.id, ks) === ks.length).length;
+    const qk = ks => ks[0][0], sumK = ks => rows.reduce((a, s) => a + qStat(s.id)[qk(ks)], 0), fullK = ks => rows.filter(s => qStat(s.id)[qk(ks)] === 2).length;
     const pg = $('#mine-prog'); if (pg) pg.replaceChildren(...(rows.length ? [ring(sumK(['r1', 'r2']), rows.length * 2, '실전 대비 개별문항', '완료 ' + fullK(['r1', 'r2']) + ' / ' + rows.length + '명'), ring(sumK(['q1', 'q2']), rows.length * 2, '추가 제공 개별문항', '완료 ' + fullK(['q1', 'q2']) + ' / ' + rows.length + '명')] : []));
-    const dchip = s => { const x = nextReal(s.id); if (!x) return null; const dd = dday(x), left = filledN(s.id, ['r1', 'r2']) < 2;
+    const dchip = s => { const x = nextReal(s.id); if (!x) return null; const dd = dday(x), left = qStat(s.id).r < 2;
       return chip('실전 ' + dd, dd === '오늘' || dd === '내일' || /^D-[1-3]$/.test(dd) ? (left ? 'bad' : 'warn') : 'acc'); };
     box.replaceChildren(...(rows.length ? rows.map(s => h('button', { type: 'button', class: 'row', role: 'option', 'aria-selected': String(s.id === st.sel), onclick: () => { st.mOpen = true; st.sel = s.id; ls.set('sel', s.id); st.tDraft = st.qDraft = st.fDraft = null; mine.update(); mview(); } },
         h('span', { class: 'nm' }, nm(s)),
         h('span', { class: 'chips' }, dchip(s), !st.essayHas.has(s.id) && chip('자소서 미제출', 'warn')),
-        h('span', { class: 'sub' }, ['실전 ' + filledN(s.id, ['r1', 'r2']) + '/2', '제공 ' + filledN(s.id, ['q1', 'q2']) + '/2', s.school].filter(Boolean).join(' · ')))) :
+        h('span', { class: 'sub' }, ['실전 ' + qStat(s.id).r + '/2', '제공 ' + qStat(s.id).q + '/2', s.school].filter(Boolean).join(' · ')))) :
       [h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요. 학생 프로필의 담당 멘토 칸이 내 이름인 학생이 여기 보여요.' : '')]));
     if (rows.length) students.detail(); else { const d = $('#detail'); if (d) d.replaceChildren(h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요.' : '불러오는 중…')); }
   }
 };
 
-const SHEET_KEYS = ['half', 'real', 'r1', 'r2', 'q1', 'q2'];
-const Q_KEYS = ['r1', 'r2', 'q1', 'q2'];
+const SHEET_KEYS = ['half', 'real'];
 const localTime = iso => { if (!iso) return ''; const d = new Date(iso), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
 const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] != null).map(k => [k, o[k]]));
 function sheetState(id) { const x = st.sheets.get(id); if (!x) return '미작성'; const n = SHEET_KEYS.filter(k => (x[k] || '').trim()).length; return n === SHEET_KEYS.length ? '완료' : n ? '일부' : '미작성'; }
@@ -1111,8 +1113,9 @@ async function exportAllXlsx(sel) {
   cols.push(['진행 방식', 9, s => s.mode || ''], ['전형', 6, s => s.track || ''], ['학생 연락처', 14, s => s.phone || ''], ['보호자 연락처', 14, s => s.guardianPhone || ''], ['이메일', 24, s => s.email || ''],
     ['출신 중학교', 14, s => s.school || ''], ['진로 분야', 14, s => s.field || ''], ['장래희망', 18, s => s.career || s.applied || ''], ['최종 결과', 7, s => s.rf || '']);
   const sh = (s, k) => (st.sheets.get(s.id) || {})[k] || '';
-  if (want('r')) cols.push(['개별(실전) 1', 45, s => sh(s, 'r1')], ['개별(실전) 2', 45, s => sh(s, 'r2')]);
-  if (want('q')) cols.push(['개별(제공) 1', 45, s => sh(s, 'q1')], ['개별(제공) 2', 45, s => sh(s, 'q2')]);
+  const ql = s => qLists(s.id);
+  if (want('r')) cols.push(['개별(실전) 1', 45, s => ql(s).r[0] || ''], ['개별(실전) 2', 45, s => ql(s).r[1] || '']);
+  if (want('q')) cols.push(['개별(제공) 1', 45, s => ql(s).q[0] || ''], ['개별(제공) 2', 45, s => ql(s).q[1] || '']);
   if (want('fb')) cols.push(['하프 모의고사 피드백', 60, s => sh(s, 'half')], ['하프 면접관', 9, s => sh(s, 'halfBy')], ['실전 모의고사 피드백', 60, s => sh(s, 'real')], ['실전 면접관', 9, s => sh(s, 'realBy')]);
   if (want('essays')) [0, 1, 2].forEach(i => cols.push(['자기소개서 ' + (i + 1) + '번', 70, s => ((essays.get(s.id) || {}).sections || [])[i] || '']));
   const ws = xlsxSheet(X, cols.map(c => c[0]), act.map((s, i) => cols.map(c => c[2](s, i))), cols.map(c => c[1]));
@@ -1147,34 +1150,31 @@ function sheetPanel() {
     { foot: '참여 학생 명단에 체크한 항목이 옆 열로 붙어 한 장으로 나와요. 출석부는 일정과 함께 따로 파일로 나와요. 학생 개인정보가 들어 있으니 공유에 주의해 주세요.' });
 }
 /* 개별문항 완성률: 담당 멘토가 맡은 참여 학생 중 실전용 2 + 피드백지용 2, 총 4문항을 모두 채운 비율 */
-const qDone = id => { const x = st.sheets.get(id); return !!x && Q_KEYS.every(k => (x[k] || '').trim()); };
-function qRankPanel() {
+/* 개별문항: 개별문항 탭(문항 모음)이 원본. 예전에 피드백지 칸(r1·r2·q1·q2)에 적은 문항도 함께 읽음 */
+function qLists(id) {
+  const x = st.sheets.get(id) || {}, norm = v => (v || '').replace(/\s+/g, ' ').trim(), seen = new Set(), r = [], q = [], loose = [];
+  const add = (arr, t) => { const k = norm(t); if (!k || seen.has(k)) return; seen.add(k); arr.push(t.trim()); };
+  st.questions.filter(v => v.student === id).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')).forEach(v => add(v.use === 'q' ? q : v.use === 'r' ? r : loose, v.text));
+  ['r1', 'r2'].forEach(k => add(r, x[k])); ['q1', 'q2'].forEach(k => add(q, x[k]));
+  loose.forEach(t => (r.length < 2 ? r : q).push(t));
+  return { r, q };
+}
+function qStat(id) { const l = qLists(id), r = Math.min(2, l.r.length), q = Math.min(2, l.q.length); return { r, q, n: r + q }; }
+const qDone = id => qStat(id).n === 4;
+function qRankPanel(kind) {
   const act = st.students.filter(s => s.status !== 'excluded' && s.mentor), by = {};
   act.forEach(s => { (by[s.mentor] = by[s.mentor] || []).push(s); });
-  const rows = Object.entries(by).map(([m, ss]) => { const d = ss.filter(s => qDone(s.id)).length; return { m, d, n: ss.length, p: Math.round(d / ss.length * 100) }; })
+  const rows = Object.entries(by).map(([m, ss]) => { const v = ss.map(s => qStat(s.id)[kind]), qn = v.reduce((a, b) => a + b, 0), d = v.filter(x => x === 2).length;
+      return { m, d, n: ss.length, qn, qa: ss.length * 2, p: Math.round(qn / (ss.length * 2) * 100) }; })
     .sort((a, b) => b.p - a.p || b.d - a.d || a.m.localeCompare(b.m, 'ko'));
   let rank = 0, prev = null;
-  const tot = rows.reduce((a, r) => a + r.d, 0), all = rows.reduce((a, r) => a + r.n, 0);
-  return panel('담임 멘토 · 개별문항 완성률', chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '% · ' + tot + '/' + all, 'acc'),
-    h('div', { class: 'rank' }, rows.map((r, i) => { if (r.p !== prev) { rank = i + 1; prev = r.p; }
-      return h('div', { class: 'rk' + (rank <= 3 && r.p > 0 ? ' top' : '') }, h('span', { class: 'rk-n num' }, rank), h('span', { class: 'rk-m' }, r.m),
-        h('span', { class: 'hb-t' }, h('i', { style: 'width:' + r.p + '%' })), h('b', { class: 'num' }, r.p + '%'), h('span', { class: 'muted small num' }, r.d + '/' + r.n)); })),
-    { foot: '담당 멘토가 맡은 참여 학생 중, 실전 면접 개별문항 2개와 피드백지 개별문항 2개, 총 4문항을 모두 채운 학생 비율이에요. 경영진과 소유자에게만 보여요.' });
-}
-/* 면접관 피드백지 작성 현황: 면접 날이 된 일정만, 결석 제외 */
-function ivRankPanel() {
-  const t = today(), by = new Map();
-  st.sessions.filter(x => ivField(x) && (x.date || '') <= t).forEach(x => { const f = ivField(x), tg = ivTargets(x);
-    rolesByMentor(x).filter(([, rs]) => rs.some(r => r.includes('면접관'))).forEach(([k]) => { const o = by.get(k) || { n: 0, d: 0, mine: 0, ses: 0 }; o.ses++;
-      tg.forEach(a => { const sh = st.sheets.get(a.student) || {}; o.n++; if ((sh[f] || '').trim()) o.d++; if (sh[f + 'By'] === k) o.mine++; }); by.set(k, o); }); });
-  const rows = [...by].map(([m, o]) => Object.assign({ m, p: o.n ? Math.round(o.d / o.n * 100) : 0 }, o)).sort((a, b) => b.p - a.p || b.mine - a.mine || a.m.localeCompare(b.m, 'ko'));
-  let rank = 0, prev = null; const tot = rows.reduce((a, r) => a + r.d, 0), all = rows.reduce((a, r) => a + r.n, 0);
-  return panel('면접관 · 피드백지 작성 현황', rows.length ? chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '%', 'acc') : null,
+  const tot = rows.reduce((a, r) => a + r.qn, 0), all = rows.reduce((a, r) => a + r.qa, 0), name = kind === 'r' ? '실전 모의면접용' : '추가 제공용';
+  return panel('담임 멘토 · ' + name + ' 문항', chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '%', 'acc'),
     rows.length ? h('div', { class: 'rank' }, rows.map((r, i) => { if (r.p !== prev) { rank = i + 1; prev = r.p; }
       return h('div', { class: 'rk wide' + (rank <= 3 && r.p > 0 ? ' top' : '') }, h('span', { class: 'rk-n num' }, rank), h('span', { class: 'rk-m' }, r.m),
-        h('span', { class: 'hb-t' }, h('i', { style: 'width:' + r.p + '%' })), h('b', { class: 'num' }, r.p + '%'), h('span', { class: 'muted small num' }, r.d + '/' + r.n + ' · 직접 ' + r.mine)); })) :
-      h('div', { class: 'muted' }, '아직 면접 날이 지난 하프·실전 일정이 없어요.'),
-    { foot: '면접관으로 들어간 일정(오늘까지)에서 결석을 뺀 학생 중 그 칸의 피드백이 채워진 비율이에요. "직접"은 본인 이름으로 저장한 수예요. 경영진과 소유자에게만 보여요.' });
+        h('span', { class: 'hb-t' }, h('i', { style: 'width:' + r.p + '%' })), h('b', { class: 'num' }, r.p + '%'), h('span', { class: 'muted small num' }, '완료 ' + r.d + ' / ' + r.n + '명')); })) :
+      h('div', { class: 'muted' }, '담당 멘토가 지정된 학생이 없어요.'),
+    { foot: '담당 학생마다 ' + name + ' 2문항씩, 채운 문항 비율이에요. "완료"는 2문항을 다 채운 학생 수예요. 경영진과 소유자에게만 보여요.' });
 }
 /* ---------- 학생 ---------- */
 function filtered() {
@@ -1373,19 +1373,12 @@ const tabs = {
     box.replaceChildren(h('div', { class: 'two' },
       h('div', { class: 'sticky' }, essayView(s, true)),
       h('div', { class: 'stack' },
-        panel(d.id ? '문항 고치기' : '문항 추가', null, h('form', { class: 'stack', onsubmit: async e => {
+        panel(d.id ? '문항 고치기' : '문항 추가', (qs4 => [chip('실전 ' + qs4.r + '/2', qs4.r === 2 ? 'ok' : ''), chip('제공 ' + qs4.q + '/2', qs4.q === 2 ? 'ok' : '')])(qStat(s.id)), h('form', { class: 'stack', onsubmit: async e => {
             e.preventDefault(); if (!d.text.trim()) { toast('문항을 입력해 주세요'); return; }
             const use = d.use === 'q' ? 'q' : 'r', body = { student: s.id, use, area: d.area, quote: (d.quote || '').trim(), text: d.text.trim(), memo: (d.memo || '').trim(), author: d.id ? (d.author || '') : (st.me || ''), createdAt: d.createdAt || new Date().toISOString() };
             if (d.round) body.round = d.round;
             const id = d.id || newId('q');
-            /* 새 문항이면 피드백지의 같은 용도 빈칸(1번→2번)에 자동으로 넣음 */
-            const sh = st.sheets.get(s.id) || {}, slot = d.id ? null : [use + '1', use + '2'].find(k => !(sh[k] || '').trim());
-            const label = (use === 'r' ? '실전 개별문항 ' : '제공 개별문항 ') + (slot ? slot.slice(1) : '');
-            const ok = await write(async () => {
-              await st.db.doc('questions/' + id).set(body);
-              if (slot) { const now = new Date().toISOString(), nb = Object.assign({}, sh, { student: s.id, [slot]: body.text, [slot + 'By']: st.me || '', author: st.me || '', updatedAt: now, createdAt: sh.createdAt || now }); delete nb.id; await st.db.doc('sheets/' + s.id).set(nb); }
-            }, d.id ? '문항을 고쳤어요' : slot ? '추가하고 피드백지 ' + label + '번 칸에도 넣었어요' : '추가했어요 · 피드백지 ' + (use === 'r' ? '실전' : '제공') + ' 칸 2개는 이미 차 있어요');
-            if (ok) { st.qDraft = null; schedule(); }
+            if (await write(() => st.db.doc('questions/' + id).set(body), d.id ? '문항을 고쳤어요' : (use === 'r' ? '실전 모의면접용' : '추가 제공용') + ' 문항을 추가했어요')) { st.qDraft = null; schedule(); }
           } },
           h('div', { class: 'grid2' }, field('용도', seg([['r', '실전 모의면접용', 'acc'], ['q', '추가 제공용', 'acc']], d.use === 'q' ? 'q' : 'r', v => { d.use = v; students.detail(); })),
             field('영역', sel(['자기주도학습', '인성', '기타'], d.area, v => { d.area = v; }, { id: 'q-area' }))),
@@ -1394,7 +1387,7 @@ const tabs = {
           field('출제 의도·메모', inp('memo', { rows: 2 })),
           h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, d.id ? '고친 내용 저장' : '추가'),
             d.id && h('button', { class: 'btn', type: 'button', onclick: () => { st.qDraft = null; students.detail(); } }, '취소'))),
-          { foot: '출제자 ' + st.me + ' 이름으로 기록돼요. 새 문항은 피드백지의 같은 용도 빈칸에도 자동으로 들어가요.' }),
+          { foot: '출제자 ' + st.me + ' 이름으로 기록돼요. 실전 모의면접용은 면접관 화면에, 추가 제공용은 피드백지와 엑셀에 함께 나가요.' }),
         panel('출제한 문항 ' + list.length, null, list.length ? list.map(x => h('div', { class: 'item' },
           h('div', { class: 'bar' }, h('span', { class: 'chips' }, x.use ? chip(x.use === 'q' ? '추가 제공용' : '실전 모의면접용', 'acc') : x.round && chip(x.round), x.area && chip(x.area)), h('span', { class: 'sp' }),
             h('button', { class: 'btn sm', type: 'button', onclick: () => { st.qDraft = Object.assign({ memo: '', quote: '', use: 'r' }, x); students.detail(); } }, '고치기'),
@@ -1408,12 +1401,9 @@ const tabs = {
   fb(s, box) {
     const saved = st.sheets.get(s.id) || {};
     if (!st.fDraft || st.fDraft.student !== s.id || (!st.fDraft.dirty && st.fDraft.at !== saved.updatedAt))
-      st.fDraft = Object.assign({ student: s.id, half: '', real: '', r1: '', r2: '', q1: '', q2: '' }, pick(saved, SHEET_KEYS), { at: saved.updatedAt, dirty: false });
-    const d = st.fDraft, myQ = st.questions.filter(x => x.student === s.id);
+      st.fDraft = Object.assign({ student: s.id, half: '', real: '' }, pick(saved, SHEET_KEYS), { at: saved.updatedAt, dirty: false });
+    const d = st.fDraft, ql = qLists(s.id);
     const inp = (k, rows, ph) => h('textarea', { class: 'in', id: 'fb-' + k, rows, placeholder: ph, value: d[k] || '', oninput: e => { d[k] = e.target.value; d.dirty = true; } });
-    const fromQ = k => { const qs = myQ.filter(x => !x.use || x.use === k[0]); return qs.length ? h('select', { class: 'in sm-sel', 'aria-label': '출제한 문항에서 불러오기', onchange: e => { const x = qs.find(q => q.id === e.target.value); if (x) { d[k] = x.text; d.dirty = true; students.detail(); } } },
-      h('option', { value: '' }, '개별문항 탭에서 불러오기'), qs.map(x => h('option', { value: x.id }, (x.text || '').slice(0, 40)))) : null; };
-    const qRow = (k, l) => h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'bar' }, h('b', { style: 'font-weight:500' }, l), h('span', { class: 'sp' }), fromQ(k)), inp(k, 3, '자기소개서 어구를 인용한 개별문항'));
     const save = async () => {
       if (!SHEET_KEYS.some(k => (d[k] || '').trim())) { toast('한 칸 이상 적어 주세요'); return; }
       const now = new Date().toISOString(), body = Object.assign({}, saved, { student: s.id, author: st.me || '', updatedAt: now, createdAt: saved.createdAt || now });
@@ -1427,14 +1417,10 @@ const tabs = {
       panel('피드백지', chip(stt, stt === '완료' ? 'ok' : stt === '일부' ? 'warn' : ''), h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); save(); } },
         field('하프 모의고사 피드백', inp('half', 8, '하프 모의면접에서 본 강점, 고칠 점, 다음에 연습할 것')),
         field('실전 모의고사 피드백', inp('real', 8, '실전 모의면접에서 본 강점, 고칠 점, 최종 점검 사항')),
-        h('div', { class: 'pt', style: 'margin-top:4px' }, '실전 면접 개별문항 2문항'),
-        h('div', { class: 'muted small', style: 'margin-top:-6px' }, '실전 모의면접 때 면접관이 물어볼 문항이에요. 면접관의 내 면접 화면에 떠요.'),
-        qRow('r1', '실전 개별문항 1'), qRow('r2', '실전 개별문항 2'),
-        h('div', { class: 'pt', style: 'margin-top:4px' }, '피드백지 개별문항 2문항'),
-        h('div', { class: 'muted small', style: 'margin-top:-6px' }, '면접 뒤 피드백지에 넣어 줄 추가 연습 문항이에요.'),
-        qRow('q1', '개별문항 1'), qRow('q2', '개별문항 2'),
+        h('div', { class: 'fbq' }, h('div', { class: 'bar' }, h('b', null, '피드백지에 함께 나갈 추가 제공용 개별문항'), h('span', { class: 'sp' }), h('button', { class: 'link small', type: 'button', onclick: () => { st.tab = 'q'; ls.set('tab', 'q'); students.detail(); } }, '개별문항 탭에서 관리 ›')),
+          ql.q.length ? h('ol', { class: 'qlist' }, ql.q.map(t => h('li', null, t))) : h('div', { class: 'muted small' }, '아직 없어요. 개별문항 탭에서 "추가 제공용"으로 등록하면 여기와 엑셀에 같이 나가요.')),
         h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), d.dirty && h('span', { class: 'muted small' }, '저장하지 않은 내용이 있어요'))),
-        { foot: saved.updatedAt ? '마지막 저장 · ' + (saved.author || '') + ' · ' + localTime(saved.updatedAt).slice(5).replace('-', '.') : '학생 한 명당 피드백지 하나예요. 하프·실전이 끝날 때마다 이어서 채우고 저장해 주세요.' })));
+        { foot: saved.updatedAt ? '마지막 저장 · ' + (saved.author || '') + ' · ' + localTime(saved.updatedAt).slice(5).replace('-', '.') : '하프·실전 피드백은 그날 면접관이 써요. 내 면접 화면에서 써도 여기에 들어와요.' })));
   }
 };
 function setAtt(sessionId, studentId, status) {
@@ -1478,6 +1464,13 @@ const attendance = {
     if (!x) { box.replaceChildren(h('div', { class: 'empty' }, '일정을 고르면 그날의 출석부가 열려요.')); return; }
     const rows = [...st.att.values()].filter(v => v.session === x.id).map(a => [stu(a.student), a]).filter(([s]) => s).sort((a, b) => a[0].name.localeCompare(b[0].name, 'ko'));
     const inSet = new Set(rows.map(([s]) => s.id)), n = k => rows.filter(([, a]) => a.status === k).length;
+    if (st.attQFor !== x.id) { st.attQ = ''; st.attQFor = x.id; }
+    const hadFocus = document.activeElement && document.activeElement.id === 'att-q', caret = hadFocus ? document.activeElement.selectionStart : 0;
+    const key = s => [s.name, s.num, s.mentor, s.school, (s.phone || '').replace(/\D/g, ''), (s.guardianPhone || '').replace(/\D/g, '')].filter(Boolean).join(' ').toLowerCase();
+    const applyQ = () => { const toks = (st.attQ || '').toLowerCase().replace(/-/g, '').split(/\s+/).filter(Boolean); let c = 0;
+      document.querySelectorAll('#att-body tr').forEach(tr => { const ok = toks.every(t => tr.dataset.k.includes(t)); tr.hidden = !ok; if (ok) c++; });
+      const m = $('#att-qn'); if (m) m.textContent = toks.length ? c + '명' : ''; const e = $('#att-none'); if (e) e.hidden = !(toks.length && !c); };
+    const search = rows.length ? h('div', { class: 'att-q' }, h('input', { class: 'in', id: 'att-q', type: 'search', placeholder: '이름·멘토·출신중 찾기', value: st.attQ || '', autocomplete: 'off', oninput: e => { st.attQ = e.target.value; applyQ(); } }), h('span', { class: 'muted small num', id: 'att-qn' })) : null;
     box.replaceChildren(h('div', { class: 'wrap stack' },
       h('div', null, h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록')),
       h('div', { class: 'dhead' }, h('h1', { class: 'num' }, fdate(x.date)), h('div', { class: 'chips' }, chip(x.kind, 'acc'), x.time && chip(x.time), x.label && chip(x.label)),
@@ -1494,14 +1487,17 @@ const attendance = {
             for (const id of ids) await setAtt(x.id, id, '예정'); st.picked.clear(); toast(ids.length + '명을 배정했어요');
           } }, '고른 학생 배정')],
         h('div', { class: 'pick', id: 'pick-list' })),
-      panel('출석 체크', null, rows.length ? h('table', { class: 't' },
+      panel('출석 체크', search, rows.length ? h('div', null, h('table', { class: 't' },
         h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '담당 멘토'), h('th', null, '출석'), h('th', null, '기록'), h('th', null, ''))),
-        h('tbody', null, rows.map(([s, a]) => h('tr', null,
+        h('tbody', { id: 'att-body' }, rows.map(([s, a]) => h('tr', { 'data-k': key(s) },
           h('td', null, h('button', { class: 'link', type: 'button', onclick: () => goStudent(s.id) }, s.name), s.num && h('span', { class: 'muted small num' }, ' ' + s.num)), h('td', { class: 'muted' }, s.mentor || ''),
           h('td', null, seg(ATT.slice(1), a.status, v => setAtt(x.id, s.id, v))),
           h('td', { class: 'muted small' }, a.by || ''),
-          h('td', { style: 'text-align:right' }, confirmBtn('배정 취소', () => setAtt(x.id, s.id, ''))))))) :
+          h('td', { style: 'text-align:right' }, confirmBtn('배정 취소', () => setAtt(x.id, s.id, ''))))))),
+          h('div', { class: 'empty', id: 'att-none', hidden: true }, '찾는 학생이 이 날 배정돼 있지 않아요.')) :
         h('div', { class: 'empty' }, '이 일정에 배정된 학생이 없어요. 학생 배정을 눌러 추가해 주세요.'), { body: rows.length ? 'flush' : '' })));
+    applyQ();
+    if (hadFocus) { const i = $('#att-q'); if (i) { i.focus(); try { i.setSelectionRange(caret, caret); } catch {} } }
     if (st.pickOpen) attendance.pick(inSet);
   },
   pick(inSet) {
@@ -1591,7 +1587,7 @@ const manage = {
     const saveMentors = list => write(() => st.db.doc('config/main').set({ mentors: list }), '멘토 명단을 저장했어요');
     box.replaceChildren(h('div', { class: 'wrap stack' },
       h('div', { class: 'dhead' }, h('h1', null, '관리자')),
-      isExec() && h('div', { class: 'two' }, qRankPanel(), ivRankPanel()),
+      isExec() && h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q')),
       accounts(), isExec() && dataPanel(),
       sheetPanel(),
       h('div', { class: 'two' },
