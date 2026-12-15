@@ -382,6 +382,7 @@ table.t{width:100%;border-collapse:collapse}
 .mg-tab.on{color:var(--ink);font-weight:600}.mg-tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--acc)}
 .mg-desc{margin:-6px 0 0;font-size:13px;color:var(--muted)}
 @media (max-width:640px){.mg-tab{padding:9px 11px 11px;font-size:14px}}
+.panel.danger{border:1px solid #f3d3d0;margin-top:18px}.panel.danger .pt{color:#c13a2f}
 .qlist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.65}.qlist li::marker{color:var(--acc);font-weight:600}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .ck{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;user-select:none}
@@ -1369,6 +1370,10 @@ const tabs = {
         }),
         datalist('dl-mentor', mentors()), datalist('dl-field', fields())),
       { foot: '고친 항목은 저장을 눌러야 반영돼요.' }));
+    if (isAdmin()) box.append(panel('학생 삭제', null, h('div', { class: 'bar' },
+        h('span', { class: 'muted small', style: 'flex:1;min-width:220px' }, '포기·불합격으로 빠진 학생은 위 "상태"를 제외로 바꾸면 기록은 남기고 목록·집계에서만 빠져요. 잘못 넣은 학생처럼 아예 없애야 할 때만 삭제하세요.'),
+        confirmBtn('학생 삭제', () => deleteStudent(s))),
+      { foot: '삭제하면 이 학생의 자기소개서, 피드백지, 개별문항, 녹취록, 출석 기록이 함께 지워지고 되돌릴 수 없어요. 관리자에게만 보여요.', cls: 'danger' }));
   },
   essay(s, box) {
     loadEssay(s.id);
@@ -1465,6 +1470,14 @@ const tabs = {
         { foot: saved.updatedAt ? '마지막 저장 · ' + (saved.author || '') + ' · ' + localTime(saved.updatedAt).slice(5).replace('-', '.') : '하프·실전 피드백은 그날 면접관이 써요. 내 면접 화면에서 써도 여기에 들어와요.' })));
   }
 };
+/* 학생과 딸린 기록을 모두 지움 (관리자만) */
+async function deleteStudent(s) {
+  const refs = ['students/' + s.id, 'essays/' + s.id, 'sheets/' + s.id]
+    .concat([...st.att.values()].filter(a => a.student === s.id).map(a => 'attendance/' + a.session + '__' + s.id))
+    .concat(['questions', 'transcripts', 'feedback'].flatMap(c => (st[c] || []).filter(x => x.student === s.id).map(x => c + '/' + x.id)));
+  const ok = await write(async () => { for (const r of refs.slice(1)) await st.db.doc(r).delete(); await st.db.doc(refs[0]).delete(); }, s.name + ' 학생을 삭제했어요');
+  if (ok) { st.sel = null; ls.set('sel', null); st.mOpen = false; st.draft = null; mview && mview(); schedule(); }
+}
 function setAtt(sessionId, studentId, status) {
   const ref = st.db && st.db.doc('attendance/' + sessionId + '__' + studentId), old = st.att.get(sessionId + '__' + studentId) || {};
   const body = { session: sessionId, student: studentId, status, by: st.me || '', at: new Date().toISOString() }; if (old.iv) body.iv = old.iv;
