@@ -1025,7 +1025,7 @@ const iv = {
     const box = $('#detail'); if (!box) return;
     const s = x && stu(st.ivSel);
     if (!s) { box.replaceChildren(h('div', { class: 'empty' }, x ? '왼쪽에서 학생을 골라 주세요.' : '')); return; }
-    const saved = st.sheets.get(s.id) || {}, label = f === 'real' ? '실전 모의고사 피드백' : '하프 모의고사 피드백', other = f === 'real' ? 'half' : 'real';
+    const saved = st.sheets.get(s.id) || {}, label = f === 'real' ? '실전 모의면접 피드백' : '하프 모의면접 피드백', other = f === 'real' ? 'half' : 'real';
     if (!st.ivDraft || st.ivDraft.sid !== s.id || st.ivDraft.f !== f || (!st.ivDraft.dirty && st.ivDraft.at !== saved.updatedAt)) st.ivDraft = { sid: s.id, f, text: saved[f] || '', at: saved.updatedAt, dirty: false };
     const d = st.ivDraft, a = st.att.get(x.id + '__' + s.id) || {};
     const save = async () => {
@@ -1095,7 +1095,7 @@ function loadScript(src) { return new Promise((ok, no) => { if (document.querySe
 async function exportSheetsOnly() {
   try { if (!window.XLSX) await loadScript('xlsx.js'); } catch { toast('엑셀 기능을 불러오지 못했어요'); return; }
   const X = window.XLSX, act = st.students.filter(s => s.status !== 'excluded').sort((a, b) => (a.mentor || '힣').localeCompare(b.mentor || '힣', 'ko') || a.name.localeCompare(b.name, 'ko'));
-  const head = ['순번', '이름', '번호', '담당 멘토', '진행 방식', '전형', '출신 중학교', '장래희망', '작성 상태', '하프 모의고사 피드백', '실전 모의고사 피드백', '실전 개별문항 1', '실전 개별문항 2', '피드백지 개별문항 1', '피드백지 개별문항 2', '마지막 작성자', '마지막 저장'];
+  const head = ['순번', '이름', '번호', '담당 멘토', '진행 방식', '전형', '출신 중학교', '장래희망', '작성 상태', '하프 모의면접 피드백', '실전 모의면접 피드백', '실전 개별문항 1', '실전 개별문항 2', '피드백지 개별문항 1', '피드백지 개별문항 2', '마지막 작성자', '마지막 저장'];
   const rows = act.map((s, i) => { const x = st.sheets.get(s.id) || {};
     return [i + 1, s.name, s.num || '', s.mentor || '', s.mode || '', s.track || '', s.school || '', s.career || s.applied || '', sheetState(s.id), x.half || '', x.real || '', x.r1 || '', x.r2 || '', x.q1 || '', x.q2 || '', x.author || '', localTime(x.updatedAt)]; });
   const ws = X.utils.aoa_to_sheet([head, ...rows]);
@@ -1124,7 +1124,7 @@ async function exportAllXlsx(sel) {
   const ql = s => qLists(s.id);
   if (want('r')) cols.push(['개별(실전) 1', 45, s => ql(s).r[0] || ''], ['개별(실전) 2', 45, s => ql(s).r[1] || '']);
   if (want('q')) cols.push(['개별(제공) 1', 45, s => ql(s).q[0] || ''], ['개별(제공) 2', 45, s => ql(s).q[1] || '']);
-  if (want('fb')) cols.push(['하프 모의고사 피드백', 60, s => sh(s, 'half')], ['하프 면접관', 9, s => sh(s, 'halfBy')], ['실전 모의고사 피드백', 60, s => sh(s, 'real')], ['실전 면접관', 9, s => sh(s, 'realBy')]);
+  if (want('fb')) cols.push(['하프 모의면접 피드백', 60, s => sh(s, 'half')], ['하프 면접관', 9, s => sh(s, 'halfBy')], ['실전 모의면접 피드백', 60, s => sh(s, 'real')], ['실전 면접관', 9, s => sh(s, 'realBy')]);
   if (want('essays')) [0, 1, 2].forEach(i => cols.push(['자기소개서 ' + (i + 1) + '번', 70, s => ((essays.get(s.id) || {}).sections || [])[i] || '']));
   const ws = xlsxSheet(X, cols.map(c => c[0]), act.map((s, i) => cols.map(c => c[2](s, i))), cols.map(c => c[1]));
   const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, '학생 명단');
@@ -1451,8 +1451,8 @@ const tabs = {
     box.replaceChildren(h('div', { class: 'two' },
       h('div', { class: 'sticky' }, essayView(s, true)),
       panel('피드백지', chip(stt, stt === '완료' ? 'ok' : stt === '일부' ? 'warn' : ''), h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); save(); } },
-        field('하프 모의고사 피드백', inp('half', 8, '하프 모의면접에서 본 강점, 고칠 점, 다음에 연습할 것')),
-        field('실전 모의고사 피드백', inp('real', 8, '실전 모의면접에서 본 강점, 고칠 점, 최종 점검 사항')),
+        field('하프 모의면접 피드백', inp('half', 8, '하프 모의면접에서 본 강점, 고칠 점, 다음에 연습할 것')),
+        field('실전 모의면접 피드백', inp('real', 8, '실전 모의면접에서 본 강점, 고칠 점, 최종 점검 사항')),
         h('div', { class: 'fbq' }, h('div', { class: 'bar' }, h('b', null, '피드백지에 함께 나갈 추가 제공용 개별문항'), h('span', { class: 'sp' }), h('button', { class: 'link small', type: 'button', onclick: () => { st.tab = 'q'; ls.set('tab', 'q'); students.detail(); } }, '개별문항 탭에서 관리 ›')),
           ql.q.length ? h('ol', { class: 'qlist' }, ql.q.map(t => h('li', null, t))) : h('div', { class: 'muted small' }, '아직 없어요. 개별문항 탭에서 "추가 제공용"으로 등록하면 여기와 엑셀에 같이 나가요.')),
         h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), d.dirty && h('span', { class: 'muted small' }, '저장하지 않은 내용이 있어요'))),
