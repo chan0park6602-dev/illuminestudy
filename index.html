@@ -374,6 +374,8 @@ table.t{width:100%;border-collapse:collapse}
 .att-q{display:flex;align-items:center;gap:8px}.att-q .in{width:200px;min-height:30px;padding:3px 10px;font-size:13.5px}
 @media (max-width:640px){.att-q .in{width:150px}}
 .fbq{padding:12px 14px;border-radius:12px;background:#f7f6fb;display:flex;flex-direction:column;gap:8px}.fbq b{font-weight:600;font-size:13.5px}
+.ivsw-wrap{padding:10px 12px 0}.ivsw-wrap:empty{display:none}.ivsw{display:flex;flex-wrap:wrap;width:100%}.ivsw button{flex:1;white-space:nowrap}
+.split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .qlist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.65}.qlist li::marker{color:var(--acc);font-weight:600}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .ck{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;user-select:none}
@@ -588,7 +590,7 @@ function confirmBtn(label, onyes) {
   return b;
 }
 function mview() { const sp = document.querySelector('.split'); if (sp) sp.classList.toggle('show-detail', !!st.mOpen); }
-function goStudent(id) { st.mOpen = true; st.sel = id; ls.set('sel', id); st.draft = null; st.essayEdit = null; st.qDraft = null; st.fDraft = null; if (st.view !== 'students') location.hash = '#students'; else update(); }
+function goStudent(id) { st.mOpen = true; st.keepOpen = true; st.sel = id; ls.set('sel', id); st.draft = null; st.essayEdit = null; st.qDraft = null; st.fDraft = null; if (st.view !== 'students') location.hash = '#students'; else { st.keepOpen = false; update(); } }
 
 /* ---------- 대문 ---------- */
 const FEATS = [
@@ -760,7 +762,7 @@ const staffOf = x => (x.staff || '').split('\n').map(l => { const i = l.indexOf(
 const rolesByMentor = x => { const m = new Map(); staffOf(x).forEach(([r, ns]) => ns.forEach(k => m.set(k, (m.get(k) || []).concat(r)))); return [...m]; };
 const endOf = x => { const m = /(\d{1,2}):(\d{2})\s*$/.exec(x.time || ''); return new Date(x.date + 'T' + (m ? m[1].padStart(2, '0') + ':' + m[2] : '23:59') + ':00'); };
 const dday = x => { const n = Math.round((new Date(x.date + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5); return n <= 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n; };
-const openSession = x => { st.mOpen = true; st.attSel = x.id; ls.set('attSel', x.id); st.pickOpen = false; st.picked.clear(); location.hash = '#attendance'; };
+const openSession = x => { st.mOpen = true; st.keepOpen = true; st.attSel = x.id; ls.set('attSel', x.id); st.pickOpen = false; st.picked.clear(); location.hash = '#attendance'; };
 const ICON = {
   mine: '<circle cx="9" cy="7.5" r="3.2"/><path d="M3 18.5c.6-3.200 3-5 6-5 1.600 0 3 .4 4 1.200"/><path d="M14 16.800l2 2 4-4.300"/>',
   students: '<circle cx="8.500" cy="7.500" r="3.200"/><path d="M2.500 18.500c.7-3.100 3.100-5 6-5s5.300 1.900 6 5"/><path d="M15.500 4.700a3 3 0 0 1 0 5.700M17.500 13.800c1.900.7 3.200 2.300 3.700 4.700"/>',
@@ -984,7 +986,7 @@ const iv = {
   mount() {
     st.ivWide = ls.get('ivWide', false);
     $('#main').replaceChildren(h('div', { class: 'split' + (st.ivWide ? ' ivwide' : '') },
-      h('aside', { class: 'side' }, h('div', { class: 'side-filters', id: 'iv-head' }), h('div', { class: 'prog', id: 'iv-prog' }), h('div', { class: 'count', id: 'count' }), h('div', { class: 'list', id: 'list', role: 'listbox', 'aria-label': '면접 학생 목록' })),
+      h('aside', { class: 'side' }, h('div', { class: 'side-filters', id: 'iv-head' }), h('div', { class: 'ivsw-wrap', id: 'iv-sw' }), h('div', { class: 'prog', id: 'iv-prog' }), h('div', { class: 'count', id: 'count' }), h('div', { class: 'list', id: 'list', role: 'listbox', 'aria-label': '면접 학생 목록' })),
       h('section', { class: 'detail', id: 'detail' })));
   },
   update() {
@@ -999,9 +1001,15 @@ const iv = {
       x && x.staff ? h('div', { class: 'roles' }, rolesByMentor(x).map(([k, rs]) => h('span', { class: 'role' + (k === st.me ? ' me' : '') }, h('b', null, k), ' ', rs.join(', ')))) : null); }
     const list = $('#list');
     if (!x) { $('#count').textContent = ''; list.replaceChildren(h('div', { class: 'empty' }, st.loaded.sessions ? '하프·실전 일정이 없어요. 출석부에서 일정을 추가해 주세요.' : '')); return iv.detail(null, null); }
-    const rows = [...st.att.values()].filter(a => a.session === x.id).map(a => [stu(a.student), a]).filter(([s]) => s).sort((a, b) => a[0].name.localeCompare(b[0].name, 'ko'));
+    const allRows = [...st.att.values()].filter(a => a.session === x.id).map(a => [stu(a.student), a]).filter(([s]) => s).sort((a, b) => a[0].name.localeCompare(b[0].name, 'ko'));
+    const ivs = ivNames(x), split = allRows.some(([, a]) => a.iv);
+    if (!st.ivWho || st.ivWhoFor !== x.id) { st.ivWhoFor = x.id; st.ivWho = split && ivs.includes(st.me) && allRows.some(([, a]) => a.iv === st.me) ? st.me : 'all'; }
+    const rows = st.ivWho === 'all' ? allRows : st.ivWho === '-' ? allRows.filter(([, a]) => !a.iv) : allRows.filter(([, a]) => a.iv === st.ivWho);
+    const sw = $('#iv-sw'); if (sw) { const none = allRows.filter(([, a]) => !a.iv).length;
+      sw.replaceChildren(...(split ? [h('div', { class: 'seg ivsw', role: 'tablist' }, [['all', '전체 ' + allRows.length]].concat(ivs.map(k => [k, k + ' ' + allRows.filter(([, a]) => a.iv === k).length]), none ? [['-', '미정 ' + none]] : []).map(([k, l]) =>
+        h('button', { type: 'button', class: st.ivWho === k ? 'on' : '', 'aria-pressed': String(st.ivWho === k), onclick: () => { st.ivWho = k; st.ivSel = null; iv.update(); } }, l)))] : [])); }
     const done = rows.filter(([s]) => ((st.sheets.get(s.id) || {})[f] || '').trim()).length;
-    const started = x.date <= today(), tg = ivTargets(x), tDone = tg.filter(a => ((st.sheets.get(a.student) || {})[f] || '').trim()).length;
+    const started = x.date <= today(), tg = ivTargets(x).filter(a => !(split && allRows.some(([, b]) => b.iv === st.me)) || a.iv === st.me), tDone = tg.filter(a => ((st.sheets.get(a.student) || {})[f] || '').trim()).length;
     const prog = $('#iv-prog'); if (prog) prog.replaceChildren(...(started && amIv(x) ? [ring(tDone, tg.length, '내 ' + (f === 'real' ? '실전' : '하프') + ' 피드백지', fdate(x.date) + ' · 결석 제외')] : []));
     $('#count').textContent = started ? (f === 'real' ? '실전' : '하프') + ' 피드백 ' + tDone + ' / ' + tg.length + '명' + (rows.length > tg.length ? ' · 결석 ' + (rows.length - tg.length) + '명 제외' : '') : '면접 전이에요 · 배정 ' + rows.length + '명';
     if (st.ivSel && !rows.some(([s]) => s.id === st.ivSel)) st.ivSel = null;
@@ -1009,8 +1017,8 @@ const iv = {
     list.replaceChildren(...(rows.length ? rows.map(([s, a]) => { const fb = ((st.sheets.get(s.id) || {})[f] || '').trim();
       return h('button', { type: 'button', class: 'row', role: 'option', 'aria-selected': String(s.id === st.ivSel), onclick: () => { st.ivSel = s.id; st.ivDraft = null; st.mOpen = true; iv.update(); mview(); } },
         h('span', { class: 'nm' }, nm(s)), h('span', { class: 'chips' }, a.status && a.status !== '예정' ? chip(a.status, a.status === '결석' ? 'bad' : a.status === '지각' ? 'warn' : 'ok') : null, x.date <= today() ? chip(fb ? '작성' : '미작성', fb ? 'ok' : '') : null),
-        h('span', { class: 'sub' }, [s.mentor && s.mentor + ' 멘토', s.career || s.applied].filter(Boolean).join(' · '))); }) :
-      [h('div', { class: 'empty' }, '이 일정에 배정된 학생이 없어요.')]));
+        h('span', { class: 'sub' }, [split && st.ivWho === 'all' && (a.iv ? a.iv + ' 면접관' : '면접관 미정'), s.mentor && s.mentor + ' 멘토', s.career || s.applied].filter(Boolean).join(' · '))); }) :
+      [h('div', { class: 'empty' }, allRows.length ? '이 면접관에게 배정된 학생이 없어요.' : '이 일정에 배정된 학생이 없어요.')]));
     iv.detail(x, f);
   },
   detail(x, f) {
@@ -1148,6 +1156,34 @@ function sheetPanel() {
       h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: () => exportAllXlsx(order()) }, '학생 명단 내보내기'),
         h('button', { class: 'btn', type: 'button', onclick: exportAttXlsx }, '출석부 내보내기'))),
     { foot: '참여 학생 명단에 체크한 항목이 옆 열로 붙어 한 장으로 나와요. 출석부는 일정과 함께 따로 파일로 나와요. 학생 개인정보가 들어 있으니 공유에 주의해 주세요.' });
+}
+/* 관리자: 당일 면접관별 학생 나누기 (면접관마다 이름 칸 하나) */
+function splitPanel() {
+  const t = today(), cand = st.sessions.filter(x => ivField(x) && ivNames(x).length > 1).sort((a, b) => a.date.localeCompare(b.date));
+  if (!cand.length) return null;
+  if (!st.splitD || !cand.some(x => x.id === st.splitD.ses)) { const d = cand.find(x => x.date >= t) || cand[cand.length - 1]; st.splitD = { ses: d.id, boxes: null }; }
+  const x = cand.find(v => v.id === st.splitD.ses), names = ivNames(x), rows = [...st.att.values()].filter(a => a.session === x.id);
+  if (!st.splitD.boxes) { st.splitD.boxes = {}; names.forEach(k => { st.splitD.boxes[k] = rows.filter(a => a.iv === k).map(a => (stu(a.student) || {}).name).filter(Boolean).sort((a, b) => a.localeCompare(b, 'ko')).join(', '); }); }
+  const B = st.splitD.boxes, none = rows.filter(a => !a.iv && stu(a.student));
+  const apply = async () => {
+    const got = new Map(), miss = [], dup = [];
+    names.forEach(k => { const r = parseIvSplit('<' + k + ' 면접관>\n' + (B[k] || ''), names); r.out.forEach(v => got.set(v.student, k)); miss.push(...r.miss); dup.push(...r.dup); });
+    let n = 0, off = 0;
+    for (const [sid, k] of got) { const a = st.att.get(x.id + '__' + sid); if (!a || a.iv !== k) { await setIv(x.id, sid, k, true); n++; } }
+    for (const a of rows) if (a.iv && !got.has(a.student)) { await setIv(x.id, a.student, '', true); off++; }
+    st.splitD.boxes = null;
+    toast((n || off ? '반영했어요 · 바뀐 학생 ' + (n + off) + '명' : '바뀐 게 없어요') + (miss.length ? ' · 못 찾음: ' + miss.join(', ') : '') + (dup.length ? ' · 동명이인: ' + dup.join(', ') : ''));
+    manage.update();
+  };
+  return panel('면접관별 학생 나누기', h('select', { class: 'in sm-sel', 'aria-label': '일정', onchange: e => { st.splitD = { ses: e.target.value, boxes: null }; manage.update(); } },
+      cand.map(v => h('option', { value: v.id, selected: v.id === x.id }, fdate(v.date) + ' ' + v.kind))),
+    h('div', { class: 'stack' },
+      h('div', { class: 'split-grid' }, names.map(k => h('label', { class: 'f' }, h('span', null, k + ' 면접관 ', h('span', { class: 'muted small num' }, rows.filter(a => a.iv === k).length + '명')),
+        h('textarea', { class: 'in', id: 'sp-' + k, rows: 5, placeholder: '학생 이름을 쉼표나 줄바꿈으로 (예: 김OO1234, 이OO)', value: B[k] || '', oninput: e => { B[k] = e.target.value; } })))),
+      h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: apply }, '내 면접에 반영'),
+        h('button', { class: 'btn', type: 'button', onclick: () => { st.splitD.boxes = null; manage.update(); } }, '되돌리기'), h('span', { class: 'sp' }),
+        none.length ? h('span', { class: 'muted small' }, '미정 ' + none.length + '명: ' + none.slice(0, 6).map(a => stu(a.student).name).join(', ') + (none.length > 6 ? ' 외' : '')) : null)),
+    { foot: '칸에 적힌 학생은 그 면접관에게, 어느 칸에도 없는 학생은 미정으로 바뀌어요. 그날 배정 안 된 학생은 출석부에도 같이 배정돼요. 이름 뒤 숫자(연락처 끝자리)는 동명이인 구분에만 써요. 면접관끼리는 내 면접의 "전체"에서 서로의 학생도 열 수 있어요.' });
 }
 /* 개별문항 완성률: 담당 멘토가 맡은 참여 학생 중 실전용 2 + 피드백지용 2, 총 4문항을 모두 채운 비율 */
 /* 개별문항: 개별문항 탭(문항 모음)이 원본. 예전에 피드백지 칸(r1·r2·q1·q2)에 적은 문항도 함께 읽음 */
@@ -1424,8 +1460,32 @@ const tabs = {
   }
 };
 function setAtt(sessionId, studentId, status) {
-  const ref = st.db && st.db.doc('attendance/' + sessionId + '__' + studentId);
-  return write(() => status ? ref.set({ session: sessionId, student: studentId, status, by: st.me || '', at: new Date().toISOString() }) : ref.delete());
+  const ref = st.db && st.db.doc('attendance/' + sessionId + '__' + studentId), old = st.att.get(sessionId + '__' + studentId) || {};
+  const body = { session: sessionId, student: studentId, status, by: st.me || '', at: new Date().toISOString() }; if (old.iv) body.iv = old.iv;
+  return write(() => status ? ref.set(body) : ref.delete());
+}
+/* 면접관별 학생 나누기: 출석 기록에 iv(면접관 이름)를 붙임. 현장에서는 서로 다른 면접관 학생도 볼 수 있음 */
+const ivNames = x => x ? rolesByMentor(x).filter(([, rs]) => rs.some(r => r.includes('면접관'))).map(([k]) => k) : [];
+function setIv(sessionId, studentId, name, quiet) {
+  const old = st.att.get(sessionId + '__' + studentId), ref = st.db.doc('attendance/' + sessionId + '__' + studentId);
+  const body = old ? Object.assign({}, old, { iv: name || '' }) : { session: sessionId, student: studentId, status: '예정', iv: name || '', by: st.me || '', at: new Date().toISOString() };
+  delete body.id; return write(() => ref.set(body), quiet ? null : name ? name + ' 면접관에게 배정했어요' : '면접관 배정을 풀었어요');
+}
+/* "<면접관 이름 면접관>\n학생이름1234, 학생이름5678 …" 형식 붙여넣기 → [{iv, student}] */
+function parseIvSplit(text, names) {
+  const out = [], miss = [], dup = []; let cur = null;
+  (text || '').split('\n').forEach(line => {
+    const hm = /^[<〈\[(]?\s*([가-힣A-Za-z]+)\s*(면접관)?\s*[>〉\])]?\s*:?\s*$/.exec(line.trim());
+    if (hm && (names.includes(hm[1]) || hm[2])) { cur = hm[1]; return; }
+    line.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean).forEach(tok => {
+      const nm = tok.replace(/[0-9\-()]/g, ''), dg = tok.replace(/\D/g, '').slice(-4); if (!nm) return;
+      let c = st.students.filter(s => s.name === nm || s.name.replace(/\(.*\)/, '') === nm);
+      if (c.length > 1 && dg) { const f = c.filter(s => (s.phone || '').replace(/\D/g, '').endsWith(dg) || (s.guardianPhone || '').replace(/\D/g, '').endsWith(dg)); if (f.length) c = f; }
+      if (c.length > 1) { const a = c.filter(s => s.status !== 'excluded'); if (a.length) c = a; }
+      if (!c.length) miss.push(tok); else if (c.length > 1) dup.push(tok); else if (cur) out.push({ iv: cur, student: c[0].id, name: c[0].name });
+    });
+  });
+  return { out, miss, dup };
 }
 
 /* ---------- 출석부 ---------- */
@@ -1466,7 +1526,7 @@ const attendance = {
     const inSet = new Set(rows.map(([s]) => s.id)), n = k => rows.filter(([, a]) => a.status === k).length;
     if (st.attQFor !== x.id) { st.attQ = ''; st.attQFor = x.id; }
     const hadFocus = document.activeElement && document.activeElement.id === 'att-q', caret = hadFocus ? document.activeElement.selectionStart : 0;
-    const key = s => [s.name, s.num, s.mentor, s.school, (s.phone || '').replace(/\D/g, ''), (s.guardianPhone || '').replace(/\D/g, '')].filter(Boolean).join(' ').toLowerCase();
+    const key = s => [s.name, s.num, s.mentor, s.school, (st.att.get(x.id + '__' + s.id) || {}).iv, (s.phone || '').replace(/\D/g, ''), (s.guardianPhone || '').replace(/\D/g, '')].filter(Boolean).join(' ').toLowerCase();
     const applyQ = () => { const toks = (st.attQ || '').toLowerCase().replace(/-/g, '').split(/\s+/).filter(Boolean); let c = 0;
       document.querySelectorAll('#att-body tr').forEach(tr => { const ok = toks.every(t => tr.dataset.k.includes(t)); tr.hidden = !ok; if (ok) c++; });
       const m = $('#att-qn'); if (m) m.textContent = toks.length ? c + '명' : ''; const e = $('#att-none'); if (e) e.hidden = !(toks.length && !c); };
@@ -1474,13 +1534,23 @@ const attendance = {
     box.replaceChildren(h('div', { class: 'wrap stack' },
       h('div', null, h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록')),
       h('div', { class: 'dhead' }, h('h1', { class: 'num' }, fdate(x.date)), h('div', { class: 'chips' }, chip(x.kind, 'acc'), x.time && chip(x.time), x.label && chip(x.label)),
-        h('span', { style: 'flex:1' }), h('button', { class: 'btn', type: 'button', onclick: () => { st.pickOpen = !st.pickOpen; attendance.detail(); } }, st.pickOpen ? '배정 닫기' : '학생 배정'),
+        h('span', { style: 'flex:1' }), ivNames(x).length > 1 ? h('button', { class: 'btn', type: 'button', onclick: () => { st.splitOpen = !st.splitOpen; attendance.detail(); } }, st.splitOpen ? '나누기 닫기' : '면접관별 나누기') : null,
+        h('button', { class: 'btn', type: 'button', onclick: () => { st.pickOpen = !st.pickOpen; attendance.detail(); } }, st.pickOpen ? '배정 닫기' : '학생 배정'),
         confirmBtn('일정 삭제', async () => {
           for (const [, a] of rows) await write(() => st.db.doc('attendance/' + a.id).delete());
           await write(() => st.db.doc('sessions/' + x.id).delete(), '일정을 삭제했어요');
         })),
       x.staff && h('div', { class: 'muted pre' }, x.staff),
       h('div', { class: 'tiles' }, tile('배정', rows.length, '이 일정에 오는 학생'), tile('출석', n('출석'), '지각 ' + n('지각') + '명 별도'), tile('결석', n('결석')), tile('미확인', n('예정'), '아직 체크하지 않음')),
+      st.splitOpen && ivNames(x).length > 1 && panel('면접관별 나누기', null, h('div', { class: 'stack' },
+          h('div', { class: 'muted small' }, '아래 형식으로 붙여 넣으면 학생을 면접관별로 나눠요. 이 날 배정이 안 된 학생은 같이 배정돼요. 이름 뒤 숫자(연락처 끝자리)는 동명이인 구분에 써요.'),
+          h('textarea', { class: 'in', id: 'split-text', rows: 6, placeholder: '<' + ivNames(x)[0] + ' 면접관>\n김OO1234, 이OO5678\n\n<' + ivNames(x)[1] + ' 면접관>\n박OO4321', value: st.splitText || '', oninput: e => { st.splitText = e.target.value; } }),
+          h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: async () => {
+            const r = parseIvSplit(st.splitText, ivNames(x)); if (!r.out.length) { toast('나눌 학생을 찾지 못했어요. 면접관 이름 줄이 있는지 확인해 주세요'); return; }
+            for (const v of r.out) await setIv(x.id, v.student, v.iv, true);
+            const msg = r.out.length + '명을 나눴어요' + (r.miss.length ? ' · 못 찾음: ' + r.miss.join(', ') : '') + (r.dup.length ? ' · 동명이인: ' + r.dup.join(', ') : '');
+            toast(msg); if (!r.miss.length && !r.dup.length) { st.splitOpen = false; st.splitText = ''; } attendance.detail();
+          } }, '나누기 적용'), h('span', { class: 'muted small' }, '줄마다 개별로도 아래 표에서 바꿀 수 있어요')))),
       st.pickOpen && panel('학생 배정', [h('input', { class: 'in', id: 'pick-q', style: 'width:220px;min-height:28px;padding:3px 9px', placeholder: '이름 또는 멘토로 찾기', value: st.pickQ, oninput: e => { st.pickQ = e.target.value; attendance.pick(inSet); } }),
           h('button', { class: 'btn pri sm', type: 'button', onclick: async () => {
             const ids = [...st.picked]; if (!ids.length) { toast('배정할 학생을 골라 주세요'); return; }
@@ -1488,9 +1558,10 @@ const attendance = {
           } }, '고른 학생 배정')],
         h('div', { class: 'pick', id: 'pick-list' })),
       panel('출석 체크', search, rows.length ? h('div', null, h('table', { class: 't' },
-        h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '담당 멘토'), h('th', null, '출석'), h('th', null, '기록'), h('th', null, ''))),
+        h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '담당 멘토'), ivNames(x).length ? h('th', null, '면접관') : null, h('th', null, '출석'), h('th', null, '기록'), h('th', null, ''))),
         h('tbody', { id: 'att-body' }, rows.map(([s, a]) => h('tr', { 'data-k': key(s) },
           h('td', null, h('button', { class: 'link', type: 'button', onclick: () => goStudent(s.id) }, s.name), s.num && h('span', { class: 'muted small num' }, ' ' + s.num)), h('td', { class: 'muted' }, s.mentor || ''),
+          ivNames(x).length ? h('td', null, h('select', { class: 'in sm-sel', 'aria-label': s.name + ' 면접관', onchange: e => setIv(x.id, s.id, e.target.value) }, h('option', { value: '' }, '미정'), ivNames(x).map(k => h('option', { value: k, selected: a.iv === k }, k)))) : null,
           h('td', null, seg(ATT.slice(1), a.status, v => setAtt(x.id, s.id, v))),
           h('td', { class: 'muted small' }, a.by || ''),
           h('td', { style: 'text-align:right' }, confirmBtn('배정 취소', () => setAtt(x.id, s.id, ''))))))),
@@ -1585,8 +1656,11 @@ const manage = {
     const box = $('#mg'); if (!box) return;
     const ms = st.config.mentors || [], b = st.bulk;
     const saveMentors = list => write(() => st.db.doc('config/main').set({ mentors: list }), '멘토 명단을 저장했어요');
+    const fe = document.activeElement, fid = fe && fe.id && box.contains(fe) ? fe.id : null, fc = fid && 'selectionStart' in fe ? fe.selectionStart : null;
+    queueMicrotask(() => { if (!fid) return; const e = document.getElementById(fid); if (e && e !== document.activeElement) { e.focus(); try { if (fc != null) e.setSelectionRange(fc, fc); } catch {} } });
     box.replaceChildren(h('div', { class: 'wrap stack' },
       h('div', { class: 'dhead' }, h('h1', null, '관리자')),
+      splitPanel(),
       isExec() && h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q')),
       accounts(), isExec() && dataPanel(),
       sheetPanel(),
@@ -1623,6 +1697,7 @@ const views = { home, dash, iv, mine, students, attendance, manage };
 function route() {
   let v = location.hash.slice(1); if (v === 'overview') { location.replace('#dash'); return; }
   v = v in VIEWS ? v : 'home'; st.gateWait = false;
+  if (v !== st.view) { if (!st.keepOpen) st.mOpen = false; st.keepOpen = false; }
   if (v !== 'home' && !signedIn()) {
     if (!gateKnown()) {
       st.gateWait = true; st.view = 'home'; document.body.classList.add('is-home');
