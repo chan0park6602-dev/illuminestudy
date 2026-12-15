@@ -269,6 +269,21 @@ table.t{width:100%;border-collapse:collapse}
 .ivdash:not(.wide):not(.half) .cqpanel .pb{max-height:40vh;overflow:auto}
 .ivdash.half{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.ivdash.half .iv-col{position:sticky;top:0;max-height:calc(100vh - 210px);overflow:auto;border-radius:14px}
 .split.ivwide .wrap{max-width:none}
+.ivr-wrap{max-width:none}
+.ivr-head{margin-bottom:10px}.ivr-head h1{font-size:22px}
+.ivreal{display:flex;flex-direction:column;gap:10px;min-height:0}
+.ivr-q{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:12px;background:#eef9f6;border:1px solid #cdebe2;flex:none}
+.ivr-qt{flex:none;font-size:12.5px;color:#0f6e56;padding-top:2px}
+.ivr-ql{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px;font-size:14.5px;font-weight:500;line-height:1.5}
+.ivr-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+.ivr-col{position:relative;min-height:0;overflow:auto;border-radius:14px;scroll-behavior:smooth}
+.ivr-jump{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:6px 8px;margin-bottom:8px;border-radius:10px;background:var(--bg,#f5f3ee)}
+.ivr-fb{flex:none;padding:10px 14px 12px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line);box-shadow:0 -4px 16px -10px rgba(24,23,28,.18)}
+.ivr-fbh{margin-bottom:8px}.ivr-fbh b{font-size:14px}
+.ivr-fb textarea{resize:none}
+.ivr-half{max-height:120px;overflow:auto;margin-bottom:8px;font-size:13px;padding:8px 10px;border-radius:8px;background:#f7f6fb}
+.ivreal.fbbig .ivr-fb{flex:0 0 auto}
+@media (max-width:1000px){.ivreal{height:auto!important}.ivr-main{grid-template-columns:1fr}.ivr-col{overflow:visible}.ivr-q{flex-direction:column;gap:4px}}
 .cq{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.7}
 .cq-h{font-size:12px;color:var(--muted);font-weight:500}.cq-i{font-size:12.5px;color:var(--muted)}
 .cq-p{display:grid;grid-template-columns:28px 1fr;gap:4px;color:#2f2d38}.cq-p b{color:var(--acc);font-weight:700}
@@ -990,6 +1005,14 @@ function commonPanel(x) {
     txt ? commonView(txt) : h('div', { class: 'muted' }, can ? '아직 공통문항이 없어요. 오른쪽 위 "넣기"로 붙여 넣어 주세요.' : '아직 공통문항이 등록되지 않았어요.'), { cls: 'cqpanel' });
 }
 
+/* 실전 면접관 화면: 남은 화면 높이에 딱 맞춤 (노트북) */
+function ivFit() {
+  const el = document.querySelector('.ivreal'); if (!el) return;
+  if (window.innerWidth <= 1000) { el.style.height = ''; return; }
+  el.style.height = Math.max(420, window.innerHeight - el.getBoundingClientRect().top - 14) + 'px';
+}
+addEventListener('resize', () => ivFit());
+
 /* ---------- 내 면접 (면접관용): 그날 배정된 학생 → 자소서·개별문항 보며 피드백 작성 ---------- */
 const ivField = x => !x ? null : (x.kind || '').includes('실전') ? 'real' : (x.kind || '').includes('하프') ? 'half' : null;
 const amIv = (x, who) => rolesByMentor(x).some(([k, rs]) => k === (who || st.me) && rs.some(r => r.includes('면접관')));
@@ -1050,12 +1073,46 @@ const iv = {
       if (await write(() => st.db.doc('sheets/' + s.id).set(body), s.name + ' 학생 피드백을 저장했어요')) { d.dirty = false; d.at = now; schedule(); }
     };
     const qs = (l => [l[0] || '', l[1] || ''].concat(l.slice(2)))(qLists(s.id).r);
+    if (st.ivWideR === undefined) st.ivWideR = ls.get('ivWideR', true);
+    const wideNow = f === 'real' ? st.ivWideR : st.ivWide;
+    { const sp = document.querySelector('.split'); if (sp) sp.classList.toggle('ivwide', !!wideNow); }
+    const fbForm = big => h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); save(); } },
+      h('textarea', { class: 'in', id: 'iv-text', rows: big, placeholder: '답변의 강점, 고칠 점, 다음에 연습할 것을 적어 주세요.', value: d.text, oninput: e => { d.text = e.target.value; d.dirty = true; } }),
+      h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), d.dirty && h('span', { class: 'muted small' }, '저장 안 됨'), h('span', { class: 'sp' }),
+        h('span', { class: 'muted small' }, saved.updatedAt ? '마지막 저장 ' + localTime(saved.updatedAt).slice(5).replace('-', '.') : '')));
+    if (f === 'real') {
+      const big = !!st.ivFbBig, half = (saved.half || '').trim();
+      const jump = i => { const col = document.querySelector('.ivr-essay'), ps = col ? col.querySelectorAll('.panel') : [], bar = col && col.querySelector('.ivr-jump'); if (ps[i] && window.innerWidth <= 1000) { ps[i].scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } if (ps[i]) col.scrollTo({ top: ps[i].offsetTop - (bar ? bar.offsetHeight + 6 : 0), behavior: 'smooth' }); };
+      const nE = ((st.essays.get(s.id) || {}).sections || []).length;
+      box.replaceChildren(h('div', { class: 'wrap ivr-wrap' },
+        h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록'),
+        h('div', { class: 'dhead ivr-head' }, h('h1', null, s.name), s.num && h('span', { class: 'muted num' }, s.num),
+          h('div', { class: 'chips' }, s.field && chip(s.field, 'acc'), s.track && chip(s.track + ' 전형'), s.mentor && chip('담당 ' + s.mentor)), h('span', { class: 'sp' }),
+          seg([['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']], a.status, v => setAtt(x.id, s.id, a.status === v ? '예정' : v)),
+          h('button', { class: 'btn sm wide-tg', type: 'button', onclick: () => { st.ivWideR = !wideNow; ls.set('ivWideR', st.ivWideR); iv.detail(x, f); } }, wideNow ? '학생 목록 보기' : '넓게 보기')),
+        h('div', { class: 'ivreal' + (big ? ' fbbig' : '') },
+          h('div', { class: 'ivr-q' }, h('b', { class: 'ivr-qt' }, '개별문항'),
+            qs.some(Boolean) ? h('ol', { class: 'ivr-ql' }, qs.map(q => h('li', null, q || h('span', { class: 'muted' }, '아직 없어요')))) : h('span', { class: 'muted small' }, '담당 멘토가 아직 실전 개별문항을 적지 않았어요.')),
+          h('div', { class: 'ivr-main' },
+            h('div', { class: 'ivr-col ivr-essay' },
+              nE > 1 ? h('div', { class: 'ivr-jump' }, h('span', { class: 'muted small' }, '자소서'), Array.from({ length: nE }, (_, i) => h('button', { type: 'button', class: 'btn sm', onclick: () => jump(i) }, (i + 1) + '번'))) : null,
+              essayView(s, true)),
+            h('div', { class: 'ivr-col' }, commonPanel(x))),
+          h('div', { class: 'ivr-fb' },
+            h('div', { class: 'bar ivr-fbh' }, h('b', null, label), saved[f + 'By'] ? chip('작성 ' + saved[f + 'By']) : null, h('span', { class: 'sp' }),
+              half ? h('button', { type: 'button', class: 'link small', onclick: () => { st.ivShowHalf = !st.ivShowHalf; iv.detail(x, f); } }, st.ivShowHalf ? '하프 피드백 닫기' : '지난 하프 피드백') : null,
+              h('button', { type: 'button', class: 'btn sm', onclick: () => { st.ivFbBig = !big; iv.detail(x, f); setTimeout(() => { const t = $('#iv-text'); if (t) t.focus(); }, 0); } }, big ? '작게' : '크게 쓰기')),
+            st.ivShowHalf && half ? h('div', { class: 'pre ivr-half' }, (saved.halfBy ? '[' + saved.halfBy + '] ' : '') + half) : null,
+            fbForm(big ? 12 : 3)))));
+      ivFit();
+      return;
+    }
     box.replaceChildren(h('div', { class: 'wrap' },
       h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록'),
       h('div', { class: 'dhead' }, h('h1', null, s.name), s.num && h('span', { class: 'muted num' }, s.num),
         h('div', { class: 'chips' }, s.field && chip(s.field, 'acc'), s.track && chip(s.track + ' 전형'), s.mentor && chip('담당 ' + s.mentor)), h('span', { class: 'sp' }),
         seg([['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']], a.status, v => setAtt(x.id, s.id, a.status === v ? '예정' : v)),
-        h('button', { class: 'btn sm wide-tg', type: 'button', onclick: () => { st.ivWide = !st.ivWide; ls.set('ivWide', st.ivWide); const sp = document.querySelector('.split'); if (sp) sp.classList.toggle('ivwide', st.ivWide); iv.detail(x, f); } }, st.ivWide ? '목록 보이기' : '넓게 보기')),
+        h('button', { class: 'btn sm wide-tg', type: 'button', onclick: () => { if (f === 'real') { st.ivWideR = !wideNow; ls.set('ivWideR', st.ivWideR); } else { st.ivWide = !st.ivWide; ls.set('ivWide', st.ivWide); } iv.detail(x, f); } }, wideNow ? '학생 목록 보기' : '넓게 보기')),
       h('div', { class: 'ivdash' + (f === 'half' ? ' half' : st.ivWide ? ' wide' : '') },
         f === 'half' ? null : h('div', { class: 'iv-col iv-essay' }, essayView(s, true)),
         h('div', { class: 'iv-col iv-q stack' },
