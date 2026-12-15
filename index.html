@@ -137,7 +137,7 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
 }
 .trx summary{cursor:pointer;color:var(--muted)}.trx[open] summary{color:var(--ink)}
 .sm-sel{height:28px;width:auto;max-width:220px;font-size:12px;padding:0 6px}
-.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff!important;border-color:#e6e4ec!important;color:#1f1f1f!important;font-weight:500}.gbtn:hover{background:#faf9fc!important}.gbtn .g{display:grid;place-items:center;line-height:0}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff!important;border-color:#e6e4ec!important;color:#1f1f1f!important;font-weight:500}.gbtn:hover{background:#faf9fc!important}.gbtn .g{display:grid;place-items:center;line-height:0}.keep{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;margin-top:-4px}.keep input{width:17px;height:17px;margin:0;accent-color:var(--acc);cursor:pointer}.keep small{margin-left:auto;font-size:12px}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .notice{flex:none;padding:8px 20px;border-bottom:1px solid var(--line);color:var(--warn);font-weight:500;background:var(--panel)}
 </style>
@@ -478,7 +478,7 @@ body{background:var(--bg)}
 .sl:hover{background:#f4f2fb}.sl.past{opacity:.5}.sl.today{background:#efebff}
 .sl-d{width:84px;flex:none;font-weight:600;white-space:nowrap}.sl-m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
 .nlist{display:flex;flex-direction:column}
-.nt{padding:11px 0;border-top:1px solid #eeecf3}.nt:first-child{border-top:0;padding-top:2px}
+.nt{padding:11px 0;border-top:1px solid var(--line)}.nt:first-child{border-top:0;padding-top:2px}
 .nt-h{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-width:0}
 .nt-h .tag,.nt-h .muted{flex:none;white-space:nowrap}
 .nt-t{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -555,6 +555,18 @@ body{background:var(--bg)}
 .pb2{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pb2:hover{background:var(--sel)}.pb2-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.pb2-h b{font-size:15px}
 .pb2 small{font-size:12px}.pb2.full .pg-t i{background:var(--ok)}
+
+.rk-btn{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rk-btn:hover,.rk-btn.on{color:var(--acc);text-decoration-color:currentColor}
+.nlist .nt.alert{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.nt-al{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nt-al .nt-t{flex:1;min-width:0}.nt-al small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+.ess-w{position:relative}
+.ess-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:300px;max-height:340px;overflow:auto;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px -8px rgba(0,0,0,.25)}
+.ess-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.ess-h b{font-size:13.5px}
+.ess-l{display:flex;flex-direction:column;gap:2px}
+.ess-i{display:flex;align-items:baseline;gap:8px;padding:7px 8px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.ess-i:hover{background:var(--sel)}.ess-i b{font-weight:500;font-size:14px;flex:none}
+@media (max-width:700px){.ess-pop{right:auto;left:0;width:min(300px,80vw)}}
 /* dark fixes */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root:not([data-theme="light"]) #join .panel .f{color:#b4b1c0}:root:not([data-theme="light"]) #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root:not([data-theme="light"]) #join .panel .in:focus{background:#2a2933}:root:not([data-theme="light"]) .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root:not([data-theme="light"]) .mchip:hover{background:#4a2d1f}:root:not([data-theme="light"]) .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root:not([data-theme="light"]) .dc{background:#2a2933}:root:not([data-theme="light"]) .dc.past{background:#1f1e26}:root:not([data-theme="light"]) .dc.past i{color:#6f6c7c}:root:not([data-theme="light"]) .dc.now,:root:not([data-theme="light"]) .lg.now{background:#24232c}:root:not([data-theme="light"]) .dc.goal{background:#efedf2}:root:not([data-theme="light"]) .dc.goal i{color:#17161c}:root:not([data-theme="light"]) .ivr-q{background:#16302a;border-color:#22473e}:root:not([data-theme="light"]) .ivr-qt{color:#6fdcb8}:root:not([data-theme="light"]) .ivr-jump{background:var(--bg)}:root:not([data-theme="light"]) .ivr-fb{background:var(--surface)}:root:not([data-theme="light"]) .ivr-half,:root:not([data-theme="light"]) .fbq,:root:not([data-theme="light"]) .ring,:root:not([data-theme="light"]) .nform{background:#24232c}:root:not([data-theme="light"]) .ring.full{background:#173327}:root:not([data-theme="light"]) .cq-p{color:#cfcdd8}:root:not([data-theme="light"]) .cq-q{background:#2a2550}:root:not([data-theme="light"]) .cq-q b{color:#c4baff}:root:not([data-theme="light"]) .cq-q div{color:#e6e3f0}:root:not([data-theme="light"]) .hero{color:#8d7bff}:root:not([data-theme="light"]) .ck.on{background:#302a58;color:#d0c8ff}:root:not([data-theme="light"]) .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root:not([data-theme="light"]) .row[aria-selected="true"],:root:not([data-theme="light"]) .sl.today{background:#302a58}:root:not([data-theme="light"]) .sl:hover{background:#26243a}:root:not([data-theme="light"]) .pill{background:#302a58;color:#c4baff}:root:not([data-theme="light"]) .pill.on,:root:not([data-theme="light"]) .rk.top .rk-n,:root:not([data-theme="light"]) .cd.sel .num{background:#6753e6;color:#fff}:root:not([data-theme="light"]) .nt-b{color:#c9c6d4}:root:not([data-theme="light"]) .ic{background:#2a2550}:root:not([data-theme="light"]) .mark{background:#4a4220;color:#fff1b8}}
 :root[data-theme="dark"] #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root[data-theme="dark"] #join .panel .f{color:#b4b1c0}:root[data-theme="dark"] #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root[data-theme="dark"] #join .panel .in:focus{background:#2a2933}:root[data-theme="dark"] .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root[data-theme="dark"] .mchip:hover{background:#4a2d1f}:root[data-theme="dark"] .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root[data-theme="dark"] .dc{background:#2a2933}:root[data-theme="dark"] .dc.past{background:#1f1e26}:root[data-theme="dark"] .dc.past i{color:#6f6c7c}:root[data-theme="dark"] .dc.now,:root[data-theme="dark"] .lg.now{background:#24232c}:root[data-theme="dark"] .dc.goal{background:#efedf2}:root[data-theme="dark"] .dc.goal i{color:#17161c}:root[data-theme="dark"] .ivr-q{background:#16302a;border-color:#22473e}:root[data-theme="dark"] .ivr-qt{color:#6fdcb8}:root[data-theme="dark"] .ivr-jump{background:var(--bg)}:root[data-theme="dark"] .ivr-fb{background:var(--surface)}:root[data-theme="dark"] .ivr-half,:root[data-theme="dark"] .fbq,:root[data-theme="dark"] .ring,:root[data-theme="dark"] .nform{background:#24232c}:root[data-theme="dark"] .ring.full{background:#173327}:root[data-theme="dark"] .cq-p{color:#cfcdd8}:root[data-theme="dark"] .cq-q{background:#2a2550}:root[data-theme="dark"] .cq-q b{color:#c4baff}:root[data-theme="dark"] .cq-q div{color:#e6e3f0}:root[data-theme="dark"] .hero{color:#8d7bff}:root[data-theme="dark"] .ck.on{background:#302a58;color:#d0c8ff}:root[data-theme="dark"] .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root[data-theme="dark"] .row[aria-selected="true"],:root[data-theme="dark"] .sl.today{background:#302a58}:root[data-theme="dark"] .sl:hover{background:#26243a}:root[data-theme="dark"] .pill{background:#302a58;color:#c4baff}:root[data-theme="dark"] .pill.on,:root[data-theme="dark"] .rk.top .rk-n,:root[data-theme="dark"] .cd.sel .num{background:#6753e6;color:#fff}:root[data-theme="dark"] .nt-b{color:#c9c6d4}:root[data-theme="dark"] .ic{background:#2a2550}:root[data-theme="dark"] .mark{background:#4a4220;color:#fff1b8}
@@ -812,6 +824,8 @@ const home = {
         authHead('로그인', '멘토 계정으로 들어가 주세요'),
         field('이메일', inp('email', 'name@example.com', 'email', 'username')),
         h('label', { class: 'f' }, h('span', { class: 'auth-row' }, '비밀번호', h('button', { class: 'link', type: 'button', onclick: go('forgot') }, '비밀번호 찾기')), inp('pw', '비밀번호', 'password', 'current-password')),
+        h('label', { class: 'keep' }, h('input', { type: 'checkbox', id: 'j-keep', checked: !window.fbx || !window.fbx.keep || window.fbx.keep(), onchange: e => { window.fbx && window.fbx.remember && window.fbx.remember(e.target.checked); } }),
+          h('span', null, '로그인 상태 유지'), h('small', { class: 'muted' }, '공용 컴퓨터에서는 꺼 주세요')),
         h('button', { class: 'btn pri wide', type: 'submit' }, '로그인'),
         h('div', { class: 'or' }, '또는'), gbtn('Google 계정으로 로그인'),
         h('p', { class: 'auth-alt' }, '처음이신가요? ', h('button', { class: 'link', type: 'button', onclick: go('join') }, '회원가입'))));
@@ -871,9 +885,10 @@ function noticePanel() {
       can && open ? h('div', { class: 'bar', style: 'margin-top:8px' }, h('span', { class: 'sp' }),
         h('button', { class: 'link small', type: 'button', onclick: () => { st.nDraft = { id: x.id, title: x.title, body: x.body || '', pinned: !!x.pinned }; dash.update(); } }, '수정'),
         confirmBtn('삭제', () => write(() => st.db.doc('notices/' + x.id).delete(), '공지를 지웠어요'))) : null); };
-  return panel('공지사항', can && !d ? h('button', { class: 'btn sm', type: 'button', onclick: () => { st.nDraft = { title: '', body: '', pinned: false }; dash.update(); } }, '새 공지') : null,
-    h('div', { class: 'stack' }, form,
-      list.length ? h('div', { class: 'nlist' }, shown.map(item)) : (!d ? h('div', { class: 'empty' }, st.loaded.notices ? '아직 공지가 없어요.' : '') : null),
+  const alerts = typeof joinAlerts === 'function' ? joinAlerts() : [];
+  return panel(alerts.length ? '공지사항 및 알림' : '공지사항', can && !d ? h('button', { class: 'btn sm', type: 'button', onclick: () => { st.nDraft = { title: '', body: '', pinned: false }; dash.update(); } }, '새 공지') : null,
+    h('div', { class: 'stack' }, form, alerts.length ? h('div', { class: 'nlist' }, alerts) : null,
+      list.length ? h('div', { class: 'nlist' }, shown.map(item)) : (!d && !alerts.length ? h('div', { class: 'empty' }, st.loaded.notices ? '아직 공지가 없어요.' : '') : null),
       list.length > 4 ? h('button', { class: 'link small', type: 'button', onclick: () => { st.nAll = !st.nAll; dash.update(); } }, st.nAll ? '접기' : '이전 공지 ' + (list.length - 4) + '개 더 보기') : null));
 }
 /* 홈 인포그래픽: 자소서 수합률 · 실제 면접 D-day */
@@ -907,6 +922,7 @@ function kpiRow(act) {
   return [essayCard, ddCard].filter(Boolean);
 }
 /* 홈: 오늘 바 · 내 할 일 · 진행 현황 */
+document.addEventListener('click', () => { if (st.essOpen) { st.essOpen = false; if (st.view === 'dash') dash.update(); } });
 const QDUE = '2026-12-17'; /* 개별문항 마감 */
 const goIv = x => { st.ivSes = x.id; st.ivSel = null; st.mOpen = false; location.hash = '#iv'; };
 const daysTo = d => Math.round((new Date(d + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
@@ -916,7 +932,11 @@ function todayBar(x, myRoles) {
   const ddb = (l, d, cls) => h('div', { class: 'tb-dd ' + (cls || '') }, h('span', { class: 'muted small' }, l + ' ' + fdate(d)), h('b', { class: 'num' }, daysTo(d) === 0 ? 'D-DAY' : 'D-' + daysTo(d)));
   const act = st.students.filter(s => s.status !== 'excluded'), noE = st.loaded.students ? act.filter(s => !st.essayHas.has(s.id)) : [];
   const right = h('div', { class: 'tb-r' },
-    noE.length ? h('button', { class: 'mchip', type: 'button', title: noE.map(s => s.name).join(', '), onclick: () => goStudent(noE[0].id) }, '자소서 미제출 ' + noE.length + '명') : null,
+    noE.length ? h('div', { class: 'ess-w' }, h('button', { class: 'mchip', type: 'button', 'aria-expanded': String(!!st.essOpen), onclick: e => { e.stopPropagation(); st.essOpen = !st.essOpen; dash.update(); } }, '자소서 미제출 ' + noE.length + '명 ' + (st.essOpen ? '▴' : '▾')),
+      st.essOpen ? h('div', { class: 'ess-pop', role: 'dialog', 'aria-label': '자소서 미제출 학생', onclick: e => e.stopPropagation() },
+        h('div', { class: 'ess-h' }, h('b', null, '자소서 미제출 ' + noE.length + '명'), h('span', { class: 'muted small' }, '누르면 학생 정보로 가요')),
+        h('div', { class: 'ess-l' }, noE.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko')).map(s => h('button', { type: 'button', class: 'ess-i', onclick: () => { st.essOpen = false; st.tab = 'essay'; ls.set('tab', 'essay'); goStudent(s.id); } },
+          h('b', null, s.name), h('span', { class: 'muted small' }, [s.school, s.mentor && '담임 ' + s.mentor].filter(Boolean).join(' · ')))))) : null) : null,
     QDUE >= t ? ddb('개별문항 마감', QDUE, daysTo(QDUE) <= 1 ? 'hot' : '') : null,
     goal ? ddb(goal[0], goal[1]) : null);
   if (!x) return h('section', { class: 'panel tbar' }, h('div', { class: 'pb' }, h('div', { class: 'tb-m' }, h('b', null, '예정된 멘토링이 없어요')), h('span', { class: 'sp' }), right));
@@ -1364,10 +1384,29 @@ function qRankPanel(kind) {
   const tot = rows.reduce((a, r) => a + r.qn, 0), all = rows.reduce((a, r) => a + r.qa, 0), name = kind === 'r' ? '실전 모의면접용' : '추가 제공용';
   return panel('담임 멘토 · ' + name + ' 문항', chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '%', 'acc'),
     rows.length ? h('div', { class: 'rank' }, rows.map((r, i) => { if (r.p !== prev) { rank = i + 1; prev = r.p; }
-      return h('div', { class: 'rk wide' + (rank <= 3 && r.p > 0 ? ' top' : '') }, h('span', { class: 'rk-n num' }, rank), h('span', { class: 'rk-m' }, r.m),
+      return h('div', { class: 'rk wide' + (rank <= 3 && r.p > 0 ? ' top' : '') }, h('span', { class: 'rk-n num' }, rank), h('button', { type: 'button', class: 'rk-m rk-btn' + (st.mgMentor === r.m ? ' on' : ''), title: r.m + ' 멘토가 맡은 학생 보기', onclick: () => { st.mgMentor = st.mgMentor === r.m ? null : r.m; manage.update(); if (st.mgMentor) requestAnimationFrame(() => { const e = $('#cls'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); } }, r.m),
         h('span', { class: 'hb-t' }, h('i', { style: 'width:' + r.p + '%' })), h('b', { class: 'num' }, r.p + '%'), h('span', { class: 'muted small num' }, '완료 ' + r.d + ' / ' + r.n + '명')); })) :
       h('div', { class: 'muted' }, '담당 멘토가 지정된 학생이 없어요.'),
-    { foot: '담당 학생마다 ' + name + ' 2문항씩, 채운 문항 비율이에요. "완료"는 2문항을 다 채운 학생 수예요. 경영진과 소유자에게만 보여요.' });
+    { foot: '담당 학생마다 ' + name + ' 2문항씩, 채운 문항 비율이에요. "완료"는 2문항을 다 채운 학생 수예요. 멘토 이름을 누르면 맡은 학생 목록이 열려요.' });
+}
+/* 멘토 관리: 한 멘토가 맡은 학생(학급) 목록 */
+function classPanel(m) {
+  const ss = st.students.filter(s => s.status !== 'excluded' && s.mentor === m).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+  const mark = n => n >= 2 ? chip('완료', 'ok') : chip(n + ' / 2', n ? 'warn' : 'bad');
+  const open = s => { st.tab = 'q'; ls.set('tab', 'q'); goStudent(s.id); };
+  const rd = ss.filter(s => qStat(s.id).r >= 2).length, qd = ss.filter(s => qStat(s.id).q >= 2).length;
+  const p = panel(m + ' 멘토 학급 · ' + ss.length + '명', h('div', { class: 'bar', style: 'gap:8px' }, chip('실전 완료 ' + rd + '/' + ss.length, rd === ss.length ? 'ok' : ''), chip('제공 완료 ' + qd + '/' + ss.length, qd === ss.length ? 'ok' : ''),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => { st.mgMentor = null; manage.update(); } }, '닫기')),
+    ss.length ? h('table', { class: 't' },
+      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '출신중'), h('th', null, '다음 실전'), h('th', null, '실전 개별문항'), h('th', null, '추가 제공 개별문항'), h('th', null, ''))),
+      h('tbody', null, ss.map(s => { const q = qStat(s.id), nr = nextReal(s.id);
+        return h('tr', null, h('td', null, h('b', { style: 'font-weight:500' }, s.name)), h('td', { class: 'muted' }, s.school || ''),
+          h('td', { class: 'muted num' }, nr ? fdate(nr.date) + ' · ' + (daysTo(nr.date) === 0 ? '오늘' : 'D-' + daysTo(nr.date)) : '–'),
+          h('td', null, mark(q.r)), h('td', null, mark(q.q)),
+          h('td', { style: 'text-align:right' }, h('button', { class: 'btn sm', type: 'button', onclick: () => open(s) }, '문항 보기 ›'))); }))) :
+      h('div', { class: 'muted' }, '맡은 학생이 없어요.'),
+    { body: 'flush', foot: '문항 보기를 누르면 그 학생의 개별문항 탭이 열려요.' });
+  p.id = 'cls'; return p;
 }
 /* ---------- 학생 ---------- */
 function filtered() {
@@ -1765,37 +1804,54 @@ function parseBulk(text) {
   return { cols: [...new Set(cols.filter(c => c && c !== 'name'))], rows: rows.map(o => ({ o, hit: st.students.filter(s => norm(s.name) === norm(o.name)) })) };
 }
 const TEMP_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
+/* 가입 요청 승인·거절: 관리자·경영진·소유자 (홈 알림과 계정 관리에서 같이 씀) */
+const acctState = m => { const own = m.id === st.ownerId || (m.id === st.uid && st.isOwner), out = isOut(m.id) && !own, ok = own || (st.approvedIds.has(m.id) && !out); return { own, out, ok, wait: !ok && !out }; };
+const aclSave = (ch, msg) => write(() => st.db.doc('admins/list').set(Object.assign({ owner: st.ownerId || (st.isOwner ? st.uid : null), approved: [...st.approvedIds], admins: [...st.adminIds], out: [...st.outIds] }, ch)), msg);
+/* 승인·거절은 approved·out 두 칸만 고친다 (관리자도 할 수 있게 저장소 규칙이 이 두 칸만 허용) */
+const approveM = m => write(() => st.db.doc('admins/list').update({ approved: [...new Set([...st.approvedIds, m.id])], out: [...st.outIds].filter(v => v !== m.id) }), m.name + ' 멘토를 승인했어요');
+const rejectM = m => write(() => st.db.doc('admins/list').update({ approved: [...st.approvedIds].filter(v => v !== m.id), out: [...new Set([...st.outIds, m.id])] }), m.name + ' 멘토의 가입을 거절했어요');
+const waitList = () => isAdmin() ? st.mentorDocs.filter(m => acctState(m).wait).sort((a, b) => (a.joinedAt || '').localeCompare(b.joinedAt || '')) : [];
+function joinAlerts() {
+  return waitList().map(m => h('article', { class: 'nt alert' }, h('div', { class: 'nt-al' },
+    h('b', { class: 'tag a' }, '가입 요청'),
+    h('span', { class: 'nt-t' }, m.name + '님이 가입을 요청했어요', h('small', { class: 'num' }, [m.email, m.phone, (m.joinedAt || '').slice(5, 10).replace('-', '.')].filter(Boolean).join(' · '))),
+    h('button', { class: 'btn sm pri', type: 'button', onclick: () => approveM(m) }, '승인'),
+    confirmBtn('거절', () => rejectM(m)))));
+}
 function accounts() {
-  const own = m => m.id === st.ownerId || (m.id === st.uid && st.isOwner), out = m => isOut(m.id) && !own(m), ok = m => own(m) || (st.approvedIds.has(m.id) && !out(m)), wait = m => !ok(m) && !out(m);
-  const rank = m => wait(m) ? 0 : out(m) ? 2 : 1;
-  const all = st.mentorDocs.slice().sort((a, b) => rank(a) - rank(b) || (a.name || '').localeCompare(b.name || '', 'ko'));
-  /* 승인·관리자·탈퇴는 admins/list 한 칸에 있고 소유자 계정만 쓸 수 있다 */
-  const save = (ch, msg) => write(() => st.db.doc('admins/list').set(Object.assign({ owner: st.ownerId || (st.isOwner ? st.uid : null), approved: [...st.approvedIds], admins: [...st.adminIds], out: [...st.outIds] }, ch)), msg);
-  const without = (set, id) => [...set].filter(v => v !== id);
+  const S = acctState, own = m => S(m).own, out = m => S(m).out, ok = m => S(m).ok, wait = m => S(m).wait;
+  /* 회원 목록: 소유자 → 경영진(경영진에게만) → 관리자 → 가입순, 탈퇴는 맨 아래 */
+  const top = m => own(m) ? 0 : isExec() && isExecId(m.id) ? 1 : isAdminId(m.id) ? 2 : 3;
+  const members = st.mentorDocs.filter(m => !wait(m)).sort((a, b) => out(a) - out(b) || top(a) - top(b) || (a.joinedAt || '').localeCompare(b.joinedAt || '') || (a.name || '').localeCompare(b.name || '', 'ko'));
+  const waits = waitList();
+  const save = aclSave, without = (set, id) => [...set].filter(v => v !== id);
   /* 경영진 명단: 소유자는 넣고 빼기, 경영진은 넣기만 (저장소 규칙도 같음) */
   const saveExecs = (ids, msg) => write(() => st.db.doc('admins/execs').set({ ids }), msg);
   const execBtn = m => !ok(m) || own(m) ? null : isExecId(m.id) ?
       (isExec() ? confirmBtn('경영진 해제', () => saveExecs(without(st.execIds, m.id), m.name + ' 멘토의 경영진 권한을 지웠어요')) : null) :
       h('button', { class: 'btn sm', type: 'button', onclick: () => saveExecs([...st.execIds, m.id], m.name + ' 멘토를 경영진으로 등록했어요') }, '경영진 등록');
-  const acts = m => !isExec() || own(m) ? [] : wait(m) ?
-    [h('button', { class: 'btn sm pri', type: 'button', onclick: () => save({ approved: [...st.approvedIds, m.id], out: without(st.outIds, m.id) }, m.name + ' 멘토를 승인했어요') }, '승인'),
-     confirmBtn('거절', () => save({ out: [...st.outIds, m.id] }, m.name + ' 멘토의 가입을 거절했어요'))] :
-    out(m) ?
+  const acts = m => !isExec() || own(m) ? [] : out(m) ?
     [h('button', { class: 'btn sm', type: 'button', onclick: () => save({ out: without(st.outIds, m.id), approved: [...new Set([...st.approvedIds, m.id])] }, m.name + ' 멘토를 복구했어요') }, '복구'),
      confirmBtn('기록 삭제', async () => { if (await write(() => mref(m.id).delete(), m.name + ' 멘토 기록을 삭제했어요')) save({ out: without(st.outIds, m.id), approved: without(st.approvedIds, m.id), admins: without(st.adminIds, m.id) }); })] :
     [h('button', { class: 'btn sm', type: 'button', onclick: () => { const on = st.adminIds.has(m.id); save({ admins: on ? without(st.adminIds, m.id) : [...st.adminIds, m.id] }, m.name + (on ? ' 멘토의 관리자 권한을 뺐어요' : ' 멘토를 관리자로 지정했어요')); } }, st.adminIds.has(m.id) ? '관리자 해제' : '관리자 지정'),
      m.provider !== 'google' && m.email && confirmBtn('재설정 메일', async () => { try { await window.fbx.resetMail(m.email); toast(m.name + ' 멘토에게 비밀번호 재설정 메일을 보냈어요'); } catch (e) { fail(e); } }),
      execBtn(m),
      confirmBtn('탈퇴 처리', async () => { if (await save({ out: [...st.outIds, m.id], admins: without(st.adminIds, m.id), approved: without(st.approvedIds, m.id) }, m.name + ' 멘토를 탈퇴 처리했어요') && isExecId(m.id)) saveExecs(without(st.execIds, m.id)); })];
-  const nWait = all.filter(wait).length;
-  return panel('멘토 계정 ' + all.filter(ok).length + (nWait ? ' · 승인 대기 ' + nWait : ''), null,
-    h('table', { class: 't' },
-      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '전화번호'), h('th', null, '이메일'), h('th', null, '가입일'), isExec() && h('th', null, '관리'))),
-      h('tbody', null, all.map(m => h('tr', null,
-        h('td', null, h('div', { class: 'chips' }, h('b', { style: 'font-weight:500' }, m.name), m.id === st.uid && chip('나'), own(m) ? chip('소유자', 'acc') : wait(m) ? chip('승인 대기', 'warn') : out(m) ? chip('탈퇴', 'bad') : [isExec() && isExecId(m.id) && chip('경영진', 'acc'), isAdminId(m.id) && chip('관리자', 'acc')], m.provider === 'google' && chip('구글'))),
-        h('td', { class: 'muted num' }, m.phone || ''), h('td', { class: 'muted' }, m.email || ''), h('td', { class: 'muted num' }, (m.joinedAt || '').slice(0, 10)),
-        isExec() && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, acts(m))))))),
-    { body: 'flush', foot: isExec() ? '새로 가입한 멘토는 승인해야 학생 정보를 볼 수 있어요. 탈퇴 처리한 계정은 로그인해도 아무것도 볼 수 없어요. 재설정 메일은 가입한 이메일로 비밀번호를 새로 정하는 링크를 보내요. 경영진 표시는 경영진과 소유자에게만 보여요.' : '승인, 관리자 지정, 탈퇴 처리는 경영진과 소유자만 할 수 있어요.' });
+  const head = (...xs) => h('thead', null, h('tr', null, xs.filter(Boolean).map(x => h('th', null, x))));
+  const cells = m => [h('td', { class: 'muted num' }, m.phone || ''), h('td', { class: 'muted' }, m.email || ''), h('td', { class: 'muted num' }, (m.joinedAt || '').slice(0, 10))];
+  const req = panel('가입 요청 ' + waits.length, null,
+    waits.length ? h('table', { class: 't' }, head('이름', '전화번호', '이메일', '요청일', isAdmin() && '처리'),
+      h('tbody', null, waits.map(m => h('tr', null, h('td', null, h('div', { class: 'chips' }, h('b', { style: 'font-weight:500' }, m.name), chip('승인 대기', 'warn'), m.provider === 'google' && chip('구글'))), ...cells(m),
+        isAdmin() && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, h('button', { class: 'btn sm pri', type: 'button', onclick: () => approveM(m) }, '승인'), confirmBtn('거절', () => rejectM(m)))))))) :
+      h('div', { class: 'empty' }, '새 가입 요청이 없어요.'),
+    { body: waits.length ? 'flush' : '', foot: '승인해야 학생 정보를 볼 수 있어요. 거절한 계정은 회원 목록 맨 아래에 탈퇴로 남고, 경영진이 복구하거나 기록을 지울 수 있어요.' });
+  const list = panel('회원 목록 ' + members.filter(ok).length, null,
+    h('table', { class: 't' }, head('이름', '전화번호', '이메일', '가입일', isExec() && '관리'),
+      h('tbody', null, members.map(m => h('tr', null,
+        h('td', null, h('div', { class: 'chips' }, h('b', { style: 'font-weight:500' }, m.name), m.id === st.uid && chip('나'), own(m) ? chip('소유자', 'acc') : out(m) ? chip('탈퇴', 'bad') : [isExec() && isExecId(m.id) && chip('경영진', 'acc'), isAdminId(m.id) && chip('관리자', 'acc')], m.provider === 'google' && chip('구글'))),
+        ...cells(m), isExec() && h('td', null, h('div', { class: 'bar', style: 'gap:6px' }, acts(m))))))),
+    { body: 'flush', foot: isExec() ? '소유자·경영진·관리자가 위에, 나머지는 가입한 순서예요. 탈퇴 처리한 계정은 로그인해도 아무것도 볼 수 없어요. 재설정 메일은 가입한 이메일로 비밀번호를 새로 정하는 링크를 보내요. 경영진 표시는 경영진과 소유자에게만 보여요.' : '관리자 지정, 탈퇴 처리는 경영진과 소유자만 할 수 있어요.' });
+  return h('div', { class: 'stack' }, req, list);
 }
 function dataPanel() {
   const imp = async e => {
@@ -1831,8 +1887,8 @@ const manage = {
       ['iv', '면접 운영', '면접관별 학생 나누기', true],
       ['stu', '학생 관리', '학생 추가 · 명단 일괄 입력 · 담임 멘토 명단', true],
       ['exp', '엑셀 내보내기', '학생 명단 · 개별문항 · 피드백 · 출석부', true],
-      ['acc', '멘토 계정', '가입 승인 · 권한 · 비밀번호 재설정', true],
-      ['rank', '진행 현황', '담임 멘토 개별문항 완성률', isExec()],
+      ['acc', '계정 관리', '가입 요청 · 회원 목록 · 권한', true],
+      ['rank', '멘토 관리', '담임 멘토별 개별문항 현황 · 멘토 이름을 누르면 맡은 학생을 볼 수 있어요', isExec()],
       ['data', '데이터 백업', '이전용 파일 가져오기 · 전체 백업', isExec() && typeof dataPanel === 'function']
     ].filter(x => x[3]);
     if (!SECS.some(x => x[0] === st.mgSec)) st.mgSec = ls.get('mgSec', 'iv'); if (!SECS.some(x => x[0] === st.mgSec)) st.mgSec = SECS[0][0];
@@ -1867,8 +1923,8 @@ const manage = {
       ],
       exp: () => [sheetPanel()],
       acc: () => [accounts(),
-      panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 승인된 멘토 계정에서만 보이고 고칠 수 있어요. 새 멘토에게는 사이트 주소를 알려 주고 회원가입을 부탁한 뒤, 이 화면의 멘토 계정 표에서 승인해 주세요.'))],
-      rank: () => [h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q'))],
+      panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 승인된 멘토 계정에서만 보이고 고칠 수 있어요. 새 멘토에게는 사이트 주소를 알려 주고 회원가입을 부탁한 뒤, 이 화면의 가입 요청 칸이나 홈 알림에서 승인해 주세요.'))],
+      rank: () => [st.mgMentor ? classPanel(st.mgMentor) : null, h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q'))],
       data: () => [dataPanel()]
     };
     box.replaceChildren(h('div', { class: 'wrap stack' },
