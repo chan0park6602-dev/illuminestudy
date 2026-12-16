@@ -53,9 +53,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:2px;padding:12px;background:var(--side);border-right:1px solid var(--line);min-height:0;overflow:auto}
 .nav::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:170px;pointer-events:none;opacity:.42;filter:blur(30px);background:radial-gradient(closest-side at 22% 78%,var(--blob),transparent),radial-gradient(closest-side at 72% 70%,var(--acc),transparent)}
 .nav a.item[aria-current="page"] svg{color:var(--acc)}
-.brand{display:block;padding:8px 10px 4px;margin-bottom:16px;border-radius:10px;text-decoration:none;color:inherit}.brand .logo{width:124px;height:19px}
+.brand{display:flex;flex-direction:column;align-items:center;width:max-content;padding:8px 10px 4px;margin-bottom:16px;border-radius:10px;text-decoration:none;color:inherit}.brand .logo{display:block;width:124px;height:19px}
 .mark{flex:none;width:32px;height:32px;border-radius:9px;background:radial-gradient(circle at 22% 88%,#1b1a1e 0 22%,#1b1a1e00 58%),radial-gradient(circle at 80% 78%,#6753e6 0,#6753e600 62%),radial-gradient(circle at 45% 70%,#8f7ff0 0,#8f7ff000 70%),#ece9e2}
-.brand small{display:block;font-size:12px;font-weight:500;color:var(--muted);line-height:1.2;margin-top:7px;white-space:nowrap;letter-spacing:-.01em}
+.brand small{display:flex;justify-content:space-between;width:124px;font-size:12px;font-weight:500;color:var(--muted);line-height:1.2;margin-top:7px;white-space:nowrap;letter-spacing:-.01em}
 .logo{display:block;width:92px;height:14px;background:var(--ink);-webkit-mask:url(logo.png) left center/contain no-repeat;mask:url(logo.png) left center/contain no-repeat}
 .nlabel{font-size:12px;font-weight:500;color:var(--ink);padding:14px 10px 6px}
 .nav a.item{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border:1px solid transparent;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:500}
@@ -143,7 +143,7 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
 </style>
 <div class="app">
   <aside class="nav" id="nav" aria-label="메뉴">
-    <a class="brand" href="#dash"><span class="logo" role="img" aria-label="illumine"></span><small>통합행정시스템</small></a>
+    <a class="brand" href="#dash"><span class="logo" role="img" aria-label="illumine"></span><small aria-label="통합행정시스템"><span aria-hidden="true">통</span><span aria-hidden="true">합</span><span aria-hidden="true">행</span><span aria-hidden="true">정</span><span aria-hidden="true">시</span><span aria-hidden="true">스</span><span aria-hidden="true">템</span></small></a>
     <div class="nlabel">메뉴</div>
     <a class="item" href="#dash"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.200 8 2.600l5.500 4.600v5.600a.800.800 0 0 1-.800.800H3.300a.800.800 0 0 1-.800-.800z"/><path d="M6.300 13.600V9.400h3.400v4.200"/></svg>홈</a>
     <a class="item" href="#iv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.200" y="2.500" width="11.600" height="11" rx="2"/><path d="M5 6h6M5 8.500h4"/><path d="M9.800 11.200l1.200 1.100 2.200-2.400"/></svg>내 면접</a>
@@ -151,6 +151,8 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
     <a class="item" href="#students"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="6" cy="5.2" r="2.4"/><path d="M1.8 13.2c.5-2.3 2.2-3.6 4.2-3.6s3.700 1.300 4.200 3.600M10.600 3.300a2.200 2.200 0 0 1 0 4M12 9.900c1.200.5 2 1.600 2.300 3.200"/></svg>학생 목록</a>
     <a class="item" href="#attendance"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3.2" width="11.6" height="10.600" rx="2"/><path d="M2.200 6.600h11.600M5.400 1.800v2.600M10.600 1.800v2.600M5.800 10.200l1.500 1.400 2.900-3"/></svg>출석부</a>
     <a class="item" href="#stats"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg>통계</a>
+    <a class="item" href="#guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7.500l2.500 2.500v8.500H3z"/><path d="M5.500 7h5M5.500 9.500h5M5.500 12h3"/></svg>출제 가이드</a>
+    <a class="item" href="#survey"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 3.500h11v7h-6l-3 2.500v-2.500h-2z"/><path d="M5.500 6.500h5M5.500 8.500h3"/></svg>면접 복기</a>
     <button class="item more" id="navMore" type="button" aria-haspopup="dialog" aria-controls="msheet"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></svg>더보기</button>
     <div class="nlabel" id="adminLabel" hidden>관리</div>
     <a class="item" id="adminItem" hidden href="#manage"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6"/><circle cx="10" cy="4.500" r="1.500"/><circle cx="6" cy="11.500" r="1.500"/></svg>관리자</a>
@@ -650,6 +652,111 @@ body.stp-open{overflow:hidden}
   .stb-r{grid-template-columns:minmax(70px,96px) 1fr auto}
 }
 
+/* 공용 팝업 넓은형 */
+.stp.wide .stp-card{width:min(1100px,100%)}
+.stp-l.pad{padding:16px 18px 18px}
+/* 출제 가이드 */
+.gd{display:flex;flex-direction:column;gap:14px;max-width:1180px}
+.gd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.gd-sec.wide{grid-column:1/-1}
+.gd-no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:600;margin-right:8px}
+.gd-body{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.65}
+.gd-ul,.gd-ck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.gd-ul li{position:relative;padding-left:16px}.gd-ul li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--acc)}
+.gd-ck li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.gd-ck li:last-child{border-bottom:0}
+.gd-box{flex:none;width:16px;height:16px;border:1.5px solid var(--muted);border-radius:4px;margin-top:3px}
+.gd-h4{margin:6px 0 0;font-size:14px;font-weight:600}
+.gd-p{margin:0;color:var(--muted)}
+.gd-ex{margin:0;padding:8px 12px;border-left:3px solid var(--acc);background:var(--surface);border-radius:0 8px 8px 0;font-family:var(--serif,inherit)}
+.gd-formula{padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500;line-height:2}
+.gd-tag{display:inline-block;padding:0 8px;margin:0 2px;border-radius:6px;background:rgba(128,128,128,.28);line-height:1.7}
+.gd-form{display:flex;flex-direction:column;gap:10px}.gd-form textarea{width:100%;font:inherit;line-height:1.6}
+.gd-frow{display:grid;grid-template-columns:90px 100px 110px 1fr;gap:10px}
+.gd-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gd-mc{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}.gd-mc:hover{border-color:var(--muted)}
+.gd-mq{font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gd-feat{display:flex;flex-direction:column;gap:12px}
+.stb-r.on{background:var(--surface)}.stb-r.on .stb-l{font-weight:600}
+.gd-fil{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gd-search{height:30px;width:220px;max-width:100%;font-size:13px}
+.chip.el{color:var(--ink);background:var(--surface);font-weight:500}.chip.el.on{border-color:var(--acc);cursor:pointer}
+.gd-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.gd-card{text-align:left;border:0;font:inherit;color:inherit;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.gd-card:hover{outline:1px solid var(--line)}
+.gd-ch{display:flex;gap:6px;flex-wrap:wrap}
+.gd-car{font-size:16px;font-weight:600}
+.gd-cq{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;font-size:13px;line-height:1.55}
+.gd-qt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gd-qn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:11px;font-weight:700;color:#fff;background:var(--acc)}
+.gd-qn.q2{background:#d38a1f}.gd-qn.q3{background:#2f9b8f}
+.gd-qe{white-space:nowrap;padding-top:2px}
+.pv{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;padding:12px 8px}
+.pv-q{display:flex;flex-direction:column;gap:12px;position:sticky;top:0;align-self:start}
+.pv-qi{padding:12px 14px;border-radius:12px;background:var(--panel);border-left:4px solid var(--acc)}.pv-qi.q2{border-left-color:#d38a1f}.pv-qi.q3{border-left-color:#2f9b8f}
+.pv-qi p{margin:6px 0 8px;line-height:1.7;font-size:14px}
+.pv-n{font-size:13px;font-weight:600}
+.pv-memo{padding:10px 12px;border-radius:10px;border:1px dashed var(--line)}.pv-memo p{margin:4px 0 0;font-size:13px}
+.pv-e{padding:12px 14px;border-radius:12px;background:var(--panel)}
+.pv-e p{margin:8px 0 0;line-height:1.85;font-size:14px;word-break:keep-all}
+mark.hl{background:rgba(103,83,230,.2);color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 var(--acc)}
+mark.hl.q2{background:rgba(211,138,31,.2);box-shadow:inset 0 -2px 0 #d38a1f}
+mark.hl.q3{background:rgba(47,155,143,.2);box-shadow:inset 0 -2px 0 #2f9b8f}
+/* 면접 복기: 멘토 화면 */
+.svm{display:flex;flex-direction:column;gap:14px;max-width:1180px}
+.sv-warnp .pb{gap:10px}.sv-warnp{border:1px solid var(--warn)}
+.sv-mt{display:flex;flex-direction:column;gap:2px}
+.sv-mr{display:grid;grid-template-columns:minmax(70px,110px) 1fr auto;gap:10px;align-items:center;border:0;background:none;padding:7px 6px;border-radius:8px;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer}.sv-mr:hover{background:var(--surface)}
+.sv-two{display:flex;flex-direction:column;gap:3px}.sv-two .stb-t{height:7px}.stb-t.p i{background:#d38a1f}
+.sv-minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sv-mini{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--surface)}
+.sv-mi{display:flex;justify-content:space-between;font-size:13px}
+.sv-big{font-size:22px;font-weight:600}
+.sv-tbl{display:flex;flex-direction:column}
+.sv-tr{display:grid;grid-template-columns:minmax(90px,1fr) auto auto auto;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}.sv-tr:last-child{border-bottom:0}
+.sv-tn{display:flex;flex-direction:column}
+.sv-lc{display:flex;gap:6px;align-items:center}
+.sv-qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.sv-qc .pb{display:flex;flex-direction:column;gap:10px}
+.sv-qq{display:grid;grid-template-columns:20px 1fr;gap:8px}.sv-qq p{margin:0 0 4px;line-height:1.6;font-size:14px}
+.sv-cq summary{cursor:pointer;padding:12px 14px;font-weight:500}
+.svv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:12px 8px}
+.svv-s{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:var(--panel);align-self:start}
+.svv-i p{margin:3px 0 0;line-height:1.65;font-size:14px;white-space:pre-wrap;word-break:keep-all}
+.svv-q{padding:8px 0;border-top:1px solid var(--line)}.svv-q b{font-size:12px}
+/* 면접 복기: 응답자 화면 */
+.is-sv .body{overflow:auto}
+.sv-page{flex:1;min-height:100%;overflow:auto;background:var(--bg);padding:28px 16px 60px}
+.sv-in{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.sv-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 22px}
+.sv-card h1{font-size:22px;margin:6px 0 10px}
+.sv-brand .logo{width:110px;height:17px;display:block}
+.sv-who{font-weight:500;margin:0 0 6px}
+.sv-done-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface);font-size:13px}
+.sv-form{display:flex;flex-direction:column;gap:22px}
+.sv-f{display:flex;flex-direction:column;gap:8px}
+.sv-t{font-weight:600;font-size:15px;line-height:1.5}.sv-t em{color:var(--bad);font-style:normal}
+.sv-help{margin:-4px 0 0}
+.sv-f textarea{width:100%;font:inherit;font-size:15px;line-height:1.6;padding:10px 12px;border-radius:10px}
+.sv-ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sv-op{position:relative;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer;font-size:14px}
+.sv-op input{position:absolute;opacity:0;pointer-events:none}.sv-op.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);font-weight:600}
+.sv-op:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.sv-ch.scale .sv-op{width:48px;justify-content:center;padding:8px 0}.sv-chw{display:flex;flex-direction:column;gap:6px}.sv-ends{display:flex;gap:14px}
+.sv-ql{display:flex;flex-direction:column;gap:12px}
+.sv-qi{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.sv-qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sv-qh select{height:30px;font-size:13px}.sv-qh b{margin-right:auto}
+.sv-id{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sv-id input{height:44px;font-size:15px;border-radius:10px}
+.sv-url{padding:10px 12px;border-radius:10px;background:var(--surface);font-size:14px;word-break:break-all;user-select:all}
+.sv-msgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sv-msg{padding:10px 12px;border-radius:10px;background:var(--surface)}.sv-msg p{margin:6px 0 0;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+.sv-minis.two{grid-template-columns:1fr 1fr}
+.sv-sub .btn{width:100%;height:48px;border-radius:12px;font-size:16px}
+.sv-thanks{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+@media (max-width:1000px){.gd-grid,.pv,.svv,.sv-msgs,.sv-minis.two{grid-template-columns:1fr}.pv-q{position:static}.sv-minis{grid-template-columns:1fr}.gd-mini{grid-template-columns:1fr}.sv-qcards{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .gd-frow{grid-template-columns:1fr 1fr}.gd-cards{grid-template-columns:1fr}
+  .sv-tr{grid-template-columns:1fr 1fr;row-gap:6px}.sv-tn{grid-column:1/-1}
+  .sv-page{padding:16px 10px 40px}.sv-card{padding:20px 16px}
+}
+
 /* dark fixes */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root:not([data-theme="light"]) #join .panel .f{color:#b4b1c0}:root:not([data-theme="light"]) #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root:not([data-theme="light"]) #join .panel .in:focus{background:#2a2933}:root:not([data-theme="light"]) .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root:not([data-theme="light"]) .mchip:hover{background:#4a2d1f}:root:not([data-theme="light"]) .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root:not([data-theme="light"]) .dc{background:#2a2933}:root:not([data-theme="light"]) .dc.past{background:#1f1e26}:root:not([data-theme="light"]) .dc.past i{color:#6f6c7c}:root:not([data-theme="light"]) .dc.now,:root:not([data-theme="light"]) .lg.now{background:#24232c}:root:not([data-theme="light"]) .dc.goal{background:#efedf2}:root:not([data-theme="light"]) .dc.goal i{color:#17161c}:root:not([data-theme="light"]) .ivr-q{background:#16302a;border-color:#22473e}:root:not([data-theme="light"]) .ivr-qt{color:#6fdcb8}:root:not([data-theme="light"]) .ivr-jump{background:var(--bg)}:root:not([data-theme="light"]) .ivr-fb{background:var(--surface)}:root:not([data-theme="light"]) .ivr-half,:root:not([data-theme="light"]) .fbq,:root:not([data-theme="light"]) .ring,:root:not([data-theme="light"]) .nform{background:#24232c}:root:not([data-theme="light"]) .ring.full{background:#173327}:root:not([data-theme="light"]) .cq-p{color:#cfcdd8}:root:not([data-theme="light"]) .cq-q{background:#2a2550}:root:not([data-theme="light"]) .cq-q b{color:#c4baff}:root:not([data-theme="light"]) .cq-q div{color:#e6e3f0}:root:not([data-theme="light"]) .hero{color:#8d7bff}:root:not([data-theme="light"]) .ck.on{background:#302a58;color:#d0c8ff}:root:not([data-theme="light"]) .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root:not([data-theme="light"]) .row[aria-selected="true"],:root:not([data-theme="light"]) .sl.today{background:#302a58}:root:not([data-theme="light"]) .sl:hover{background:#26243a}:root:not([data-theme="light"]) .pill{background:#302a58;color:#c4baff}:root:not([data-theme="light"]) .pill.on,:root:not([data-theme="light"]) .rk.top .rk-n,:root:not([data-theme="light"]) .cd.sel .num{background:#6753e6;color:#fff}:root:not([data-theme="light"]) .nt-b{color:#c9c6d4}:root:not([data-theme="light"]) .ic{background:#2a2550}:root:not([data-theme="light"]) .mark{background:#4a4220;color:#fff1b8}}
 :root[data-theme="dark"] #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root[data-theme="dark"] #join .panel .f{color:#b4b1c0}:root[data-theme="dark"] #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root[data-theme="dark"] #join .panel .in:focus{background:#2a2933}:root[data-theme="dark"] .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root[data-theme="dark"] .mchip:hover{background:#4a2d1f}:root[data-theme="dark"] .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root[data-theme="dark"] .dc{background:#2a2933}:root[data-theme="dark"] .dc.past{background:#1f1e26}:root[data-theme="dark"] .dc.past i{color:#6f6c7c}:root[data-theme="dark"] .dc.now,:root[data-theme="dark"] .lg.now{background:#24232c}:root[data-theme="dark"] .dc.goal{background:#efedf2}:root[data-theme="dark"] .dc.goal i{color:#17161c}:root[data-theme="dark"] .ivr-q{background:#16302a;border-color:#22473e}:root[data-theme="dark"] .ivr-qt{color:#6fdcb8}:root[data-theme="dark"] .ivr-jump{background:var(--bg)}:root[data-theme="dark"] .ivr-fb{background:var(--surface)}:root[data-theme="dark"] .ivr-half,:root[data-theme="dark"] .fbq,:root[data-theme="dark"] .ring,:root[data-theme="dark"] .nform{background:#24232c}:root[data-theme="dark"] .ring.full{background:#173327}:root[data-theme="dark"] .cq-p{color:#cfcdd8}:root[data-theme="dark"] .cq-q{background:#2a2550}:root[data-theme="dark"] .cq-q b{color:#c4baff}:root[data-theme="dark"] .cq-q div{color:#e6e3f0}:root[data-theme="dark"] .hero{color:#8d7bff}:root[data-theme="dark"] .ck.on{background:#302a58;color:#d0c8ff}:root[data-theme="dark"] .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root[data-theme="dark"] .row[aria-selected="true"],:root[data-theme="dark"] .sl.today{background:#302a58}:root[data-theme="dark"] .sl:hover{background:#26243a}:root[data-theme="dark"] .pill{background:#302a58;color:#c4baff}:root[data-theme="dark"] .pill.on,:root[data-theme="dark"] .rk.top .rk-n,:root[data-theme="dark"] .cd.sel .num{background:#6753e6;color:#fff}:root[data-theme="dark"] .nt-b{color:#c9c6d4}:root[data-theme="dark"] .ic{background:#2a2550}:root[data-theme="dark"] .mark{background:#4a4220;color:#fff1b8}
@@ -672,7 +779,7 @@ body.stp-open{overflow:hidden}
   .mme summary .avatar{width:32px;height:32px;font-size:13px}
   /* 아래: 밝은 반투명 탭바, 현재 메뉴는 알약 */
   .nav{height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 -6px 24px rgba(27,26,30,.05)}
-  .nav a[href="#attendance"],.nav a[href="#stats"],.nav #adminItem{display:none!important}
+  .nav a[href="#attendance"],.nav a[href="#stats"],.nav a[href="#guide"],.nav a[href="#survey"],.nav #adminItem{display:none!important}
   .nav a.item,.nav .more{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:500;letter-spacing:-.01em;cursor:pointer}
   .nav a.item svg,.nav .more svg{width:22px;height:22px;padding:4px 18px;box-sizing:content-box;border-radius:99px;transition:background .18s}
   .nav a.item[aria-current="page"],.nav .more.cur{color:var(--ink);font-weight:600}
@@ -753,6 +860,8 @@ body.stp-open{overflow:hidden}
   <i class="ms-grab" aria-hidden="true"></i>
   <a class="ms-i" href="#attendance" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3.2" width="11.6" height="10.600" rx="2"/><path d="M2.200 6.600h11.600M5.400 1.800v2.600M10.600 1.800v2.600M5.800 10.200l1.500 1.400 2.900-3"/></svg><span>출석부<small>일정별 출석·면접관 배정</small></span></a>
   <a class="ms-i" href="#stats" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg><span>통계<small>자소서 글자수·문체·진로 분야</small></span></a>
+  <a class="ms-i" href="#guide" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7.500l2.500 2.500v8.500H3z"/><path d="M5.500 7h5M5.500 9.500h5M5.500 12h3"/></svg><span>출제 가이드<small>출제 지침·기출 자소서-문항</small></span></a>
+  <a class="ms-i" href="#survey" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 3.500h11v7h-6l-3 2.500v-2.500h-2z"/><path d="M5.500 6.500h5M5.500 8.500h3"/></svg><span>면접 복기<small>설문 링크·응답률·문항 모으기</small></span></a>
   <a class="ms-i" href="#manage" id="msAdmin" data-close hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6"/><circle cx="10" cy="4.500" r="1.500"/><circle cx="6" cy="11.500" r="1.500"/></svg><span>관리자<small>면접 운영·피드백지·계정</small></span></a>
   <div class="ms-me"><span class="avatar" id="msAv">?</span><span><b id="msName">로그인 전</b><small id="msRole">멘토</small></span><button class="btn sm" id="msOut" type="button">로그아웃</button></div>
 </div></div>
@@ -782,14 +891,14 @@ const DAYS = '일월화수목금토';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fdate = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || ''; const d = new Date(s + 'T00:00:00'); return s.slice(5).replace('-', '.') + ' (' + DAYS[d.getDay()] + ')'; };
 const cnt = s => (s || '').replace(/\s/g, '').length;
-const VIEWS = { home: '대문', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', stats: '통계', manage: '관리자' };
+const VIEWS = { home: '대문', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', stats: '통계', guide: '출제 가이드', survey: '면접 복기', svform: '설문', manage: '관리자' };
 const TABS = [['info', '기본정보'], ['essay', '자소서'], ['att', '출석'], ['q', '개별문항'], ['fb', '피드백지']];
 const ATT = [['', '없음', ''], ['예정', '예정', ''], ['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']];
 const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격'];
 const rcls = v => v === '합격' ? 'ok' : v === '불합격' ? 'bad' : v === '예비' ? 'warn' : '';
 
 const st = {
-  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
+  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
   view: 'home', sel: ls.get('sel', null), tab: (t => TABS.some(([k]) => k === t) ? t : 'info')(ls.get('tab', 'info')),
   f: { q: '', status: 'active', mentor: '', field: '', r: '' }, me: '',
   draft: null, qDraft: null, fDraft: null, essayEdit: null, attSel: ls.get('attSel', null), pickOpen: false, picked: new Set(), pickQ: '', bulk: null, pending: false
@@ -2617,11 +2726,407 @@ const stats = {
   }
 };
 
+/* ---------- 공용: 팝업 ---------- */
+function mPop(title, render, opts) {
+  stPopClose(); opts = opts || {};
+  const ov = h('div', { class: 'stp' + (opts.wide ? ' wide' : ''), id: 'stp', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onclick: e => { if (e.target === ov) stPopClose(); } });
+  const draw = () => ov.replaceChildren(h('div', { class: 'stp-card' },
+    h('div', { class: 'stp-h' }, h('b', null, title), opts.sub ? h('span', { class: 'muted small' }, opts.sub) : null, h('span', { class: 'sp' }), ...(opts.actions ? opts.actions(draw) : []),
+      h('button', { class: 'btn sm', type: 'button', onclick: stPopClose }, '닫기')),
+    h('div', { class: 'stp-l' + (opts.pad ? ' pad' : '') }, render(draw))));
+  draw(); document.body.append(ov); document.body.classList.add('stp-open');
+  return draw;
+}
+const copyText = t => navigator.clipboard.writeText(t).then(() => toast('복사했어요'), () => toast('복사하지 못했어요'));
+
+/* ---------- 개별문항 요소 자동 분류 (출제 지침의 구성 공식 기준) ---------- */
+const Q_EL = [
+  ['인용', /[‘'“"「『<][^’'”"」』>‘“]{2,80}[’'”"」』>‘“]/],
+  ['설명·근거', /설명해|설명하고|설명하며|무엇(이|인지|이었|을|에)|개념|근거|구체적|영향/],
+  ['본인 생각', /생각|이유|의견|중요성|가치|의미|옳|필요한지|필요하다고|왜 /],
+  ['진로 적용', /진로|로서|되고 싶|꿈/],
+  ['입학 후 계획', /입학|본교|우리 학교|동아리|국제고|교과|프로그램|D.?MUN|커뮤니타스|폴리티카/],
+  ['경험·사례', /경험|사례|과정|활동|겪/]
+];
+function qEls(q) {
+  const t = (q || '').replace(/(설명|말|이야기|서술|답)\s?(해\s?보세요|해보시오|해\s?보라|하세요|하시오|하라|하십시오|해 주세요)\.?\s*$/, '');
+  return Q_EL.filter(([, re]) => re.test(t)).map(([k]) => k);
+}
+const qQuotes = q => ((q || '').match(/[‘'“"「『<]([^’'”"」』>‘“]{2,80})[’'”"」』>‘“]/g) || []).map(x => x.slice(1, -1).trim()).filter(x => x.length >= 2);
+/* 자소서 본문에서 문항이 인용한 표현을 찾아 표시 */
+function hlText(text, marks) {
+  const sq = s => s.replace(/\s+/g, '');
+  const hits = [];
+  marks.forEach(([phrase, cls]) => {
+    let i = text.indexOf(phrase);
+    if (i < 0) { // 띄어쓰기가 달라도 찾기
+      const flat = sq(phrase); if (flat.length < 2) return;
+      const map = []; let f = ''; for (let k = 0; k < text.length; k++) if (!/\s/.test(text[k])) { map.push(k); f += text[k]; }
+      const j = f.indexOf(flat); if (j < 0) return; i = map[j]; const e = map[j + flat.length - 1] + 1; hits.push([i, e, cls]); return;
+    }
+    hits.push([i, i + phrase.length, cls]);
+  });
+  hits.sort((a, b) => a[0] - b[0]);
+  const out = []; let p = 0;
+  hits.forEach(([s, e, c]) => { if (s < p) return; if (s > p) out.push(text.slice(p, s)); out.push(h('mark', { class: 'hl ' + c }, text.slice(s, e))); p = e; });
+  if (p < text.length) out.push(text.slice(p));
+  return out;
+}
+
+/* ---------- 출제 가이드 ---------- */
+function mdLite(body) {
+  const out = []; let list = null, kind = '';
+  const flush = () => { if (list) out.push(list); list = null; kind = ''; };
+  const inl = s => { const parts = []; let last = 0; s.replace(/\[([^\]]{1,40})\]/g, (m, x, i) => { if (i > last) parts.push(s.slice(last, i)); parts.push(h('span', { class: 'gd-tag' }, x)); last = i + m.length; return m; }); if (last < s.length) parts.push(s.slice(last)); return parts; };
+  (body || '').split('\n').forEach(raw => {
+    const l = raw.trim(); if (!l) { flush(); return; }
+    if (l.startsWith('### ')) { flush(); out.push(h('h4', { class: 'gd-h4' }, l.slice(4))); }
+    else if (l.startsWith('- ')) { if (kind !== 'ul') { flush(); list = h('ul', { class: 'gd-ul' }); kind = 'ul'; } list.append(h('li', null, l.slice(2))); }
+    else if (/^\[[ xX]?\]\s/.test(l)) { if (kind !== 'ck') { flush(); list = h('ul', { class: 'gd-ck' }); kind = 'ck'; } list.append(h('li', null, h('span', { class: 'gd-box', 'aria-hidden': 'true' }), l.replace(/^\[[ xX]?\]\s/, ''))); }
+    else if (l.startsWith('> ')) { flush(); out.push(h('blockquote', { class: 'gd-ex' }, l.slice(2))); }
+    else if (l.startsWith('! ')) { flush(); out.push(h('div', { class: 'gd-formula' }, inl(l.slice(2)))); }
+    else { flush(); out.push(h('p', { class: 'gd-p' }, l)); }
+  });
+  flush(); return out;
+}
+function pairEdit(p) {
+  const id = p ? p.id : null, d = Object.assign({ year: String(new Date().getFullYear()), gen: '', track: '', career: '', essay: '', qs: ['', ''], memo: '' }, p ? JSON.parse(JSON.stringify(p)) : {});
+  while (d.qs.length < 2) d.qs.push('');
+  mPop(id ? '기출 수정' : '기출 추가', () => h('form', { class: 'gd-form', onsubmit: async e => {
+      e.preventDefault(); const f = e.target, g = n => f.elements[n].value.trim();
+      const body = { year: g('year'), gen: g('gen'), track: g('track'), career: g('career'), essay: f.elements.essay.value.trim(), qs: [g('q1'), g('q2'), g('q3')].filter(Boolean), memo: g('memo'), src: d.src || '직접 입력', order: d.order || Date.now() };
+      if (!body.qs.length) { toast('개별문항을 하나 이상 적어 주세요'); return; }
+      if (await write(() => st.db.doc('pairs/' + (id || newId('p'))).set(body), '기출을 저장했어요')) stPopClose();
+    } },
+    h('div', { class: 'gd-frow' },
+      h('label', { class: 'f' }, '연도', h('input', { name: 'year', value: d.year, inputmode: 'numeric' })),
+      h('label', { class: 'f' }, '기수', h('input', { name: 'gen', value: d.gen, placeholder: '예: 16기' })),
+      h('label', { class: 'f' }, '전형', h('select', { name: 'track' }, ['', '일반', '지역', '사통', '특례'].map(v => h('option', { value: v, selected: d.track === v }, v || '모름')))),
+      h('label', { class: 'f' }, '진로', h('input', { name: 'career', value: d.career, placeholder: '예: 환경 전문 외교관' }))),
+    h('label', { class: 'f' }, '자기소개서', h('textarea', { name: 'essay', rows: 10, placeholder: '문단은 줄을 바꿔 구분해 주세요' }, d.essay)),
+    h('label', { class: 'f' }, '개별문항 1', h('textarea', { name: 'q1', rows: 3 }, d.qs[0] || '')),
+    h('label', { class: 'f' }, '개별문항 2', h('textarea', { name: 'q2', rows: 3 }, d.qs[1] || '')),
+    h('label', { class: 'f' }, '추가 문항 (있으면)', h('textarea', { name: 'q3', rows: 2 }, d.qs[2] || '')),
+    h('label', { class: 'f' }, '메모 (출제 포인트 등)', h('textarea', { name: 'memo', rows: 2 }, d.memo || '')),
+    h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), h('button', { class: 'btn', type: 'button', onclick: stPopClose }, '취소'))), { pad: true });
+}
+function pairView(p) {
+  const QC = ['q1', 'q2', 'q3'];
+  mPop((p.year || '') + (p.gen ? ' · ' + p.gen : '') + ' · ' + (p.career || '진로 미상'), () => {
+    const marks = []; (p.qs || []).forEach((q, i) => qQuotes(q).forEach(x => marks.push([x, QC[i] || 'q3'])));
+    const paras = (p.essay || '').split('\n').filter(x => x.trim());
+    return h('div', { class: 'pv' },
+      h('div', { class: 'pv-q' }, h('div', { class: 'chips' }, p.track ? chip(p.track + ' 전형') : chip('전형 미상'), p.src ? chip(p.src) : null),
+        (p.qs || []).map((q, i) => h('div', { class: 'pv-qi ' + (QC[i] || 'q3') }, h('b', { class: 'pv-n' }, '개별문항 ' + (i + 1)), h('p', null, q),
+          h('div', { class: 'chips' }, qEls(q).map(k => h('span', { class: 'chip el' }, k)), h('span', { class: 'muted small' }, '요소 ' + qEls(q).length + '개')))),
+        p.memo ? h('div', { class: 'pv-memo' }, h('b', null, '메모'), h('p', null, p.memo)) : null,
+        h('p', { class: 'muted small' }, '요소는 문장으로 자동 분류한 참고값이에요. 자소서에서 문항이 인용한 표현은 같은 색으로 표시돼요.')),
+      h('div', { class: 'pv-e' }, h('b', { class: 'pv-n' }, '자기소개서', h('span', { class: 'muted small num' }, ' ' + cnt(p.essay) + '자')),
+        paras.length ? paras.map(t => t.length < 15 && !/[.다]$/.test(t) ? h('h4', { class: 'gd-h4' }, t) : h('p', null, hlText(t, marks))) : h('p', { class: 'muted' }, '자소서가 등록되지 않았어요')));
+  }, { wide: true, actions: () => isAdmin() ? [h('button', { class: 'btn sm', type: 'button', onclick: () => pairEdit(p) }, '수정'),
+      h('button', { class: 'btn sm', type: 'button', onclick: async () => { if (!confirm('이 기출을 지울까요?')) return; if (await write(() => st.db.doc('pairs/' + p.id).delete(), '지웠어요')) stPopClose(); } }, '삭제')] : [] });
+}
+const guide = {
+  mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'wrap gd', id: 'gd' }))); },
+  update() {
+    const box = $('#gd'); if (!box) return;
+    const tab = st.gdTab || 'rule', ad = isAdmin(), g = st.guide, pairs = (st.pairs || []).slice();
+    const seg = h('div', { class: 'seg', role: 'tablist' }, [['rule', '출제 지침'], ['arc', '기출 아카이브 ' + pairs.length]].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { st.gdTab = k; guide.update(); } }, t)));
+    const imp = async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      let o; try { o = JSON.parse(await f.text()); } catch { toast('파일을 읽지 못했어요'); return; }
+      const c = (o && o.collections) || {}, items = [];
+      Object.entries(c.guide || {}).forEach(([id, d]) => items.push(['guide/' + id, d])); Object.entries(c.pairs || {}).forEach(([id, d]) => items.push(['pairs/' + id, d]));
+      if (!items.length) { toast('지침·기출 자료가 들어 있는 파일이 아니에요'); return; }
+      if (await write(async () => { for (const [pth, d] of items) await st.db.doc(pth).set(d); }, items.length + '건을 가져왔어요')) guide.update();
+    };
+    const head = h('div', { class: 'st-head' }, h('h1', null, '개별문항 출제 가이드'), h('span', { class: 'sp' }), seg,
+      ad ? h('label', { class: 'btn sm', title: '지침·기출 자료 파일(.json)을 가져와요. 같은 문서는 덮어써요' }, '자료 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: imp })) : null);
+    let body;
+    if (tab === 'rule') {
+      if (!g || !(g.sections || []).length) body = [h('div', { class: 'empty' }, ad ? '아직 지침이 없어요. 아래에서 섹션을 추가해 주세요.' : '아직 지침이 등록되지 않았어요.')];
+      else body = [h('p', { class: 'muted', style: 'margin:0' }, g.sub || ''), h('div', { class: 'gd-grid' }, g.sections.map((s, i) => {
+        const ed = st.gdEdit === i;
+        return panel(h('span', null, h('span', { class: 'gd-no num' }, i + 1), s.title), ad && !ed ? h('button', { class: 'btn sm', type: 'button', onclick: () => { st.gdEdit = i; guide.update(); } }, '편집') : null,
+          ed ? h('form', { class: 'gd-form', onsubmit: async e => { e.preventDefault(); const f = e.target; const secs = g.sections.slice(); secs[i] = { title: f.elements.t.value.trim() || s.title, body: f.elements.b.value };
+              if (await write(() => st.db.doc('guide/main').set(Object.assign({}, g, { sections: secs, updatedAt: new Date().toISOString() })), '지침을 저장했어요')) { st.gdEdit = null; } } },
+            h('input', { name: 't', value: s.title }), h('textarea', { name: 'b', rows: 10 }, s.body),
+            h('p', { class: 'muted small', style: 'margin:0' }, '줄 앞에 "- " 목록 · "### " 소제목 · "> " 예시 문항 · "! " 강조 상자 · "[ ] " 체크리스트'),
+            h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), h('button', { class: 'btn', type: 'button', onclick: () => { st.gdEdit = null; guide.update(); } }, '취소'), h('span', { class: 'sp' }),
+              h('button', { class: 'btn', type: 'button', onclick: async () => { if (!confirm('이 섹션을 지울까요?')) return; const secs = g.sections.filter((_, j) => j !== i); if (await write(() => st.db.doc('guide/main').set(Object.assign({}, g, { sections: secs })), '지웠어요')) st.gdEdit = null; } }, '섹션 삭제')))
+            : h('div', { class: 'gd-body' }, mdLite(s.body)), { cls: 'gd-sec' + (/공식/.test(s.title) ? ' wide' : '') });
+      }))];
+      if (ad) body.push(h('div', { class: 'bar' }, h('button', { class: 'btn', type: 'button', onclick: async () => { const base = g || { title: '개별문항 출제 지침', sub: '', sections: [] }; const secs = (base.sections || []).concat([{ title: '새 섹션', body: '- ' }]);
+        if (await write(() => st.db.doc('guide/main').set(Object.assign({}, base, { sections: secs })), '섹션을 추가했어요')) st.gdEdit = secs.length - 1; } }, '+ 섹션 추가')));
+      // 지침 옆: 기출 예시 몇 개 바로가기
+      if (pairs.length) body.push(panel('기출에서 바로 보기', h('button', { class: 'btn sm', type: 'button', onclick: () => { st.gdTab = 'arc'; guide.update(); } }, '전체 기출 →'),
+        h('div', { class: 'gd-mini' }, pairs.filter(p => (p.qs || []).some(q => qEls(q).length >= 4)).slice(0, 4).map(p => h('button', { type: 'button', class: 'gd-mc', onclick: () => pairView(p) },
+          h('span', { class: 'muted small' }, (p.year || '') + ' · ' + (p.career || '')), h('span', { class: 'gd-mq' }, (p.qs || [])[0] || '')))), { foot: '요소를 4개 이상 결합한 기출 문항' }));
+    } else {
+      const f = st.gdF || (st.gdF = { year: '', el: '', q: '' });
+      const years = [...new Set(pairs.map(p => p.year).filter(Boolean))].sort();
+      const allQ = []; pairs.forEach(p => (p.qs || []).forEach((q, i) => allQ.push({ p, q, i, els: qEls(q) })));
+      const match = p => (!f.year || p.year === f.year) && (!f.el || (p.qs || []).some(q => qEls(q).includes(f.el))) && (!f.q || [p.career, p.essay, ...(p.qs || [])].join(' ').includes(f.q));
+      const list = pairs.filter(match).sort((a, b) => (b.year || '').localeCompare(a.year || '') || (a.order || 0) - (b.order || 0));
+      const pct = n => allQ.length ? Math.round(n / allQ.length * 100) + '%' : '-';
+      const elCnt = Q_EL.map(([k]) => [k, allQ.filter(x => x.els.includes(k)).length]);
+      const avgEl = allQ.length ? (allQ.reduce((a, x) => a + x.els.length, 0) / allQ.length).toFixed(1) : '-';
+      const mx = Math.max(1, ...elCnt.map(x => x[1]));
+      const feat = panel('기출 특징 한눈에', h('span', { class: 'muted small' }, '기출 ' + pairs.length + '세트 · 문항 ' + allQ.length + '개'), h('div', { class: 'gd-feat' },
+        h('div', { class: 'st-qn' }, [['평균 요소 수', avgEl + '개'], ['자소서 인용', pct(allQ.filter(x => x.els.includes('인용')).length)], ['진로 연결', pct(allQ.filter(x => x.els.includes('진로 적용')).length)], ['입학 후 계획', pct(allQ.filter(x => x.els.includes('입학 후 계획')).length)]].map(([k, v]) => h('div', null, h('small', { class: 'muted' }, k), h('b', { class: 'num' }, v)))),
+        h('div', { class: 'stb' }, elCnt.map(([k, n]) => h('button', { type: 'button', class: 'stb-r' + (f.el === k ? ' on' : ''), onclick: () => { f.el = f.el === k ? '' : k; guide.update(); }, title: '누르면 이 요소가 들어간 기출만 보기' },
+          h('span', { class: 'stb-l' }, k), h('span', { class: 'stb-t' }, h('i', { style: 'width:' + (n / mx * 100) + '%' })), h('b', { class: 'num' }, n))))),
+        { foot: '문항 문장을 출제 지침의 구성 요소로 자동 분류한 값 · 막대를 누르면 해당 기출만 걸러져요' });
+      const filters = h('div', { class: 'gd-fil' },
+        h('div', { class: 'seg' }, [['', '전체'], ...years.map(y => [y, y])].map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(f.year === v), onclick: () => { f.year = v; guide.update(); } }, t))),
+        f.el ? h('button', { class: 'chip el on', type: 'button', onclick: () => { f.el = ''; guide.update(); } }, f.el + ' ✕') : null,
+        h('input', { class: 'gd-search', type: 'search', placeholder: '진로·자소서·문항 검색', value: f.q, oninput: e => { f.q = e.target.value.trim(); clearTimeout(guide.t); guide.t = setTimeout(() => { guide.update(); const s = $('.gd-search'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }, 250); } }),
+        h('span', { class: 'sp' }), h('span', { class: 'muted small num' }, list.length + '세트'),
+        ad ? h('button', { class: 'btn sm pri', type: 'button', onclick: () => pairEdit(null) }, '+ 기출 추가') : null);
+      const cards = h('div', { class: 'gd-cards' }, list.length ? list.map(p => h('button', { type: 'button', class: 'panel gd-card', onclick: () => pairView(p) },
+        h('div', { class: 'gd-ch' }, h('span', { class: 'chip' }, (p.year || '') + (p.gen ? ' · ' + p.gen : '')), p.track ? h('span', { class: 'chip' }, p.track) : null, p.essay ? null : h('span', { class: 'chip warn' }, '자소서 없음')),
+        h('b', { class: 'gd-car' }, p.career || '진로 미상'),
+        (p.qs || []).slice(0, 2).map((q, i) => h('div', { class: 'gd-cq' }, h('span', { class: 'gd-qn q' + (i + 1) }, i + 1), h('span', { class: 'gd-qt' }, q), h('span', { class: 'gd-qe muted small num' }, '요소 ' + qEls(q).length))))) :
+        h('div', { class: 'empty' }, pairs.length ? '조건에 맞는 기출이 없어요' : '아직 등록된 기출이 없어요'));
+      body = [feat, filters, cards];
+    }
+    box.replaceChildren(head, ...body);
+  }
+};
+
+/* ---------- 면접 복기 설문 ---------- */
+const SV_SITE = 'https://chan0park6602-dev.github.io/illuminestudy/';
+const SV_URL = SV_SITE + '#s';
+const SV_Q = {
+  student: [
+    { k: 'cq', t: '공통문항으로 받은 질문을 기억나는 대로 적어 주세요', type: 'area', help: '문장 그대로가 아니어도 괜찮아요. 받은 순서대로 적어 주면 좋아요.', req: true },
+    { k: 'cqa', t: '공통문항에 어떻게 답했는지 요지를 적어 주세요', type: 'area' },
+    { k: 'iq', t: '개별문항(자기소개서 질문)을 하나씩 적어 주세요', type: 'qlist', help: '질문마다 자소서 몇 번 문항에서 나왔는지 골라 주세요.', req: true },
+    { k: 'fu', t: '꼬리질문이나 추가 질문이 있었다면 적어 주세요', type: 'area' },
+    { k: 'mood', t: '면접 분위기는 어땠나요?', type: 'choice', opts: ['편안했다', '보통이었다', '긴장되고 압박감이 있었다'] },
+    { k: 'time', t: '답변 시간은 어땠나요?', type: 'choice', opts: ['넉넉했다', '적당했다', '부족했다'] },
+    { k: 'help', t: '모의면접에서 준비한 것 중 실제로 도움이 된 점', type: 'area' },
+    { k: 'regret', t: '아쉬웠던 점, 후배들에게 해 주고 싶은 말', type: 'area' }
+  ],
+  parent: [
+    { k: 'heard', t: '자녀에게 들은 면접 질문을 적어 주세요', type: 'area', help: '공통문항·개별문항 구분 없이 들은 대로 적어 주시면 돼요.', req: true },
+    { k: 'day', t: '면접 당일 진행(대기, 안내, 시간 등)에서 알게 된 점', type: 'area' },
+    { k: 'sat', t: '일루민스터디 모의면접 프로그램은 도움이 되었나요?', type: 'scale', opts: ['1', '2', '3', '4', '5'], ends: ['전혀 아니다', '매우 그렇다'] },
+    { k: 'good', t: '좋았던 점', type: 'area' },
+    { k: 'bad', t: '아쉬웠던 점이나 바라는 점', type: 'area' }
+  ]
+};
+const SV_SEC = ['자소서 1번', '자소서 2번', '자소서 3번', '잘 모르겠음'];
+const svRole = r => r === 'parent' ? '학부모' : '학생';
+const nsp = s => (s || '').replace(/\s/g, '');
+const last4 = s => (s || '').replace(/\D/g, '').slice(-4);
+/* 응답자용 화면 (#s) — 로그인 없이 열리는 공용 링크 하나 */
+const svform = { mount() {}, update() {} };
+function svOpen() {
+  st.view = 'svform'; document.body.classList.add('is-home', 'is-sv');
+  if ($('#svf')) return;
+  $('#main').replaceChildren(h('div', { class: 'sv-page' }, h('div', { class: 'sv-in', id: 'svf' })));
+  svDraw();
+}
+function svDraw() {
+  const box = $('#svf'); if (!box) return;
+  const who = st.svWho || (st.svWho = { role: '', name: '', p4: '' });
+  const a = st.svAns || (st.svAns = { iq: [{ q: '', sec: '', ans: '' }, { q: '', sec: '', ans: '' }] });
+  const role = who.role, Q = role ? SV_Q[role] : [];
+  const radio = (name, opts, cur, on) => h('div', { class: 'sv-ch', role: 'radiogroup' }, opts.map(([v, t]) => h('label', { class: 'sv-op' + (cur === v ? ' on' : '') }, h('input', { type: 'radio', name, value: v, checked: cur === v, onchange: () => on(v) }), h('span', null, t))));
+  const field = q => {
+    const id = 'sv-' + q.k;
+    let ctl;
+    if (q.type === 'area') ctl = h('textarea', { id, rows: 4, oninput: e => { a[q.k] = e.target.value; } }, a[q.k] || '');
+    else if (q.type === 'choice' || q.type === 'scale') ctl = h('div', { class: 'sv-chw' }, h('div', { class: 'sv-ch' + (q.type === 'scale' ? ' scale' : ''), role: 'radiogroup', 'aria-label': q.t },
+      q.opts.map(o => h('label', { class: 'sv-op' + (a[q.k] === o ? ' on' : '') }, h('input', { type: 'radio', name: id, value: o, checked: a[q.k] === o, onchange: e => { a[q.k] = o; e.target.closest('.sv-ch').querySelectorAll('.sv-op').forEach(x => x.classList.toggle('on', x.contains(e.target))); } }), h('span', null, o)))),
+      q.ends ? h('div', { class: 'sv-ends muted small' }, h('span', null, '1 = ' + q.ends[0]), h('span', null, '5 = ' + q.ends[1])) : null);
+    else if (q.type === 'qlist') { const wrap = h('div', { class: 'sv-ql' });
+      const drawL = () => wrap.replaceChildren(...a.iq.map((it, i) => h('div', { class: 'sv-qi' },
+        h('div', { class: 'sv-qh' }, h('b', null, '개별문항 ' + (i + 1)), h('select', { 'aria-label': '개별문항 ' + (i + 1) + ' 출처', onchange: e => { it.sec = e.target.value; } }, h('option', { value: '' }, '자소서 몇 번에서?'), SV_SEC.map(s => h('option', { value: s, selected: it.sec === s }, s))),
+          a.iq.length > 1 ? h('button', { class: 'btn sm', type: 'button', onclick: () => { a.iq.splice(i, 1); drawL(); } }, '빼기') : null),
+        h('textarea', { rows: 3, placeholder: '받은 질문', 'aria-label': '개별문항 ' + (i + 1) + ' 질문', oninput: e => { it.q = e.target.value; } }, it.q || ''),
+        h('textarea', { rows: 2, placeholder: '어떻게 답했는지 요지 (선택)', 'aria-label': '개별문항 ' + (i + 1) + ' 답변 요지', oninput: e => { it.ans = e.target.value; } }, it.ans || ''))),
+        h('button', { class: 'btn', type: 'button', onclick: () => { a.iq.push({ q: '', sec: '', ans: '' }); drawL(); } }, '+ 질문 더 적기'));
+      drawL(); ctl = wrap; }
+    return h('section', { class: 'sv-f' }, h('label', { class: 'sv-t', for: q.type === 'area' ? id : null }, q.t, q.req ? h('em', null, ' *') : null), q.help ? h('p', { class: 'muted small sv-help' }, q.help) : null, ctl);
+  };
+  box.replaceChildren(h('div', { class: 'sv-card' },
+    h('div', { class: 'sv-brand' }, h('span', { class: 'logo', role: 'img', 'aria-label': 'illumine' })),
+    h('h1', null, '면접 문항 복기 설문'),
+    h('p', { class: 'muted', style: 'margin:0' }, '면접 보느라, 또 함께 준비하시느라 정말 고생 많으셨습니다. 기억이 생생할 때 적어 주시면 내년 후배들의 모의면접 준비에 큰 도움이 됩니다. 기억나는 만큼만 적어 주셔도 괜찮아요.')),
+    h('form', { class: 'sv-card sv-form', onsubmit: async e => {
+      e.preventDefault();
+      if (!who.role) { toast('학생인지 학부모님인지 골라 주세요'); return; }
+      if (!nsp(who.name)) { toast('학생 이름을 적어 주세요'); $('#sv-name').focus(); return; }
+      if (last4(who.p4).length !== 4) { toast('학생 휴대폰 번호 뒷자리 4개를 적어 주세요'); $('#sv-p4').focus(); return; }
+      const missing = Q.filter(q => q.req && (q.type === 'qlist' ? !a.iq.some(x => (x.q || '').trim()) : !(a[q.k] || '').trim()));
+      if (missing.length) { toast('* 표시된 질문은 꼭 적어 주세요'); const el = document.getElementById('sv-' + missing[0].k) || box.querySelector('.sv-ql textarea'); if (el) el.focus(); return; }
+      const ans = {}; Q.forEach(q => { ans[q.k] = q.type === 'qlist' ? a.iq.filter(x => (x.q || '').trim()).map(x => ({ q: x.q.trim().slice(0, 1500), sec: x.sec || '', ans: (x.ans || '').trim().slice(0, 1500) })) : (a[q.k] || '').trim().slice(0, 3000); });
+      const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+      let tries = 0; while (!st.db && tries++ < 50) await new Promise(r => setTimeout(r, 100));
+      try { const now = new Date().toISOString();
+        await st.db.doc('surveyResponses/' + newId('r')).set({ role: who.role, name: who.name.trim().slice(0, 30), p4: last4(who.p4), answers: ans, submittedAt: now });
+        st.svAns = null;
+        box.replaceChildren(h('div', { class: 'sv-card sv-thanks' }, h('div', { class: 'sv-brand' }, h('span', { class: 'logo', role: 'img', 'aria-label': 'illumine' })), h('h1', null, '제출해 주셔서 감사합니다'),
+          h('p', { class: 'muted' }, who.role === 'parent' ? '소중한 의견 감사합니다. 좋은 결과 있기를 일루민스터디가 함께 응원하겠습니다.' : '정말 고생 많았어요. 좋은 결과 있기를 일루민스터디가 응원할게요!'),
+          h('p', { class: 'muted small' }, '고칠 내용이 생기면 같은 링크로 다시 제출해 주세요. 가장 나중에 낸 답변으로 정리돼요.'))); window.scrollTo(0, 0);
+      } catch { btn.disabled = false; toast('제출하지 못했어요. 잠시 뒤 다시 눌러 주세요'); }
+    } },
+      h('section', { class: 'sv-f' }, h('span', { class: 'sv-t' }, '누가 응답하시나요?', h('em', null, ' *')), radio('sv-role', [['student', '학생'], ['parent', '학부모']], who.role, v => { who.role = v; svDraw(); })),
+      h('div', { class: 'sv-id' },
+        h('label', { class: 'sv-f' }, h('span', { class: 'sv-t' }, '학생 이름', h('em', null, ' *')), h('input', { id: 'sv-name', value: who.name, autocomplete: 'off', oninput: e => { who.name = e.target.value; } })),
+        h('label', { class: 'sv-f' }, h('span', { class: 'sv-t' }, '학생 휴대폰 뒷자리 4개', h('em', null, ' *')), h('input', { id: 'sv-p4', value: who.p4, inputmode: 'numeric', maxlength: 4, autocomplete: 'off', oninput: e => { who.p4 = e.target.value; } }))),
+      h('p', { class: 'muted small', style: 'margin:-12px 0 0' }, role === 'parent' ? '학부모님도 자녀(학생)의 이름과 번호를 적어 주세요. 누구의 응답인지 연결하는 데에만 써요.' : '누구의 응답인지 연결하는 데에만 써요.'),
+      role ? Q.map(field) : h('p', { class: 'muted' }, '응답자를 고르면 질문이 나와요.'),
+      role ? h('div', { class: 'sv-sub' }, h('button', { class: 'btn pri', type: 'submit' }, '제출하기')) : null));
+}
+/* 멘토용: 응답을 학생과 연결 (이름 → 같은 이름이 여럿이면 번호 뒷자리) */
+function svIndex() {
+  const act = st.students.filter(s => s.status !== 'excluded');
+  const byName = new Map(); act.forEach(s => { const k = nsp(s.name); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(s); });
+  const map = new Map(), loose = [];
+  [...(st.svResp || new Map()).values()].forEach(r => {
+    let s = r.student ? act.find(x => x.id === r.student) : null, warn = '';
+    if (!s) { const c = byName.get(nsp(r.name)) || []; const c2 = c.filter(x => last4(x.phone) === r.p4);
+      s = c2.length === 1 ? c2[0] : c.length === 1 ? c[0] : null; if (s && c2.length !== 1 && last4(s.phone) && last4(s.phone) !== r.p4) warn = '번호 다름'; }
+    if (!s) { loose.push(r); return; }
+    const key = s.id + '|' + r.role, prev = map.get(key);
+    const t = r.updatedAt || r.submittedAt || '';
+    if (!prev || t > (prev.updatedAt || prev.submittedAt || '')) map.set(key, Object.assign({}, r, { warn }));
+  });
+  return { get: (s, role) => map.get(s.id + '|' + role) || null, loose };
+}
+function svIqText(r) { return ((r && r.answers && r.answers.iq) || []).map(x => x.q).filter(Boolean); }
+function svRespBlock(role, r) {
+  const Q = SV_Q[role];
+  return h('section', { class: 'svv-s' }, h('div', { class: 'stp-st' }, h('b', null, svRole(role) + ' 응답'), r ? h('span', { class: 'muted small' }, localTime(r.submittedAt) + (r.warn ? ' · 휴대폰 뒷자리가 학생 정보와 달라요' : '')) : h('span', { class: 'muted small' }, '아직 응답 없음')),
+    r ? Q.map(q => { const v = (r.answers || {})[q.k];
+      if (q.type === 'qlist') return h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, q.t), (v || []).length ? v.map((x, i) => h('div', { class: 'svv-q' }, h('b', null, '개별문항 ' + (i + 1) + (x.sec ? ' · ' + x.sec : '')), h('p', null, x.q), x.ans ? h('p', { class: 'muted' }, '답변: ' + x.ans) : null)) : h('p', { class: 'muted' }, '—'));
+      return h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, q.t), h('p', null, v || '—'));
+    }) : null);
+}
+function svRespView(s) {
+  const ix = svIndex(), rs = ix.get(s, 'student'), rp = ix.get(s, 'parent');
+  mPop(s.name + ' 면접 복기', () => h('div', { class: 'svv' }, svRespBlock('student', rs), svRespBlock('parent', rp),
+    h('section', { class: 'svv-s' }, h('div', { class: 'stp-st' }, h('b', null, '자기소개서')), ((st.essAll.get(s.id) || {}).sections || []).filter(Boolean).map((t, i) => h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, (i + 1) + '. ' + (ST_LAB[i] || '')), h('p', null, t))))
+  ), { wide: true, actions: () => isAdmin() && svIqText(rs).length ? [h('button', { class: 'btn sm', type: 'button', onclick: async () => {
+      const e = st.essAll.get(s.id) || {}, y = String(new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0));
+      const body = { year: y, gen: '', track: s.track || '', career: s.career || s.applied || s.field || '', essay: (e.sections || []).filter(Boolean).join('\n'), qs: svIqText(rs), memo: '', src: '복기 설문', order: Date.now(), from: s.id };
+      await write(() => st.db.doc('pairs/sv_' + s.id).set(body), '기출 아카이브에 넣었어요');
+    } }, (st.pairs || []).some(p => p.id === 'sv_' + s.id) ? '기출 다시 넣기' : '기출 아카이브에 넣기')] : [] });
+}
+function svLooseView(r) {
+  const act = st.students.filter(s => s.status !== 'excluded').sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  mPop('연결 안 된 응답 · ' + (r.name || '이름 없음'), () => h('div', { class: 'svv' },
+    h('section', { class: 'svv-s' }, h('div', { class: 'stp-st' }, h('b', null, '적어 낸 정보')), h('p', null, svRole(r.role) + ' · 학생 이름 "' + (r.name || '') + '" · 뒷자리 ' + (r.p4 || '')),
+      h('label', { class: 'f' }, '어느 학생의 응답인지 골라 주세요', h('select', { id: 'sv-as' }, h('option', { value: '' }, '학생 선택'), act.map(s => h('option', { value: s.id }, s.name + (s.mentor ? ' (' + s.mentor + ')' : '') + (last4(s.phone) ? ' · ' + last4(s.phone) : ''))))),
+      h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: async () => { const v = $('#sv-as').value; if (!v) { toast('학생을 골라 주세요'); return; } if (await write(() => st.db.doc('surveyResponses/' + r.id).update({ student: v }), '연결했어요')) stPopClose(); } }, '이 학생으로 연결'),
+        isAdmin() ? h('button', { class: 'btn', type: 'button', onclick: async () => { if (!confirm('이 응답을 지울까요?')) return; if (await write(() => st.db.doc('surveyResponses/' + r.id).delete(), '지웠어요')) stPopClose(); } }, '응답 지우기') : null)),
+    svRespBlock(r.role, r)), { wide: true });
+}
+const survey = {
+  mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'wrap svm', id: 'svm' }))); },
+  update() {
+    const box = $('#svm'); if (!box) return;
+    if (!st.loaded.students) { box.replaceChildren(h('div', { class: 'empty' }, '불러오는 중…')); return; }
+    const tab = st.svTab || 'stat', ix = svIndex(), resp = ix.get;
+    const act = st.students.filter(s => s.status !== 'excluded');
+    const doneS = act.filter(s => resp(s, 'student')), doneP = act.filter(s => resp(s, 'parent'));
+    const pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+    const allIq = []; act.forEach(s => { const r = resp(s, 'student'); ((r && r.answers && r.answers.iq) || []).forEach((x, i) => allIq.push({ s, i, x })); });
+    const kpi = (l, v, foot, list, title) => h(list ? 'button' : 'div', { type: list ? 'button' : null, class: 'panel tile st-k' + (list ? ' st-click' : ''), onclick: list ? () => stPop(title || l, list) : null },
+      h('div', { class: 'pb' }, h('div', { class: 'pt' }, l), h('div', { class: 'n num' }, v)), h('div', { class: 'pf' }, foot || ' '));
+    const notS = act.filter(s => !resp(s, 'student')), notP = act.filter(s => !resp(s, 'parent'));
+    const head = h('div', { class: 'st-head' }, h('h1', null, '면접 복기 설문'), h('span', { class: 'sp' }),
+      h('div', { class: 'seg', role: 'tablist' }, [['stat', '응답 현황'], ['qs', '문항 모아보기'], ['send', '설문 링크']].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { st.svTab = k; survey.update(); } }, t))),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => svExport(act, resp, ix.loose) }, '엑셀로 내보내기'));
+    const kpis = h('div', { class: 'st-kpis' },
+      kpi('학생 응답률', pc(doneS.length, act.length), doneS.length + ' / ' + act.length + '명 · 미응답 ' + notS.length + '명', notS, '학생 미응답'),
+      kpi('학부모 응답률', pc(doneP.length, act.length), doneP.length + ' / ' + act.length + '명 · 미응답 ' + notP.length + '명', notP, '학부모 미응답'),
+      kpi('수집된 개별문항', allIq.length + '개', '학생 응답 기준'),
+      kpi('둘 다 응답', act.filter(s => resp(s, 'student') && resp(s, 'parent')).length + '명', '학생·학부모 모두 제출'));
+    const loose = ix.loose.length ? h('div', { class: 'panel sv-warnp' }, h('div', { class: 'pb' }, h('div', { class: 'bar' }, h('b', null, '학생과 연결하지 못한 응답 ' + ix.loose.length + '건'), h('span', { class: 'muted small' }, '이름이 명단과 다르거나 같은 이름이 여럿이에요. 눌러서 직접 연결해 주세요.')),
+      h('div', { class: 'chips', style: 'margin-top:8px' }, ix.loose.map(r => h('button', { type: 'button', class: 'chip st-chip', onclick: () => svLooseView(r) }, svRole(r.role) + ' · ' + (r.name || '이름 없음') + ' · ' + (r.p4 || '')))))) : null;
+    let body;
+    if (tab === 'stat') {
+      const byM = new Map(); act.forEach(s => { const k = s.mentor || '미배정'; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(s); });
+      const rowsM = [...byM.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+      const mPanel = panel('담임별 응답', h('span', { class: 'muted small' }, '학생 / 학부모'), h('div', { class: 'sv-mt' }, rowsM.map(([m, l]) => { const a1 = l.filter(s => resp(s, 'student')).length, a2 = l.filter(s => resp(s, 'parent')).length;
+        return h('button', { type: 'button', class: 'sv-mr', onclick: () => mPop(m + ' 반 응답 현황', () => h('div', { class: 'sv-tbl' }, l.map(s => h('div', { class: 'sv-tr' }, h('b', null, s.name), svBadge(resp(s, 'student'), '학생'), svBadge(resp(s, 'parent'), '학부모'), h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답 보기'))))) },
+          h('span', { class: 'stb-l' }, m), h('span', { class: 'sv-two' }, h('span', { class: 'stb-t' }, h('i', { style: 'width:' + (a1 / l.length * 100) + '%' })), h('span', { class: 'stb-t p' }, h('i', { style: 'width:' + (a2 / l.length * 100) + '%' }))), h('b', { class: 'num' }, a1 + ' / ' + a2 + ' · ' + l.length + '명')); })),
+        { foot: '위 막대가 학생, 아래 막대가 학부모 응답 · 누르면 반 명단' });
+      const moods = groupCnt(doneS.map(s => resp(s, 'student').answers.mood).filter(Boolean)), times = groupCnt(doneS.map(s => resp(s, 'student').answers.time).filter(Boolean));
+      const sats = doneP.map(s => +((resp(s, 'parent').answers || {}).sat || 0)).filter(Boolean);
+      const mini = (t, m) => h('div', { class: 'sv-mini' }, h('small', { class: 'muted' }, t), m.length ? m.map(([k, n]) => h('div', { class: 'sv-mi' }, h('span', null, k), h('b', { class: 'num' }, n + '명'))) : h('p', { class: 'muted small' }, '아직 응답 없음'));
+      const etc = panel('면접 분위기·만족도', null, h('div', { class: 'sv-minis' }, mini('면접 분위기 (학생)', moods), mini('답변 시간 (학생)', times),
+        h('div', { class: 'sv-mini' }, h('small', { class: 'muted' }, '프로그램 만족도 (학부모)'), h('b', { class: 'sv-big num' }, sats.length ? (sats.reduce((a, b) => a + b, 0) / sats.length).toFixed(1) + ' / 5' : '-'), h('span', { class: 'muted small' }, sats.length + '명 응답'))));
+      const sk = st.svSort || 'name';
+      const rows = act.slice().sort((a, b) => sk === 'mentor' ? (a.mentor || '').localeCompare(b.mentor || '', 'ko') || a.name.localeCompare(b.name, 'ko') : a.name.localeCompare(b.name, 'ko'));
+      const tbl = panel('학생별 현황', h('div', { class: 'seg' }, [['name', '이름순'], ['mentor', '담임순']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(sk === k), onclick: () => { st.svSort = k; survey.update(); } }, t))),
+        h('div', { class: 'st-tw' }, h('table', { class: 't st-t' }, h('thead', null, h('tr', null, ['이름', '담임', '학생', '학부모', '개별문항', ''].map(t => h('th', null, t)))),
+          h('tbody', null, rows.map(s => h('tr', null, h('td', null, h('b', { style: 'font-weight:500' }, s.name)), h('td', { class: 'muted' }, s.mentor || ''), h('td', null, svBadge(resp(s, 'student'))), h('td', null, svBadge(resp(s, 'parent'))),
+            h('td', { class: 'num' }, svIqText(resp(s, 'student')).length || ''), h('td', { class: 'r' }, h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답 보기'))))))));
+      body = [h('div', { class: 'st-g2' }, mPanel, etc), tbl];
+    } else if (tab === 'qs') {
+      const f = st.svQF || (st.svQF = { field: '', q: '' });
+      const fields = [...new Set(act.map(s => s.field || '미분류'))].sort((a, b) => a.localeCompare(b, 'ko'));
+      const by = new Map(); allIq.forEach(o => { if (f.field && (o.s.field || '미분류') !== f.field) return; if (f.q && !(o.x.q || '').includes(f.q) && !o.s.name.includes(f.q)) return; if (!by.has(o.s.id)) by.set(o.s.id, []); by.get(o.s.id).push(o); });
+      const cqs = doneS.map(s => [s, (resp(s, 'student').answers || {}).cq]).filter(x => x[1]);
+      const txt = () => [...by.values()].map(l => '■ ' + l[0].s.name + ' (' + [l[0].s.field, l[0].s.track].filter(Boolean).join(' · ') + ')\n' + l.map(o => (o.i + 1) + '. ' + o.x.q + (o.x.sec ? ' [' + o.x.sec + ']' : '')).join('\n')).join('\n\n');
+      body = [h('div', { class: 'gd-fil' }, h('select', { class: 'sm-sel', onchange: e => { f.field = e.target.value; survey.update(); } }, h('option', { value: '' }, '모든 분야'), fields.map(v => h('option', { value: v, selected: f.field === v }, v))),
+          h('input', { class: 'gd-search', type: 'search', placeholder: '문항·이름 검색', value: f.q, onchange: e => { f.q = e.target.value.trim(); survey.update(); } }), h('span', { class: 'sp' }),
+          h('span', { class: 'muted small num' }, by.size + '명 · ' + [...by.values()].reduce((a, l) => a + l.length, 0) + '문항'), h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(txt()) }, '보이는 문항 복사')),
+        by.size ? h('div', { class: 'sv-qcards' }, [...by.values()].map(l => { const s = l[0].s;
+          return h('section', { class: 'panel sv-qc' }, h('div', { class: 'ph' }, h('span', { class: 'pt' }, s.name), h('span', { class: 'muted small' }, [s.field, s.track && s.track + ' 전형', s.career || s.applied].filter(Boolean).join(' · ')), h('span', { class: 'sp' }), h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답·자소서')),
+            h('div', { class: 'pb' }, l.map(o => h('div', { class: 'sv-qq' }, h('span', { class: 'gd-qn q' + Math.min(o.i + 1, 3) }, o.i + 1), h('div', null, h('p', null, o.x.q), h('div', { class: 'chips' }, o.x.sec ? chip(o.x.sec) : null, qEls(o.x.q).map(k => h('span', { class: 'chip el' }, k))))))));
+        })) : h('div', { class: 'empty' }, allIq.length ? '조건에 맞는 문항이 없어요' : '아직 수집된 개별문항이 없어요'),
+        cqs.length ? h('details', { class: 'panel sv-cq' }, h('summary', null, '공통문항 복기 모아보기 (' + cqs.length + '명)'), h('div', { class: 'pb' }, cqs.map(([s, t]) => h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, s.name), h('p', null, t))))) : null];
+    } else {
+      const mine = st.svMine !== false && !!st.me;
+      const list = act.filter(s => !mine || s.mentor === st.me).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const msgS = '면접 보느라 정말 고생 많았어요! 내년 후배들을 위해 기억나는 면접 질문을 적어 주세요 (5분 정도 걸려요).\n' + SV_URL;
+      const msgP = '면접 준비하시느라 고생 많으셨습니다. 자녀에게 들으신 면접 질문과 프로그램 소감을 남겨 주시면 내년 모의면접 준비에 큰 도움이 됩니다.\n' + SV_URL;
+      const nS = list.filter(s => !resp(s, 'student')), nP = list.filter(s => !resp(s, 'parent'));
+      body = [panel('설문 링크 (학생·학부모 공용)', h('button', { class: 'btn sm pri', type: 'button', onclick: () => copyText(SV_URL) }, '링크 복사'), h('div', { class: 'stack' },
+          h('div', { class: 'sv-url num' }, SV_URL),
+          h('p', { class: 'muted small', style: 'margin:0' }, '학생과 학부모 모두 같은 링크로 들어와 응답자를 고르고, 학생 이름과 휴대폰 뒷자리 4개를 적어요. 명단과 자동으로 맞춰지고, 맞춰지지 않은 응답은 응답 현황 위에 따로 떠요. 다시 내면 가장 나중 답변으로 정리돼요.'),
+          h('div', { class: 'sv-msgs' }, [['학생에게 보낼 문구', msgS], ['학부모님께 보낼 문구', msgP]].map(([t, m]) => h('div', { class: 'sv-msg' }, h('div', { class: 'bar' }, h('b', null, t), h('span', { class: 'sp' }), h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(m) }, '복사')), h('p', null, m)))))),
+        panel('아직 안 낸 사람', h('div', { class: 'seg' }, (st.me ? [[true, '내 멘티'], [false, '전체']] : [[false, '전체']]).map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(mine === v), onclick: () => { st.svMine = v; survey.update(); } }, t))),
+          h('div', { class: 'sv-minis two' }, [['학생 미응답', nS], ['학부모 미응답', nP]].map(([t, l]) => h('div', { class: 'sv-mini' }, h('div', { class: 'bar' }, h('small', { class: 'muted' }, t + ' ' + l.length + '명'), h('span', { class: 'sp' }), l.length ? h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(l.map(s => s.name).join(', ')) }, '이름 복사') : null),
+            l.length ? h('div', { class: 'chips' }, l.map(s => chip(s.name))) : h('p', { class: 'muted small', style: 'margin:0' }, '모두 냈어요')))))];
+    }
+    box.replaceChildren(...[head, kpis, loose, ...body].filter(Boolean));
+  }
+};
+function svBadge(r, label) { return r ? h('span', { class: 'chip ok' }, (label ? label + ' ' : '') + '응답') : h('span', { class: 'chip' }, (label ? label + ' ' : '') + '미응답'); }
+function groupCnt(arr) { const m = new Map(); arr.forEach(v => m.set(v, (m.get(v) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
+async function svExport(act, resp, loose) {
+  const X = await xlsxReady(); if (!X) return;
+  const wb = X.utils.book_new();
+  const q1 = [['학생ID', '이름', '담임', '분야', '전형', '진로', '문항 번호', '자소서 출처', '개별문항', '답변 요지']];
+  const hd = ['학생ID', '이름', '담임', '분야', '전형', '응답자', '적어 낸 이름', '뒷자리', '제출 시각'];
+  const all = [hd.concat(SV_Q.student.filter(q => q.type !== 'qlist').map(q => '학생: ' + q.t), SV_Q.parent.map(q => '학부모: ' + q.t))];
+  const row = (s, r) => [s ? s.id : '', s ? s.name : '(연결 안 됨)', s ? s.mentor || '' : '', s ? s.field || '' : '', s ? s.track || '' : '', svRole(r.role), r.name || '', r.p4 || '', localTime(r.submittedAt)]
+    .concat(SV_Q.student.filter(q => q.type !== 'qlist').map(q => r.role === 'student' ? (r.answers || {})[q.k] || '' : ''), SV_Q.parent.map(q => r.role === 'parent' ? (r.answers || {})[q.k] || '' : ''));
+  act.forEach(s => { const rs = resp(s, 'student'), rp = resp(s, 'parent');
+    ((rs && rs.answers.iq) || []).forEach((x, i) => q1.push([s.id, s.name, s.mentor || '', s.field || '', s.track || '', s.career || s.applied || '', i + 1, x.sec || '', x.q, x.ans || '']));
+    if (rs) all.push(row(s, rs)); if (rp) all.push(row(s, rp));
+  });
+  loose.forEach(r => all.push(row(null, r)));
+  const a = X.utils.aoa_to_sheet(q1); a['!cols'] = [8, 8, 8, 12, 6, 16, 6, 10, 60, 40].map(w => ({ wch: w }));
+  const b = X.utils.aoa_to_sheet(all); b['!cols'] = all[0].map((_, i) => ({ wch: i < 9 ? 10 : 40 }));
+  X.utils.book_append_sheet(wb, a, '개별문항'); X.utils.book_append_sheet(wb, b, '전체 응답');
+  await saveXlsx(X, wb, '면접복기_설문_' + today() + '.xlsx');
+}
+
 /* ---------- 화면 전환·갱신 ---------- */
-const views = { home, dash, iv, mine, students, attendance, stats, manage };
+const views = { home, dash, iv, mine, students, attendance, stats, guide, survey, svform, manage };
 function route() {
+  if (location.hash === '#s' || location.hash.startsWith('#s/')) { svOpen(); return; }
+  document.body.classList.remove('is-sv');
   let v = location.hash.slice(1); if (v === 'overview') { location.replace('#dash'); return; }
-  v = v in VIEWS ? v : 'home'; st.gateWait = false;
+  v = v in VIEWS && v !== 'svform' ? v : 'home'; st.gateWait = false;
   if (v !== st.view) { if (!st.keepOpen) st.mOpen = false; st.keepOpen = false; }
   if (v !== 'home' && !signedIn()) {
     if (!gateKnown()) {
@@ -2637,7 +3142,7 @@ function route() {
   st.view = v;
   document.body.classList.toggle('is-home', st.view === 'home');
   $('#nav').querySelectorAll('a.item').forEach(a => a.getAttribute('href') === '#' + st.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const more = $('#navMore'); if (more) more.classList.toggle('cur', st.view === 'attendance' || st.view === 'stats' || st.view === 'manage');
+  const more = $('#navMore'); if (more) more.classList.toggle('cur', ['attendance', 'stats', 'guide', 'survey', 'manage'].includes(st.view));
   $('#crumb').textContent = VIEWS[st.view];
   views[st.view].mount(); st.pending = false; views[st.view].update(); mview();
 }
@@ -2677,7 +3182,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTA
 let unsubs = [], dataOn = false;
 function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
 function resetData() {
-  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
+  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
 }
 function boot() {
   showMe(); route();
@@ -2696,6 +3201,9 @@ function boot() {
       sub('transcripts', st.db.collection('transcripts'), s => { st.transcripts = rows(s); });
       sub('sheets', st.db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
       sub('notices', st.db.collection('notices'), s => { st.notices = rows(s); });
+      sub('pairs', st.db.collection('pairs'), s => { st.pairs = rows(s); });
+      sub('guideDoc', st.db.doc('guide/main'), d => { st.guide = d.exists ? d.data() : null; });
+      sub('svResp', st.db.collection('surveyResponses'), s => { st.svResp = new Map(rows(s).map(x => [x.id, x])); });
       sub('essays', st.db.collection('essays'), s => { st.essAll = new Map(s.docs.map(d => [d.id, d.data() || {}])); st.essayHas = new Set(s.docs.filter(d => ((d.data() || {}).sections || []).some(v => (v || '').trim())).map(d => d.id)); });
       sub('mentors', st.db.collection('mentors'), s => { st.mentorDocs = rows(s).filter(m => m.name); syncMe(); });
       sub('config', st.db.doc('config/main'), d => { st.config = d.exists ? Object.assign({ mentors: [] }, d.data()) : { mentors: [] }; });
