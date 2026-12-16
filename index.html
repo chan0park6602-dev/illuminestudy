@@ -150,6 +150,7 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
     <a class="item" href="#mine"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="5.2" r="2.4"/><path d="M2 13.2c.5-2.300 2.300-3.600 4.500-3.600 1.100 0 2.100.3 2.800.9"/><path d="M10.200 11.600l1.500 1.500 2.800-3"/></svg>내 멘티</a>
     <a class="item" href="#students"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="6" cy="5.2" r="2.4"/><path d="M1.8 13.2c.5-2.3 2.2-3.6 4.2-3.6s3.700 1.300 4.200 3.600M10.600 3.300a2.200 2.200 0 0 1 0 4M12 9.900c1.200.5 2 1.600 2.300 3.200"/></svg>학생 목록</a>
     <a class="item" href="#attendance"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3.2" width="11.6" height="10.600" rx="2"/><path d="M2.200 6.600h11.600M5.400 1.800v2.600M10.600 1.800v2.600M5.800 10.200l1.500 1.400 2.900-3"/></svg>출석부</a>
+    <a class="item" href="#stats"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg>통계</a>
     <button class="item more" id="navMore" type="button" aria-haspopup="dialog" aria-controls="msheet"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></svg>더보기</button>
     <div class="nlabel" id="adminLabel" hidden>관리</div>
     <a class="item" id="adminItem" hidden href="#manage"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6"/><circle cx="10" cy="4.500" r="1.500"/><circle cx="6" cy="11.500" r="1.500"/></svg>관리자</a>
@@ -587,6 +588,68 @@ body{background:var(--bg)}
 .gr-list{display:flex;flex-direction:column;gap:6px}.gr-h,.gr-row{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
 .gr-row b{font-weight:500}.gr-pv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:700px){.gr-h{display:none}.gr-row{grid-template-columns:1fr;gap:4px;padding:8px 0;border-top:1px solid var(--line)}}
+/* 통계 */
+.stats{display:flex;flex-direction:column;gap:14px;max-width:1180px}
+.st-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stf{display:inline-flex;align-items:center;gap:6px}
+.st-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.st-k{text-align:left;font:inherit;color:inherit;border:0}
+.st-click{cursor:pointer}.st-click:hover{outline:1px solid var(--line)}
+.st-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.st-g2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.st-q{display:flex;flex-direction:column;gap:12px}
+.st-qn{display:flex;gap:8px;flex-wrap:wrap}.st-qn>div{flex:1;min-width:64px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--surface)}
+.st-qn b{font-size:16px;font-weight:600}
+.st-hist{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:4px}
+.st-hb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
+.st-hb i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--acc);opacity:.85}
+.st-hb:hover i{opacity:1}
+.st-hv{font-size:11px;font-weight:600;min-height:14px}
+.st-hk{font-size:10px;color:var(--muted);white-space:nowrap;line-height:1;margin-top:2px;min-height:12px}
+.st-warn{align-self:flex-start;border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--bad);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.stb{display:flex;flex-direction:column;gap:2px}
+.stb-r{display:grid;grid-template-columns:minmax(80px,130px) 1fr auto;column-gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 6px;border-radius:8px;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer}
+.stb-r:hover{background:var(--surface)}
+.stb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stb-t{height:10px;border-radius:5px;background:var(--surface);overflow:hidden}.stb-r:hover .stb-t{background:var(--bg)}
+.stb-t i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.stb-r b{font-weight:600;text-align:right;min-width:28px}
+.stb-x{grid-column:2/-1;font-size:11px;color:var(--muted);margin-top:1px}
+.st-fields{display:flex;flex-direction:column;gap:8px}
+.st-f{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1px solid var(--line)}.st-f:last-child{border-bottom:0}
+.st-cs{display:flex;flex-wrap:wrap;gap:5px;padding:0 6px}
+.st-chip{cursor:pointer;color:var(--ink);font-weight:400;height:auto;min-height:22px;white-space:normal;text-align:left;padding:2px 9px}.st-chip:hover{border-color:var(--muted)}
+.st-stack{display:flex;gap:2px;height:16px;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.st-seg{border:0;padding:0;cursor:pointer;min-width:6px}
+.s0{background:var(--acc)}.s1{background:#e3a33b}.s2{background:#4aa7a0}.s3{background:var(--muted)}
+.st-lg{display:flex;flex-wrap:wrap;gap:4px 14px}
+.st-lgi{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.st-lgi i{width:10px;height:10px;border-radius:3px}
+.st-tw{overflow:auto;max-height:560px}
+.st-t th{position:sticky;top:0;background:var(--panel);z-index:1}
+.st-t th.r,.st-t td.r{text-align:right}
+.st-th{border:0;background:none;padding:0;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}.st-th.on{color:var(--ink)}
+.st-over{color:var(--bad)}
+body.stp-open{overflow:hidden}
+.stp{position:fixed;inset:0;z-index:200;background:rgba(15,15,25,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+.stp-card{width:min(760px,100%);max-height:min(86vh,900px);display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.4);overflow:hidden}
+.stp-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.stp-h b{font-size:16px;font-weight:600}
+.stp-l{overflow:auto;padding:6px 10px 14px}
+.stp-r{border-bottom:1px solid var(--line)}.stp-r:last-child{border-bottom:0}
+.stp-row{display:flex;align-items:center;gap:8px;padding:10px 6px}
+.stp-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.stp-who b{font-weight:600}
+.stp-ess{padding:2px 6px 14px;display:flex;flex-direction:column;gap:12px}
+.stp-sec{padding:12px 14px;border-radius:12px;background:var(--panel)}
+.stp-st{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}.stp-st b{font-size:13px;font-weight:600}
+.stp-sec p{margin:0 0 6px;line-height:1.75;font-size:14px;word-break:keep-all}
+@media (max-width:1000px){.st-g3{grid-template-columns:1fr}.st-g2{grid-template-columns:1fr}.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .stats{gap:12px}.st-head h1{width:100%;font-size:20px}
+  .stp{padding:0;align-items:flex-end}.stp-card{width:100%;max-height:88vh;border-radius:18px 18px 0 0}
+  .stp-row{flex-wrap:wrap}.stp-who{flex-basis:100%}
+  .stb-r{grid-template-columns:minmax(70px,96px) 1fr auto}
+}
+
 /* dark fixes */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root:not([data-theme="light"]) #join .panel .f{color:#b4b1c0}:root:not([data-theme="light"]) #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root:not([data-theme="light"]) #join .panel .in:focus{background:#2a2933}:root:not([data-theme="light"]) .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root:not([data-theme="light"]) .mchip:hover{background:#4a2d1f}:root:not([data-theme="light"]) .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root:not([data-theme="light"]) .dc{background:#2a2933}:root:not([data-theme="light"]) .dc.past{background:#1f1e26}:root:not([data-theme="light"]) .dc.past i{color:#6f6c7c}:root:not([data-theme="light"]) .dc.now,:root:not([data-theme="light"]) .lg.now{background:#24232c}:root:not([data-theme="light"]) .dc.goal{background:#efedf2}:root:not([data-theme="light"]) .dc.goal i{color:#17161c}:root:not([data-theme="light"]) .ivr-q{background:#16302a;border-color:#22473e}:root:not([data-theme="light"]) .ivr-qt{color:#6fdcb8}:root:not([data-theme="light"]) .ivr-jump{background:var(--bg)}:root:not([data-theme="light"]) .ivr-fb{background:var(--surface)}:root:not([data-theme="light"]) .ivr-half,:root:not([data-theme="light"]) .fbq,:root:not([data-theme="light"]) .ring,:root:not([data-theme="light"]) .nform{background:#24232c}:root:not([data-theme="light"]) .ring.full{background:#173327}:root:not([data-theme="light"]) .cq-p{color:#cfcdd8}:root:not([data-theme="light"]) .cq-q{background:#2a2550}:root:not([data-theme="light"]) .cq-q b{color:#c4baff}:root:not([data-theme="light"]) .cq-q div{color:#e6e3f0}:root:not([data-theme="light"]) .hero{color:#8d7bff}:root:not([data-theme="light"]) .ck.on{background:#302a58;color:#d0c8ff}:root:not([data-theme="light"]) .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root:not([data-theme="light"]) .row[aria-selected="true"],:root:not([data-theme="light"]) .sl.today{background:#302a58}:root:not([data-theme="light"]) .sl:hover{background:#26243a}:root:not([data-theme="light"]) .pill{background:#302a58;color:#c4baff}:root:not([data-theme="light"]) .pill.on,:root:not([data-theme="light"]) .rk.top .rk-n,:root:not([data-theme="light"]) .cd.sel .num{background:#6753e6;color:#fff}:root:not([data-theme="light"]) .nt-b{color:#c9c6d4}:root:not([data-theme="light"]) .ic{background:#2a2550}:root:not([data-theme="light"]) .mark{background:#4a4220;color:#fff1b8}}
 :root[data-theme="dark"] #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root[data-theme="dark"] #join .panel .f{color:#b4b1c0}:root[data-theme="dark"] #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root[data-theme="dark"] #join .panel .in:focus{background:#2a2933}:root[data-theme="dark"] .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root[data-theme="dark"] .mchip:hover{background:#4a2d1f}:root[data-theme="dark"] .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root[data-theme="dark"] .dc{background:#2a2933}:root[data-theme="dark"] .dc.past{background:#1f1e26}:root[data-theme="dark"] .dc.past i{color:#6f6c7c}:root[data-theme="dark"] .dc.now,:root[data-theme="dark"] .lg.now{background:#24232c}:root[data-theme="dark"] .dc.goal{background:#efedf2}:root[data-theme="dark"] .dc.goal i{color:#17161c}:root[data-theme="dark"] .ivr-q{background:#16302a;border-color:#22473e}:root[data-theme="dark"] .ivr-qt{color:#6fdcb8}:root[data-theme="dark"] .ivr-jump{background:var(--bg)}:root[data-theme="dark"] .ivr-fb{background:var(--surface)}:root[data-theme="dark"] .ivr-half,:root[data-theme="dark"] .fbq,:root[data-theme="dark"] .ring,:root[data-theme="dark"] .nform{background:#24232c}:root[data-theme="dark"] .ring.full{background:#173327}:root[data-theme="dark"] .cq-p{color:#cfcdd8}:root[data-theme="dark"] .cq-q{background:#2a2550}:root[data-theme="dark"] .cq-q b{color:#c4baff}:root[data-theme="dark"] .cq-q div{color:#e6e3f0}:root[data-theme="dark"] .hero{color:#8d7bff}:root[data-theme="dark"] .ck.on{background:#302a58;color:#d0c8ff}:root[data-theme="dark"] .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root[data-theme="dark"] .row[aria-selected="true"],:root[data-theme="dark"] .sl.today{background:#302a58}:root[data-theme="dark"] .sl:hover{background:#26243a}:root[data-theme="dark"] .pill{background:#302a58;color:#c4baff}:root[data-theme="dark"] .pill.on,:root[data-theme="dark"] .rk.top .rk-n,:root[data-theme="dark"] .cd.sel .num{background:#6753e6;color:#fff}:root[data-theme="dark"] .nt-b{color:#c9c6d4}:root[data-theme="dark"] .ic{background:#2a2550}:root[data-theme="dark"] .mark{background:#4a4220;color:#fff1b8}
@@ -609,7 +672,7 @@ body{background:var(--bg)}
   .mme summary .avatar{width:32px;height:32px;font-size:13px}
   /* 아래: 밝은 반투명 탭바, 현재 메뉴는 알약 */
   .nav{height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 -6px 24px rgba(27,26,30,.05)}
-  .nav a[href="#attendance"],.nav #adminItem{display:none!important}
+  .nav a[href="#attendance"],.nav a[href="#stats"],.nav #adminItem{display:none!important}
   .nav a.item,.nav .more{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:500;letter-spacing:-.01em;cursor:pointer}
   .nav a.item svg,.nav .more svg{width:22px;height:22px;padding:4px 18px;box-sizing:content-box;border-radius:99px;transition:background .18s}
   .nav a.item[aria-current="page"],.nav .more.cur{color:var(--ink);font-weight:600}
@@ -689,6 +752,7 @@ body{background:var(--bg)}
 <div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-label="더보기" hidden><div class="ms-bg" data-close></div><div class="ms-card">
   <i class="ms-grab" aria-hidden="true"></i>
   <a class="ms-i" href="#attendance" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3.2" width="11.6" height="10.600" rx="2"/><path d="M2.200 6.600h11.600M5.400 1.800v2.600M10.600 1.800v2.600M5.800 10.200l1.500 1.400 2.900-3"/></svg><span>출석부<small>일정별 출석·면접관 배정</small></span></a>
+  <a class="ms-i" href="#stats" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg><span>통계<small>자소서 글자수·문체·진로 분야</small></span></a>
   <a class="ms-i" href="#manage" id="msAdmin" data-close hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6"/><circle cx="10" cy="4.500" r="1.500"/><circle cx="6" cy="11.500" r="1.500"/></svg><span>관리자<small>면접 운영·피드백지·계정</small></span></a>
   <div class="ms-me"><span class="avatar" id="msAv">?</span><span><b id="msName">로그인 전</b><small id="msRole">멘토</small></span><button class="btn sm" id="msOut" type="button">로그아웃</button></div>
 </div></div>
@@ -718,14 +782,14 @@ const DAYS = '일월화수목금토';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fdate = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || ''; const d = new Date(s + 'T00:00:00'); return s.slice(5).replace('-', '.') + ' (' + DAYS[d.getDay()] + ')'; };
 const cnt = s => (s || '').replace(/\s/g, '').length;
-const VIEWS = { home: '대문', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', manage: '관리자' };
+const VIEWS = { home: '대문', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', stats: '통계', manage: '관리자' };
 const TABS = [['info', '기본정보'], ['essay', '자소서'], ['att', '출석'], ['q', '개별문항'], ['fb', '피드백지']];
 const ATT = [['', '없음', ''], ['예정', '예정', ''], ['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']];
 const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격'];
 const rcls = v => v === '합격' ? 'ok' : v === '불합격' ? 'bad' : v === '예비' ? 'warn' : '';
 
 const st = {
-  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
+  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
   view: 'home', sel: ls.get('sel', null), tab: (t => TABS.some(([k]) => k === t) ? t : 'info')(ls.get('tab', 'info')),
   f: { q: '', status: 'active', mentor: '', field: '', r: '' }, me: '',
   draft: null, qDraft: null, fDraft: null, essayEdit: null, attSel: ls.get('attSel', null), pickOpen: false, picked: new Set(), pickQ: '', bulk: null, pending: false
@@ -2412,8 +2476,149 @@ const manage = {
   }
 };
 
+/* ---------- 통계 ---------- */
+const ST_LIM = [600, 600, 300];
+const ST_LAB = ['자기주도학습·지원동기', '활동계획·진로계획', '인성'];
+const ST_PHR = [['이를 통해', /이를 통해/g], ['계기로', /계기로/g], ['깨달음', /깨달/g], ['느꼈다', /느[꼈낀]/g], ['배웠다', /배웠|배운/g], ['나아가', /나아가/g], ['관심을 가짐', /관심을 (가|갖)/g], ['궁금해짐', /궁금/g], ['탐구', /탐구/g], ['성장', /성장/g], ['기여', /기여/g], ['소통', /소통/g]];
+const stCnt = t => (t || '').replace(/\s/g, '').length;
+const stCntSp = t => (t || '').replace(/\n/g, '').length;
+function stEss(s) {
+  const e = (st.essAll && st.essAll.get(s.id)) || null;
+  const secs = ((e && e.sections) || []).map(v => v || '');
+  if (!secs.some(v => v.trim())) return null;
+  const all = secs.join('\n');
+  const pol = (all.match(/(니다|니까|어요|아요|에요|예요|해요|세요|지요|죠)[.!?]/g) || []).length;
+  const pla = (all.match(/(?<!니)다[.!?]/g) || []).length;
+  const tot = pol + pla, tone = !tot ? '판별 불가' : pol / tot >= .9 ? '존댓말' : pol / tot <= .1 ? '반말' : '혼용';
+  const sents = all.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(x => stCnt(x) > 3);
+  const books = []; (all.match(/『[^』]{1,40}』/g) || []).forEach(b => books.push(b.slice(1, -1).trim()));
+  (all.match(/[‘'“"][^’'”"]{1,30}[’'”"](?=을 읽|를 읽|라는 책|이라는 책)/g) || []).forEach(b => books.push(b.slice(1, -1).trim()));
+  const phr = {}; ST_PHR.forEach(([k, re]) => { phr[k] = (all.match(re) || []).length; });
+  const bk = new Map(); books.forEach(b => { const key = b.replace(/[\s?!.,·]/g, ''); if (key && !bk.has(key)) bk.set(key, b.replace(/[?!.]+$/, '')); });
+  return { secs, cnt: [0, 1, 2].map(i => stCnt(secs[i])), sp: [0, 1, 2].map(i => stCntSp(secs[i])), total: stCnt(all), tone, pol, pla,
+    sLen: sents.length ? Math.round(sents.reduce((a, x) => a + stCnt(x), 0) / sents.length) : 0, nSent: sents.length,
+    num: /\d/.test(all), pct: /\d\s*%|퍼센트/.test(all), books: [...bk.values()], bookKeys: [...bk.keys()], phr, first: (all.match(/(^|\s)(나는|내가|저는|제가)/g) || []).length };
+}
+const stMed = a => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : Math.round((b[m - 1] + b[m]) / 2); };
+const stAvg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+const stCareer = s => s.career || s.applied || '';
+
+/* 학생 명단 팝업 (자소서 바로 열람) */
+function stPop(title, list, sub) {
+  stPopClose();
+  const open = new Set();
+  const ov = h('div', { class: 'stp', id: 'stp', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onclick: e => { if (e.target === ov) stPopClose(); } });
+  const render = () => {
+    const rows = list.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+    ov.replaceChildren(h('div', { class: 'stp-card' },
+      h('div', { class: 'stp-h' }, h('b', null, title), h('span', { class: 'muted small num' }, rows.length + '명'), h('span', { class: 'sp' }),
+        h('button', { class: 'btn sm', type: 'button', onclick: stPopClose }, '닫기')),
+      h('div', { class: 'stp-l' }, rows.length ? rows.map(s => { const x = stEss(s), on = open.has(s.id);
+        return h('div', { class: 'stp-r' + (on ? ' on' : '') },
+          h('div', { class: 'stp-row' },
+            h('div', { class: 'stp-who' }, h('b', null, s.name), h('span', { class: 'muted small' }, [stCareer(s), sub ? sub(s, x) : ''].filter(Boolean).join(' · ') || '진로 미입력')),
+            x ? h('button', { class: 'btn sm' + (on ? ' pri' : ''), type: 'button', onclick: () => { on ? open.delete(s.id) : open.add(s.id); render(); } }, on ? '접기' : '자소서 보기') : h('span', { class: 'muted small' }, '자소서 없음'),
+            h('button', { class: 'btn sm', type: 'button', onclick: () => { stPopClose(); st.tab = 'essay'; ls.set('tab', 'essay'); goStudent(s.id); } }, '학생 페이지')),
+          on && x ? h('div', { class: 'stp-ess' }, x.secs.map((t, i) => h('div', { class: 'stp-sec' },
+            h('div', { class: 'stp-st' }, h('b', null, (i + 1) + '. ' + (ST_LAB[i] || '')), h('span', { class: 'muted small num' }, '공백 제외 ' + x.cnt[i] + '자 · 포함 ' + x.sp[i] + '자' + (ST_LIM[i] ? ' / ' + ST_LIM[i] : ''))),
+            t.split('\n').filter(p => p.trim()).map(p => h('p', null, p))))) : null); }) : h('div', { class: 'empty' }, '해당하는 학생이 없어요'))));
+  };
+  render(); document.body.append(ov); document.body.classList.add('stp-open');
+  const card = ov.querySelector('.stp-card'); if (card) card.focus && card.focus();
+}
+function stPopClose() { const o = document.getElementById('stp'); if (o) o.remove(); document.body.classList.remove('stp-open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('stp')) stPopClose(); });
+
+const stats = {
+  mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'wrap stats', id: 'stats' }))); },
+  update() {
+    const box = $('#stats'); if (!box) return;
+    if (!st.loaded.students) { box.replaceChildren(h('div', { class: 'empty' }, '불러오는 중…')); return; }
+    const f = st.stF || (st.stF = { track: '', field: '' });
+    const base = st.students.filter(s => s.status !== 'excluded');
+    const act = base.filter(s => (!f.track || (s.track || '미입력') === f.track) && (!f.field || (s.field || '미분류') === f.field));
+    const E = new Map(act.map(s => [s.id, stEss(s)])), withE = act.filter(s => E.get(s.id));
+    const ex = s => E.get(s.id);
+    // 막대 목록: 누르면 명단 팝업
+    const bars = (title, groups, opts) => { opts = opts || {}; const mx = opts.max || Math.max(1, ...groups.map(g => g[1].length));
+      return h('div', { class: 'stb' }, groups.map(([k, l, extra, gsub]) => h('button', { type: 'button', class: 'stb-r', title: k + ' ' + l.length + '명 · 눌러서 명단 보기', onclick: () => stPop(title + ' · ' + k, l, gsub || opts.sub) },
+        h('span', { class: 'stb-l' }, k), h('span', { class: 'stb-t' }, h('i', { style: 'width:' + Math.max(l.length ? 3 : 0, l.length / mx * 100) + '%' })), h('b', { class: 'num' }, l.length + (opts.unit || '')), extra ? h('span', { class: 'stb-x' }, extra) : null))); };
+    const groupBy = (list, key, order) => { const m = new Map(); (order || []).forEach(k => m.set(k, [])); list.forEach(s => { const k = key(s); if (!m.has(k)) m.set(k, []); m.get(k).push(s); });
+      return [...m.entries()].filter(([, l]) => l.length || (order || []).length).sort((a, b) => order ? 0 : b[1].length - a[1].length); };
+    const sel = (lab, key, vals) => h('label', { class: 'stf' }, h('span', { class: 'muted small' }, lab),
+      h('select', { class: 'sm-sel', onchange: e => { f[key] = e.target.value; stats.update(); } }, h('option', { value: '' }, '전체'), vals.map(v => h('option', { value: v, selected: f[key] === v }, v))));
+    const tracks = [...new Set(base.map(s => s.track || '미입력'))], fields = [...new Set(base.map(s => s.field || '미분류'))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const tot = withE.map(s => ex(s).total);
+    const tones = groupBy(withE, s => ex(s).tone, ['존댓말', '반말', '혼용', '판별 불가']).filter(([, l]) => l.length);
+    const head = h('div', { class: 'st-head' }, h('h1', null, '자소서 통계'), h('span', { class: 'sp' }), sel('전형', 'track', tracks), sel('분야', 'field', fields),
+      (f.track || f.field) ? h('button', { class: 'btn sm', type: 'button', onclick: () => { f.track = ''; f.field = ''; stats.update(); } }, '필터 해제') : null);
+    const kpi = (l, v, foot, list, title) => h(list ? 'button' : 'div', { type: list ? 'button' : null, class: 'panel tile st-k' + (list ? ' st-click' : ''), onclick: list ? () => stPop(title || l, list) : null },
+      h('div', { class: 'pb' }, h('div', { class: 'pt' }, l), h('div', { class: 'n num' }, v)), h('div', { class: 'pf' }, foot || ' '));
+    const noE = act.filter(s => !ex(s));
+    const kpis = h('div', { class: 'st-kpis' },
+      kpi('대상 학생', act.length + '명', '제외 학생 빼고', act, '대상 학생'),
+      kpi('자소서 제출', withE.length + '명', noE.length ? '미제출 ' + noE.length + '명' : '전원 제출', noE.length ? noE : withE, noE.length ? '자소서 미제출' : '자소서 제출'),
+      kpi('평균 총 글자수', stAvg(tot).toLocaleString() + '자', '공백 제외 · 중앙값 ' + stMed(tot).toLocaleString() + '자'),
+      kpi('존댓말 비율', withE.length ? Math.round(withE.filter(s => ex(s).tone === '존댓말').length / withE.length * 100) + '%' : '-', '반말 ' + withE.filter(s => ex(s).tone === '반말').length + '명 · 혼용 ' + withE.filter(s => ex(s).tone === '혼용').length + '명'));
+    // 문항별 글자수
+    const qPanel = i => { const L = ST_LIM[i], vals = withE.map(s => ex(s).cnt[i]).filter(v => v > 0);
+      const cut = [0, .75, 5 / 6, .9, .95, .975, 1].map(r => Math.round(L * r)), bins = [];
+      cut.forEach((a, j) => { const z = cut[j + 1], l = withE.filter(s => { const c = ex(s).cnt[i]; return c > 0 && c >= a && (z == null || c < z); });
+        bins.push([z == null ? L + '자 이상' : j === 0 ? (z - 1) + '자 이하' : a + '~' + (z - 1) + '자', l, z == null ? L + '+' : j === 0 ? '~' + (z - 1) : a + '~']); });
+      const mx = Math.max(1, ...bins.map(b => b[1].length)), over = withE.filter(s => ex(s).cnt[i] > L);
+      return panel((i + 1) + '번 · ' + ST_LAB[i], h('span', { class: 'muted small' }, L + '자 이내'),
+        h('div', { class: 'st-q' },
+          h('div', { class: 'st-qn' }, [['평균', stAvg(vals)], ['중앙값', stMed(vals)], ['최소', vals.length ? Math.min(...vals) : 0], ['최대', vals.length ? Math.max(...vals) : 0]].map(([k, v]) => h('div', null, h('small', { class: 'muted' }, k), h('b', { class: 'num' }, v + '자')))),
+          h('div', { class: 'st-hist', role: 'img', 'aria-label': (i + 1) + '번 문항 공백 제외 글자수 분포' }, bins.map(([k, l, sh]) => h('button', { type: 'button', class: 'st-hb', title: k + ': ' + l.length + '명', onclick: () => stPop((i + 1) + '번 문항 · 공백 제외 ' + k, l, (s, x) => x ? x.cnt[i] + '자' : '') },
+            h('span', { class: 'st-hv num' }, l.length || ''), h('i', { style: 'height:' + (l.length ? Math.max(3, l.length / mx * 100) : 0) + '%' }), h('span', { class: 'st-hk num' }, sh)))),
+          over.length ? h('button', { type: 'button', class: 'st-warn', onclick: () => stPop((i + 1) + '번 문항 · ' + L + '자 초과', over, (s, x) => x.cnt[i] + '자') }, L + '자 넘은 학생 ' + over.length + '명') : null),
+        { foot: '공백 제외 글자수 · 막대를 누르면 해당 학생 명단이 떠요' }); };
+    // 진로 분야별
+    const fg = groupBy(act, s => s.field || '미분류'), fMx = Math.max(1, ...fg.map(g => g[1].length));
+    const fieldPanel = panel('진로 분야별', h('span', { class: 'muted small' }, '분야를 누르면 명단'), h('div', { class: 'st-fields' }, fg.map(([k, l]) => {
+      const cs = new Map(); l.forEach(s => { const c = stCareer(s).trim(); if (c) cs.set(c, (cs.get(c) || 0) + 1); });
+      return h('div', { class: 'st-f' }, bars('진로 분야', [[k, l]], { max: fMx }), h('div', { class: 'st-cs' }, [...cs.entries()].sort((a, b) => b[1] - a[1]).map(([c, n]) => h('button', { type: 'button', class: 'chip st-chip', onclick: () => stPop('장래희망 · ' + c, l.filter(s => stCareer(s).trim() === c)) }, c + (n > 1 ? ' ×' + n : '')))));
+    })));
+    const trackPanel = panel('전형별 인원', null, bars('전형', groupBy(act, s => s.track || '미입력', ['일반', '지역', '사통', '특례'].filter(t => act.some(s => (s.track || '미입력') === t)).concat(act.some(s => !s.track) ? ['미입력'] : []))));
+    const modePanel = panel('진행 방식', null, bars('진행 방식', groupBy(act, s => s.mode || '미입력')));
+    const tonePanel = panel('문체 (반말·존댓말)', null, h('div', null,
+      h('div', { class: 'st-stack', role: 'img', 'aria-label': tones.map(([k, l]) => k + ' ' + l.length + '명').join(', ') }, tones.map(([k, l], j) => h('button', { type: 'button', class: 'st-seg s' + j, style: 'flex:' + l.length, title: k + ' ' + l.length + '명', onclick: () => stPop('문체 · ' + k, l, (s, x) => '존댓말 문장 ' + x.pol + ' · 반말 문장 ' + x.pla) }))),
+      h('div', { class: 'st-lg' }, tones.map(([k, l], j) => h('button', { type: 'button', class: 'st-lgi', onclick: () => stPop('문체 · ' + k, l, (s, x) => '존댓말 문장 ' + x.pol + ' · 반말 문장 ' + x.pla) }, h('i', { class: 's' + j }), k + ' ', h('b', { class: 'num' }, l.length + '명'))))),
+      { foot: '문장 끝맺음으로 판별 · 존댓말 문장이 90% 이상이면 존댓말, 10% 이하면 반말' });
+    // 표현 빈도
+    const phrPanel = panel('자주 쓰인 표현', h('span', { class: 'muted small' }, '쓴 학생 수'), bars('표현', ST_PHR.map(([k]) => { const l = withE.filter(s => ex(s).phr[k] > 0); return [k, l, '총 ' + l.reduce((a, s) => a + ex(s).phr[k], 0) + '회', (s, x) => x ? x.phr[k] + '회' : '']; }).sort((a, b) => b[1].length - a[1].length), { unit: '명' }),
+      { foot: '연결·마무리에 자주 쓰는 표현을 몇 명이 썼는지 · 누르면 명단' });
+    // 구체성
+    const bookMap = new Map(), bookName = new Map(); withE.forEach(s => ex(s).bookKeys.forEach((kk, j) => { if (!bookMap.has(kk)) { bookMap.set(kk, []); bookName.set(kk, ex(s).books[j]); } bookMap.get(kk).push(s); }));
+    const sl = withE.map(s => ex(s).sLen).filter(Boolean);
+    const conPanel = panel('구체성·문장', null, h('div', { class: 'stack' },
+      bars('구체성', [['숫자 사용', withE.filter(s => ex(s).num)], ['비율(%) 제시', withE.filter(s => ex(s).pct)], ['책 제목 언급', withE.filter(s => ex(s).books.length)], ['1인칭(나는·저는) 사용', withE.filter(s => ex(s).first)]], { unit: '명' }),
+      h('div', { class: 'st-qn' }, [['평균 문장 길이', stAvg(sl) + '자'], ['가장 짧게', (sl.length ? Math.min(...sl) : 0) + '자'], ['가장 길게', (sl.length ? Math.max(...sl) : 0) + '자']].map(([k, v]) => h('div', null, h('small', { class: 'muted' }, k), h('b', { class: 'num' }, v))))),
+      { foot: '문장 길이는 학생별 평균(공백 제외)' });
+    const bookPanel = bookMap.size ? panel('언급된 책', h('span', { class: 'muted small num' }, bookMap.size + '권'), h('div', { class: 'st-cs' },
+      [...bookMap.entries()].map(([kk, l]) => [bookName.get(kk), l]).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ko')).map(([b, l]) => h('button', { type: 'button', class: 'chip st-chip', onclick: () => stPop('책 · ' + b, l) }, b + (l.length > 1 ? ' ×' + l.length : ''))))) : null;
+    // 학생별 표
+    const sk = st.stSort || (st.stSort = { k: 'total', d: -1 });
+    const cols = [['name', '이름', s => s.name || ''], ['track', '전형', s => s.track || ''], ['field', '분야', s => s.field || ''], ['tone', '문체', s => ex(s) ? ex(s).tone : ''],
+      ['c0', '1번', s => ex(s) ? ex(s).cnt[0] : -1], ['c1', '2번', s => ex(s) ? ex(s).cnt[1] : -1], ['c2', '3번', s => ex(s) ? ex(s).cnt[2] : -1], ['total', '합계', s => ex(s) ? ex(s).total : -1], ['sl', '문장 길이', s => ex(s) ? ex(s).sLen : -1]];
+    const kf = (cols.find(c => c[0] === sk.k) || cols[7])[2];
+    const rows = act.slice().sort((a, b) => { const x = kf(a), y = kf(b); return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'ko')) * sk.d; });
+    const tbl = panel('학생별 상세', h('span', { class: 'muted small' }, '제목을 누르면 정렬 · 이름을 누르면 자소서'), h('div', { class: 'st-tw' }, h('table', { class: 't st-t' },
+      h('thead', null, h('tr', null, cols.map(([k, t]) => h('th', { class: k[0] === 'c' || k === 'total' || k === 'sl' ? 'r' : '' }, h('button', { type: 'button', class: 'st-th' + (sk.k === k ? ' on' : ''), onclick: () => { sk.d = sk.k === k ? -sk.d : (k === 'name' || k === 'track' || k === 'field' || k === 'tone' ? 1 : -1); sk.k = k; stats.update(); } }, t + (sk.k === k ? (sk.d > 0 ? ' ↑' : ' ↓') : '')))))),
+      h('tbody', null, rows.map(s => { const x = ex(s); return h('tr', null,
+        h('td', null, h('button', { class: 'link', type: 'button', onclick: () => stPop(s.name + ' 자소서', [s]) }, s.name)), h('td', { class: 'muted' }, s.track || ''), h('td', { class: 'muted' }, s.field || ''), h('td', null, x ? x.tone : h('span', { class: 'muted' }, '미제출')),
+        [0, 1, 2].map(i => h('td', { class: 'r num' + (x && x.cnt[i] > ST_LIM[i] ? ' st-over' : '') }, x ? x.cnt[i] : '')), h('td', { class: 'r num' }, h('b', null, x ? x.total : '')), h('td', { class: 'r num muted' }, x ? x.sLen : '')); })))),
+      { foot: '글자수는 공백 제외 · 빨간 숫자는 제한을 넘은 칸' });
+    box.replaceChildren(head, kpis,
+      h('div', { class: 'st-g3' }, [0, 1, 2].map(qPanel)),
+      h('div', { class: 'st-g2' }, fieldPanel, h('div', { class: 'stack' }, trackPanel, modePanel, tonePanel)),
+      h('div', { class: 'st-g2' }, phrPanel, h('div', { class: 'stack' }, conPanel, bookPanel)),
+      tbl);
+  }
+};
+
 /* ---------- 화면 전환·갱신 ---------- */
-const views = { home, dash, iv, mine, students, attendance, manage };
+const views = { home, dash, iv, mine, students, attendance, stats, manage };
 function route() {
   let v = location.hash.slice(1); if (v === 'overview') { location.replace('#dash'); return; }
   v = v in VIEWS ? v : 'home'; st.gateWait = false;
@@ -2432,7 +2637,7 @@ function route() {
   st.view = v;
   document.body.classList.toggle('is-home', st.view === 'home');
   $('#nav').querySelectorAll('a.item').forEach(a => a.getAttribute('href') === '#' + st.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const more = $('#navMore'); if (more) more.classList.toggle('cur', st.view === 'attendance' || st.view === 'manage');
+  const more = $('#navMore'); if (more) more.classList.toggle('cur', st.view === 'attendance' || st.view === 'stats' || st.view === 'manage');
   $('#crumb').textContent = VIEWS[st.view];
   views[st.view].mount(); st.pending = false; views[st.view].update(); mview();
 }
@@ -2472,7 +2677,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTA
 let unsubs = [], dataOn = false;
 function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
 function resetData() {
-  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
+  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
 }
 function boot() {
   showMe(); route();
@@ -2491,7 +2696,7 @@ function boot() {
       sub('transcripts', st.db.collection('transcripts'), s => { st.transcripts = rows(s); });
       sub('sheets', st.db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
       sub('notices', st.db.collection('notices'), s => { st.notices = rows(s); });
-      sub('essays', st.db.collection('essays'), s => { st.essayHas = new Set(s.docs.filter(d => ((d.data() || {}).sections || []).some(v => (v || '').trim())).map(d => d.id)); });
+      sub('essays', st.db.collection('essays'), s => { st.essAll = new Map(s.docs.map(d => [d.id, d.data() || {}])); st.essayHas = new Set(s.docs.filter(d => ((d.data() || {}).sections || []).some(v => (v || '').trim())).map(d => d.id)); });
       sub('mentors', st.db.collection('mentors'), s => { st.mentorDocs = rows(s).filter(m => m.name); syncMe(); });
       sub('config', st.db.doc('config/main'), d => { st.config = d.exists ? Object.assign({ mentors: [] }, d.data()) : { mentors: [] }; });
       sub('greet', st.db.doc('config/greet'), d => { st.greet = d.exists ? Object.assign({ all: '', by: {} }, d.data()) : { all: '', by: {} }; });
