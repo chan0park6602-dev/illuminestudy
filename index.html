@@ -143,7 +143,7 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
 </style>
 <div class="app">
   <aside class="nav" id="nav" aria-label="메뉴">
-    <a class="brand" href="#dash"><span class="logo" role="img" aria-label="illumine"></span><small aria-label="통합행정시스템"><span aria-hidden="true">통</span><span aria-hidden="true">합</span><span aria-hidden="true">행</span><span aria-hidden="true">정</span><span aria-hidden="true">시</span><span aria-hidden="true">스</span><span aria-hidden="true">템</span></small></a>
+    <a class="brand" href="#dash" aria-label="홈"><span class="logo" role="img" aria-label="illumine 통합행정시스템"></span></a>
     <div class="nlabel">메뉴</div>
     <a class="item" href="#dash"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.200 8 2.600l5.500 4.600v5.600a.800.800 0 0 1-.800.800H3.300a.800.800 0 0 1-.800-.800z"/><path d="M6.300 13.600V9.400h3.400v4.200"/></svg>홈</a>
     <a class="item" href="#iv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.200" y="2.500" width="11.600" height="11" rx="2"/><path d="M5 6h6M5 8.500h4"/><path d="M9.800 11.200l1.200 1.100 2.200-2.400"/></svg>내 면접</a>
@@ -153,6 +153,7 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
     <a class="item" href="#stats"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg>통계</a>
     <a class="item" href="#guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7.500l2.500 2.500v8.500H3z"/><path d="M5.500 7h5M5.500 9.500h5M5.500 12h3"/></svg>출제 가이드</a>
     <a class="item" href="#survey"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 3.500h11v7h-6l-3 2.500v-2.500h-2z"/><path d="M5.500 6.500h5M5.500 8.500h3"/></svg>면접 복기</a>
+    <a class="item" href="#lounge" id="funItem" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.500h8l-1 5.500a3 3 0 0 1-6 0z"/><path d="M8 11v2.500M5.500 13.500h5"/></svg>휴게실</a>
     <button class="item more" id="navMore" type="button" aria-haspopup="dialog" aria-controls="msheet"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></svg>더보기</button>
     <div class="nlabel" id="adminLabel" hidden>관리</div>
     <a class="item" id="adminItem" hidden href="#manage"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6"/><circle cx="10" cy="4.500" r="1.500"/><circle cx="6" cy="11.500" r="1.500"/></svg>관리자</a>
@@ -757,6 +758,30 @@ mark.hl.q3{background:rgba(47,155,143,.2);box-shadow:inset 0 -2px 0 #2f9b8f}
   .sv-page{padding:16px 10px 40px}.sv-card{padding:20px 16px}
 }
 
+/* 휴게실 게임 */
+.lg{width:100%;display:flex;gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.lg-main{flex:none;display:flex;flex-direction:column;gap:10px}
+.lg-head{display:flex;align-items:baseline;gap:10px}
+.lg-stage{position:relative;--lgh:min(calc(100vh - 170px),760px);height:var(--lgh);width:calc(var(--lgh) * 9 / 16);border-radius:20px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#15172e;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.lg-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lg-ov{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(10,10,25,.55);backdrop-filter:blur(2px)}
+.lg-ov[hidden]{display:none}
+.lg-card{width:min(300px,100%);text-align:center;color:#fff;display:flex;flex-direction:column;gap:8px;align-items:center}
+.lg-card p{margin:0;line-height:1.55}.lg-sub{font-size:12px;color:rgba(255,255,255,.7)}
+.lg-title{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.lg-big{font-size:46px;font-weight:700;line-height:1.1}
+.lg-go{margin-top:8px;height:44px;min-width:150px;border-radius:12px;font-size:15px}
+.lg-side{width:320px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.lg-rk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lg-rk li{display:grid;grid-template-columns:24px 1fr auto 36px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px}.lg-rk li:last-child{border-bottom:0}
+.lg-rk li.me{background:var(--surface);border-radius:8px}.lg-rk li.me .lg-nm{font-weight:600}
+.lg-no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--surface);font-size:12px;font-weight:600}
+.lg-rk li:nth-child(1) .lg-no{background:#f3c64d;color:#3a2b00}.lg-rk li:nth-child(2) .lg-no{background:#cfd3da;color:#222}.lg-rk li:nth-child(3) .lg-no{background:#d9a173;color:#2b1607}
+.lg-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-rk .small{text-align:right}
+@media (max-width:1000px){.lg-side{width:100%;max-width:520px}}
+@media (max-width:700px){.lg-head{display:none}.lg-main{width:100%}.lg-stage{width:100%;height:calc(100dvh - 170px);border-radius:16px}.lg-side{width:100%}}
+
 /* dark fixes */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root:not([data-theme="light"]) #join .panel .f{color:#b4b1c0}:root:not([data-theme="light"]) #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root:not([data-theme="light"]) #join .panel .in:focus{background:#2a2933}:root:not([data-theme="light"]) .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root:not([data-theme="light"]) .mchip:hover{background:#4a2d1f}:root:not([data-theme="light"]) .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root:not([data-theme="light"]) .dc{background:#2a2933}:root:not([data-theme="light"]) .dc.past{background:#1f1e26}:root:not([data-theme="light"]) .dc.past i{color:#6f6c7c}:root:not([data-theme="light"]) .dc.now,:root:not([data-theme="light"]) .lg.now{background:#24232c}:root:not([data-theme="light"]) .dc.goal{background:#efedf2}:root:not([data-theme="light"]) .dc.goal i{color:#17161c}:root:not([data-theme="light"]) .ivr-q{background:#16302a;border-color:#22473e}:root:not([data-theme="light"]) .ivr-qt{color:#6fdcb8}:root:not([data-theme="light"]) .ivr-jump{background:var(--bg)}:root:not([data-theme="light"]) .ivr-fb{background:var(--surface)}:root:not([data-theme="light"]) .ivr-half,:root:not([data-theme="light"]) .fbq,:root:not([data-theme="light"]) .ring,:root:not([data-theme="light"]) .nform{background:#24232c}:root:not([data-theme="light"]) .ring.full{background:#173327}:root:not([data-theme="light"]) .cq-p{color:#cfcdd8}:root:not([data-theme="light"]) .cq-q{background:#2a2550}:root:not([data-theme="light"]) .cq-q b{color:#c4baff}:root:not([data-theme="light"]) .cq-q div{color:#e6e3f0}:root:not([data-theme="light"]) .hero{color:#8d7bff}:root:not([data-theme="light"]) .ck.on{background:#302a58;color:#d0c8ff}:root:not([data-theme="light"]) .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root:not([data-theme="light"]) .row[aria-selected="true"],:root:not([data-theme="light"]) .sl.today{background:#302a58}:root:not([data-theme="light"]) .sl:hover{background:#26243a}:root:not([data-theme="light"]) .pill{background:#302a58;color:#c4baff}:root:not([data-theme="light"]) .pill.on,:root:not([data-theme="light"]) .rk.top .rk-n,:root:not([data-theme="light"]) .cd.sel .num{background:#6753e6;color:#fff}:root:not([data-theme="light"]) .nt-b{color:#c9c6d4}:root:not([data-theme="light"]) .ic{background:#2a2550}:root:not([data-theme="light"]) .mark{background:#4a4220;color:#fff1b8}}
 :root[data-theme="dark"] #join .panel{background:rgba(28,27,34,.88);border-color:rgba(255,255,255,.08)}:root[data-theme="dark"] #join .panel .f{color:#b4b1c0}:root[data-theme="dark"] #join .panel .in{background:#24232c;border-color:#3a3845;color:var(--ink)}:root[data-theme="dark"] #join .panel .in:focus{background:#2a2933}:root[data-theme="dark"] .mchip{background:#3a2419;border-color:#5c3a28;color:#ffb08a}:root[data-theme="dark"] .mchip:hover{background:#4a2d1f}:root[data-theme="dark"] .dd-n{background:linear-gradient(90deg,#efedf2,#a99dff);-webkit-background-clip:text;background-clip:text}:root[data-theme="dark"] .dc{background:#2a2933}:root[data-theme="dark"] .dc.past{background:#1f1e26}:root[data-theme="dark"] .dc.past i{color:#6f6c7c}:root[data-theme="dark"] .dc.now,:root[data-theme="dark"] .lg.now{background:#24232c}:root[data-theme="dark"] .dc.goal{background:#efedf2}:root[data-theme="dark"] .dc.goal i{color:#17161c}:root[data-theme="dark"] .ivr-q{background:#16302a;border-color:#22473e}:root[data-theme="dark"] .ivr-qt{color:#6fdcb8}:root[data-theme="dark"] .ivr-jump{background:var(--bg)}:root[data-theme="dark"] .ivr-fb{background:var(--surface)}:root[data-theme="dark"] .ivr-half,:root[data-theme="dark"] .fbq,:root[data-theme="dark"] .ring,:root[data-theme="dark"] .nform{background:#24232c}:root[data-theme="dark"] .ring.full{background:#173327}:root[data-theme="dark"] .cq-p{color:#cfcdd8}:root[data-theme="dark"] .cq-q{background:#2a2550}:root[data-theme="dark"] .cq-q b{color:#c4baff}:root[data-theme="dark"] .cq-q div{color:#e6e3f0}:root[data-theme="dark"] .hero{color:#8d7bff}:root[data-theme="dark"] .ck.on{background:#302a58;color:#d0c8ff}:root[data-theme="dark"] .nav a.item[aria-current="page"]{background:#302a58;color:#fff}:root[data-theme="dark"] .row[aria-selected="true"],:root[data-theme="dark"] .sl.today{background:#302a58}:root[data-theme="dark"] .sl:hover{background:#26243a}:root[data-theme="dark"] .pill{background:#302a58;color:#c4baff}:root[data-theme="dark"] .pill.on,:root[data-theme="dark"] .rk.top .rk-n,:root[data-theme="dark"] .cd.sel .num{background:#6753e6;color:#fff}:root[data-theme="dark"] .nt-b{color:#c9c6d4}:root[data-theme="dark"] .ic{background:#2a2550}:root[data-theme="dark"] .mark{background:#4a4220;color:#fff1b8}
@@ -779,7 +804,7 @@ mark.hl.q3{background:rgba(47,155,143,.2);box-shadow:inset 0 -2px 0 #2f9b8f}
   .mme summary .avatar{width:32px;height:32px;font-size:13px}
   /* 아래: 밝은 반투명 탭바, 현재 메뉴는 알약 */
   .nav{height:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 -6px 24px rgba(27,26,30,.05)}
-  .nav a[href="#attendance"],.nav a[href="#stats"],.nav a[href="#guide"],.nav a[href="#survey"],.nav #adminItem{display:none!important}
+  .nav a[href="#attendance"],.nav a[href="#stats"],.nav a[href="#guide"],.nav a[href="#survey"],.nav a[href="#lounge"],.nav #adminItem{display:none!important}
   .nav a.item,.nav .more{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:500;letter-spacing:-.01em;cursor:pointer}
   .nav a.item svg,.nav .more svg{width:22px;height:22px;padding:4px 18px;box-sizing:content-box;border-radius:99px;transition:background .18s}
   .nav a.item[aria-current="page"],.nav .more.cur{color:var(--ink);font-weight:600}
@@ -862,6 +887,7 @@ mark.hl.q3{background:rgba(47,155,143,.2);box-shadow:inset 0 -2px 0 #2f9b8f}
   <a class="ms-i" href="#stats" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg><span>통계<small>자소서 글자수·문체·진로 분야</small></span></a>
   <a class="ms-i" href="#guide" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7.500l2.500 2.500v8.500H3z"/><path d="M5.500 7h5M5.500 9.500h5M5.500 12h3"/></svg><span>출제 가이드<small>출제 지침·기출 자소서-문항</small></span></a>
   <a class="ms-i" href="#survey" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 3.500h11v7h-6l-3 2.500v-2.500h-2z"/><path d="M5.500 6.500h5M5.500 8.500h3"/></svg><span>면접 복기<small>설문 링크·응답률·문항 모으기</small></span></a>
+  <a class="ms-i" href="#lounge" id="msFun" data-close hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.500h8l-1 5.500a3 3 0 0 1-6 0z"/><path d="M8 11v2.500M5.500 13.500h5"/></svg><span>휴게실<small>경영진·지정 멘토 전용</small></span></a>
   <a class="ms-i" href="#manage" id="msAdmin" data-close hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6"/><circle cx="10" cy="4.500" r="1.500"/><circle cx="6" cy="11.500" r="1.500"/></svg><span>관리자<small>면접 운영·피드백지·계정</small></span></a>
   <div class="ms-me"><span class="avatar" id="msAv">?</span><span><b id="msName">로그인 전</b><small id="msRole">멘토</small></span><button class="btn sm" id="msOut" type="button">로그아웃</button></div>
 </div></div>
@@ -891,14 +917,14 @@ const DAYS = '일월화수목금토';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fdate = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || ''; const d = new Date(s + 'T00:00:00'); return s.slice(5).replace('-', '.') + ' (' + DAYS[d.getDay()] + ')'; };
 const cnt = s => (s || '').replace(/\s/g, '').length;
-const VIEWS = { home: '대문', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', stats: '통계', guide: '출제 가이드', survey: '면접 복기', svform: '설문', manage: '관리자' };
+const VIEWS = { home: '대문', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', stats: '통계', guide: '출제 가이드', survey: '면접 복기', lounge: '휴게실', svform: '설문', manage: '관리자' };
 const TABS = [['info', '기본정보'], ['essay', '자소서'], ['att', '출석'], ['q', '개별문항'], ['fb', '피드백지']];
 const ATT = [['', '없음', ''], ['예정', '예정', ''], ['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']];
 const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격'];
 const rcls = v => v === '합격' ? 'ok' : v === '불합격' ? 'bad' : v === '예비' ? 'warn' : '';
 
 const st = {
-  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
+  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
   view: 'home', sel: ls.get('sel', null), tab: (t => TABS.some(([k]) => k === t) ? t : 'info')(ls.get('tab', 'info')),
   f: { q: '', status: 'active', mentor: '', field: '', r: '' }, me: '',
   draft: null, qDraft: null, fDraft: null, essayEdit: null, attSel: ls.get('attSel', null), pickOpen: false, picked: new Set(), pickQ: '', bulk: null, pending: false
@@ -3120,8 +3146,174 @@ async function svExport(act, resp, loose) {
   await saveXlsx(X, wb, '면접복기_설문_' + today() + '.xlsx');
 }
 
+/* ---------- 휴게실: 상일이의 로얄살루트 (경영진 + 지정 멘토만) ---------- */
+const FUN = { img: {}, ready: false, loading: false, scores: null, g: null };
+const funExec = () => typeof isExec === 'function' && isExec();
+function funOk() { return signedIn() && (funExec() || (Array.isArray(st.funAcl) && st.funAcl.includes(st.uid))); }
+function funNav() { const ok = funOk(); const a = $('#funItem'), b = $('#msFun'); if (a) a.hidden = !ok; if (b) b.hidden = !ok; }
+async function funAssets() {
+  if (FUN.ready || FUN.loading || !st.db) return; FUN.loading = true;
+  try { const d = await st.db.doc('fun/assets').get(); const a = d.exists ? d.data() : null;
+    if (a && a.hero && a.salute && a.kuukuu) { await Promise.all(['hero', 'salute', 'kuukuu'].map(k => new Promise((ok, no) => { const i = new Image(); i.onload = () => { FUN.img[k] = i; ok(); }; i.onerror = no; i.src = a[k]; }))); FUN.ready = true; }
+  } catch {}
+  FUN.loading = false; FUN.tried = true; lounge.update();
+}
+async function funScores() {
+  try { const q = await st.db.collection('funScores').get(); FUN.scores = q.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch { FUN.scores = FUN.scores || []; }
+  lgRank();
+}
+const funMine = () => (FUN.scores || []).find(x => x.id === st.uid) || null;
+function lgHeart(c, x, y, s) { y -= s / 2; c.beginPath(); c.moveTo(x, y + s * .3); c.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); c.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .78, x, y + s); c.bezierCurveTo(x, y + s * .78, x + s * .5, y + s * .6, x + s * .5, y + s * .3); c.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); c.fill(); }
+function lgGame(stage) {
+  const cv = h('canvas', { class: 'lg-cv', 'aria-label': '상일이의 로얄살루트 게임 화면' }), ov = h('div', { class: 'lg-ov' });
+  stage.replaceChildren(cv, ov);
+  const c = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, S = 1, raf = 0, last = 0;
+  const g = FUN.g = { run: false, paused: false, t: 0, score: 0, lives: 3, combo: 0, objs: [], parts: [], px: 0, tx: null, inv: 0, cry: 0, love: 0, shake: 0, flash: 0, spawn: .6, lv: 1, lvShow: 0, keys: { l: false, r: false } };
+  const size = () => { const r = stage.getBoundingClientRect(); const ow = W; dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); S = W / 360; g.px = ow ? g.px * W / ow : W / 2; if (!g.run) draw(); };
+  const ro = new ResizeObserver(size); ro.observe(stage);
+  const PW = () => 92 * S, PH = () => PW() * 284 / 300, GY = () => H - 14 * S;
+  const level = t => t < 15 ? 1 : 2 + Math.floor((t - 15) / 20);
+  const spawnOne = kind => {
+    const L = g.lv, sp = (150 + 24 * Math.min(L - 1, 10)) * S;
+    const w = kind === 's' ? 33 * S : 46 * S, hh = kind === 's' ? 33 * S * 200 / 114 : 46 * S * 141 / 150;
+    const x = w / 2 + Math.random() * (W - w);
+    g.objs.push({ k: kind, x, bx: x, y: -hh, w, h: hh, vy: sp * (.9 + Math.random() * .3), rot: 0, vr: kind === 'k' ? (Math.random() - .5) * 4 : 0,
+      wob: kind === 'k' && L >= 4 ? { a: (18 + 6 * Math.min(L - 4, 5)) * S, f: 1.4 + Math.random() * 1.2, p: Math.random() * 6.28 } : null, age: 0 });
+  };
+  const burst = (x, y) => { for (let i = 0; i < 6; i++) g.parts.push({ x, y, vx: (Math.random() - .5) * 90 * S, vy: -(60 + Math.random() * 80) * S, life: .9, s: (8 + Math.random() * 6) * S }); };
+  const over = async () => {
+    g.run = false; cancelAnimationFrame(raf); draw();
+    const mine = funMine(), best = Math.max(g.score, (mine && mine.best) || 0);
+    if (st.db && st.uid) { try { await st.db.doc('funScores/' + st.uid).set({ name: st.me || '이름 없음', best, games: ((mine && mine.games) || 0) + 1, at: new Date().toISOString() }); } catch {} }
+    await funScores();
+    const list = (FUN.scores || []).slice().sort((a, b) => (b.best || 0) - (a.best || 0)), rank = list.findIndex(x => x.id === st.uid) + 1;
+    ov.hidden = false; ov.replaceChildren(h('div', { class: 'lg-card' }, h('div', { class: 'lg-big num' }, g.score + '병'), h('p', null, '상일이가 마신 로얄살루트'),
+      h('p', { class: 'lg-sub' }, (g.score > ((mine && mine.best) || 0) && g.score ? '최고 기록 경신! · ' : '') + '내 최고 ' + best + '병' + (rank ? ' · 전체 ' + rank + '위' : '')),
+      h('button', { class: 'btn pri lg-go', type: 'button', onclick: start }, '다시 하기')));
+  };
+  const step = dt => {
+    g.t += dt; const L = level(g.t); if (L !== g.lv) { g.lv = L; g.lvShow = 1.4; }
+    const gap = Math.max(.34, .95 * Math.pow(.9, L - 1)), kr = Math.min(.65, .3 + .05 * (L - 1));
+    g.spawn -= dt;
+    if (g.spawn <= 0) { const k = Math.random() < kr ? 'k' : 's'; spawnOne(k); if (L >= 6 && k === 'k' && Math.random() < .35) spawnOne('k'); g.spawn = gap * (.75 + Math.random() * .5); }
+    const pw = PW(), sp = 400 * S;
+    if (g.keys.l && !g.keys.r) g.px -= sp * dt; else if (g.keys.r && !g.keys.l) g.px += sp * dt;
+    if (g.tx != null) g.px += (g.tx - g.px) * Math.min(1, dt * 16);
+    g.px = Math.max(pw / 2, Math.min(W - pw / 2, g.px));
+    const ph = PH(), top = GY() - ph, fx = g.px, fy = top + .47 * ph, fr = .26 * pw * .9;
+    for (let i = g.objs.length - 1; i >= 0; i--) { const o = g.objs[i]; o.age += dt; o.y += o.vy * dt; o.rot += o.vr * dt;
+      if (o.wob) o.x = Math.max(o.w / 2, Math.min(W - o.w / 2, o.bx + Math.sin(o.age * o.f * 2 + o.wob.p) * o.wob.a));
+      const or = o.k === 's' ? .5 * o.w : .4 * o.w;
+      if (Math.hypot(o.x - fx, o.y - fy) < fr + or) {
+        g.objs.splice(i, 1);
+        if (o.k === 's') { g.score++; g.combo++; g.love = .7; burst(fx, top + .2 * ph); }
+        else if (g.inv <= 0) { g.lives--; g.combo = 0; g.cry = 1.1; g.shake = .35; g.flash = .3; g.inv = 1; if (g.lives <= 0) { over(); return; } }
+        continue;
+      }
+      if (o.y - o.h / 2 > H) { if (o.k === 's') g.combo = 0; g.objs.splice(i, 1); }
+    }
+    for (let i = g.parts.length - 1; i >= 0; i--) { const p = g.parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * S * dt; if (p.life <= 0) g.parts.splice(i, 1); }
+    ['inv', 'cry', 'love', 'shake', 'flash', 'lvShow'].forEach(k => { g[k] = Math.max(0, g[k] - dt); });
+  };
+  const draw = () => {
+    if (!W) return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#15172e'); bg.addColorStop(1, '#2b1f47'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 18; i++) { const x = (i * 97 % 360) * S, y = (i * 53 % 300) * S; c.fillRect(x, y, 2 * S, 2 * S); }
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(0, GY(), W, H - GY());
+    c.save(); if (g.shake > 0) c.translate((Math.random() - .5) * 12 * S * g.shake / .35, (Math.random() - .5) * 8 * S * g.shake / .35);
+    g.objs.forEach(o => { const im = FUN.img[o.k === 's' ? 'salute' : 'kuukuu']; c.save(); c.translate(o.x, o.y); if (o.k === 's') { const r = o.h * .62, gl = c.createRadialGradient(0, 0, 0, 0, 0, r); gl.addColorStop(0, 'rgba(255,214,120,.55)'); gl.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r, 0, 6.28); c.fill(); } if (o.rot) c.rotate(o.rot); c.drawImage(im, -o.w / 2, -o.h / 2, o.w, o.h); c.restore(); });
+    const pw = PW(), ph = PH(), left = g.px - pw / 2, top = GY() - ph;
+    c.globalAlpha = g.inv > 0 && Math.floor(g.inv * 10) % 2 ? .45 : 1; c.drawImage(FUN.img.hero, left, top, pw, ph); c.globalAlpha = 1;
+    const eyes = [[.347, .46], [.572, .431]].map(([ex, ey]) => [left + ex * pw, top + ey * ph]);
+    if (g.cry > 0) { const k = Math.min(1, (1.1 - g.cry) * 4);
+      eyes.forEach(([x, y]) => { c.fillStyle = 'rgba(110,190,255,.9)'; const len = (6 + 22 * k) * S;
+        c.beginPath(); c.moveTo(x - 3 * S, y + 2 * S); c.quadraticCurveTo(x - 4 * S, y + len * .6, x - 1 * S, y + len); c.quadraticCurveTo(x + 3 * S, y + len * .6, x + 3 * S, y + 2 * S); c.fill();
+        const dy = ((1.1 - g.cry) * 70 * S) % (40 * S); c.beginPath(); c.arc(x, y + len + dy, 2.6 * S, 0, 6.28); c.fill(); });
+      c.fillStyle = 'rgba(255,255,255,.9)'; c.font = '700 ' + Math.round(13 * S) + 'px Paperlogy, sans-serif'; c.textAlign = 'center'; c.fillText('으앙', g.px, top - 6 * S);
+    }
+    if (g.love > 0) { const s = (.15 + .05 * Math.sin((0.7 - g.love) * 18)) * pw; c.fillStyle = '#ff3b6b'; eyes.forEach(([x, y]) => lgHeart(c, x, y, s)); }
+    g.parts.forEach(p => { c.globalAlpha = Math.max(0, p.life); c.fillStyle = '#ff6b8f'; lgHeart(c, p.x, p.y, p.s); }); c.globalAlpha = 1;
+    c.restore();
+    if (g.flash > 0) { c.fillStyle = 'rgba(255,40,60,' + (g.flash * .9) + ')'; c.fillRect(0, 0, W, H); }
+    // 점수판
+    c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '700 ' + Math.round(22 * S) + 'px Paperlogy, sans-serif'; c.fillText(g.score + '병', 14 * S, 34 * S);
+    c.fillStyle = '#ff3b6b'; for (let i = 0; i < 3; i++) { c.globalAlpha = i < g.lives ? 1 : .2; lgHeart(c, 20 * S + i * 20 * S, 52 * S, 14 * S); } c.globalAlpha = 1;
+    c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '600 ' + Math.round(13 * S) + 'px Paperlogy, sans-serif'; c.fillText(g.lv + '단계', W - 14 * S, 30 * S);
+    if (g.combo >= 3) { c.textAlign = 'center'; c.fillStyle = '#ffd36b'; c.font = '700 ' + Math.round(16 * S) + 'px Paperlogy, sans-serif'; c.fillText('콤보 ×' + g.combo, W / 2, 34 * S); }
+    if (g.lvShow > 0 && g.lv > 1) { c.textAlign = 'center'; c.globalAlpha = Math.min(1, g.lvShow); c.fillStyle = '#fff'; c.font = '700 ' + Math.round(28 * S) + 'px Paperlogy, sans-serif'; c.fillText(g.lv + '단계!', W / 2, H * .38); c.globalAlpha = 1; }
+  };
+  const loop = ts => {
+    if (!cv.isConnected || st.view !== 'lounge') { g.run = false; ro.disconnect(); return; }
+    const dt = Math.min(.033, (ts - last) / 1000 || 0); last = ts;
+    if (g.run && !g.paused) step(dt);
+    draw(); if (g.run) raf = requestAnimationFrame(loop);
+  };
+  function start() {
+    Object.assign(g, { run: true, paused: false, t: 0, score: 0, lives: 3, combo: 0, objs: [], parts: [], inv: 0, cry: 0, love: 0, shake: 0, flash: 0, spawn: .8, lv: 1, lvShow: 0, px: W / 2, tx: null });
+    ov.hidden = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  const pause = () => { if (!g.run || g.paused) return; g.paused = true; ov.hidden = false; ov.replaceChildren(h('div', { class: 'lg-card' }, h('b', null, '잠깐 멈췄어요'), h('button', { class: 'btn pri lg-go', type: 'button', onclick: () => { g.paused = false; ov.hidden = true; last = performance.now(); } }, '계속하기'))); };
+  const key = (e, on) => { if (st.view !== 'lounge') return; const k = e.key; if (k === 'ArrowLeft' || k === 'a' || k === 'A') { g.keys.l = on; if (g.run) e.preventDefault(); } else if (k === 'ArrowRight' || k === 'd' || k === 'D') { g.keys.r = on; if (g.run) e.preventDefault(); }
+    else if (on && (k === ' ' || k === 'Enter') && !g.run && !ov.hidden && document.activeElement === document.body) { e.preventDefault(); start(); } };
+  const kd = e => key(e, true), ku = e => key(e, false);
+  window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+  const vis = () => { if (document.hidden) pause(); }; document.addEventListener('visibilitychange', vis);
+  const px = e => { const r = cv.getBoundingClientRect(); return e.clientX - r.left; };
+  cv.addEventListener('pointerdown', e => { g.tx = px(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (g.tx != null) g.tx = px(e); });
+  const up = () => { g.tx = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  new MutationObserver((m, ob) => { if (!cv.isConnected) { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); ro.disconnect(); ob.disconnect(); } }).observe(document.getElementById('main'), { childList: true, subtree: true });
+  ov.replaceChildren(h('div', { class: 'lg-card' }, h('div', { class: 'lg-title' }, '상일이의 로얄살루트'),
+    h('p', null, '떨어지는 로얄살루트는 받아 마시고, 쿠우쿠우는 피하세요.'),
+    h('p', { class: 'lg-sub' }, '컴퓨터는 ← → 키, 폰은 화면을 누른 채 좌우로 끌기 · 쿠우쿠우 3번 맞으면 끝'),
+    h('button', { class: 'btn pri lg-go', type: 'button', onclick: start }, '시작')));
+  size();
+}
+function lgRank() {
+  const box = $('#lg-rank'); if (!box) return;
+  const list = (FUN.scores || []).slice().sort((a, b) => (b.best || 0) - (a.best || 0) || (a.at || '').localeCompare(b.at || ''));
+  box.replaceChildren(panel('랭킹', h('span', { class: 'muted small' }, '최고 기록'), FUN.scores == null ? h('p', { class: 'muted' }, '불러오는 중…') : list.length ? h('ol', { class: 'lg-rk' }, list.slice(0, 10).map((x, i) => h('li', { class: x.id === st.uid ? 'me' : '' },
+    h('span', { class: 'lg-no num' }, i + 1), h('span', { class: 'lg-nm' }, x.name || '이름 없음'), h('b', { class: 'num' }, (x.best || 0) + '병'), h('span', { class: 'muted small num' }, (x.games || 0) + '판')))) : h('p', { class: 'muted', style: 'margin:0' }, '아직 기록이 없어요. 첫 기록을 세워 보세요!')));
+}
+function lgAcl() {
+  const box = $('#lg-acl'); if (!box) return;
+  if (!funExec()) { box.replaceChildren(); return; }
+  if (box.contains(document.activeElement)) return;
+  const ids = Array.isArray(st.funAcl) ? st.funAcl : [], ms = (st.mentorDocs || []).filter(m => m.name);
+  const nm = id => (ms.find(m => m.id === id) || {}).name || '탈퇴한 계정';
+  const save = async next => { await write(() => st.db.doc('fun/acl').set({ ids: [...new Set(next)] }), '저장했어요'); };
+  const imp = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; let o; try { o = JSON.parse(await f.text()); } catch { toast('파일을 읽지 못했어요'); return; }
+    const a = o && o.collections && o.collections.fun && o.collections.fun.assets; if (!a) { toast('게임 이미지 파일이 아니에요'); return; }
+    if (await write(() => st.db.doc('fun/assets').set(a), '게임 이미지를 넣었어요')) { FUN.ready = false; FUN.tried = false; funAssets(); } };
+  box.replaceChildren(panel('함께하는 멘토', h('span', { class: 'muted small' }, '경영진만 보여요'), h('div', { class: 'stack' },
+    h('p', { class: 'muted small', style: 'margin:0' }, '경영진과 아래 멘토에게만 휴게실 메뉴가 보여요.'),
+    h('div', { class: 'chips' }, ids.length ? ids.map(id => h('button', { type: 'button', class: 'chip st-chip', title: '빼기', onclick: () => save(ids.filter(x => x !== id)) }, nm(id) + ' ✕')) : h('span', { class: 'muted small' }, '아직 없어요')),
+    h('select', { class: 'sm-sel', onchange: e => { if (e.target.value) save(ids.concat(e.target.value)); } }, h('option', { value: '' }, '+ 멘토 추가'), ms.filter(m => !ids.includes(m.id) && m.id !== st.uid).sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(m => h('option', { value: m.id }, m.name))),
+    h('label', { class: 'btn sm', style: 'align-self:flex-start' }, '게임 이미지 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: imp })))));
+}
+const lounge = {
+  mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'lg', id: 'lg' }))); FUN.shell = false; },
+  update() {
+    const box = $('#lg'); if (!box) return;
+    if (!funOk()) { FUN.shell = false; box.replaceChildren(h('div', { class: 'empty' }, st.loaded.funAcl === undefined && signedIn() ? '불러오는 중…' : '볼 수 없는 페이지예요.')); return; }
+    // 처음 한 번 자동 지정: 조민호·송지훈
+    if (funExec() && st.loaded.funAcl && st.funAcl === null && !FUN.seeded && st.mentorDocs.length) { FUN.seeded = true; const ids = st.mentorDocs.filter(m => ['조민호', '송지훈'].includes((m.name || '').replace(/\s/g, ''))).map(m => m.id); if (ids.length) write(() => st.db.doc('fun/acl').set({ ids }), null); }
+    if (!FUN.ready) { if (!FUN.tried) { funAssets(); box.replaceChildren(h('div', { class: 'empty' }, '게임을 준비하고 있어요…')); return; }
+      box.replaceChildren(h('div', { class: 'lg-side', style: 'max-width:420px;margin:0 auto' }, h('div', { class: 'empty' }, funExec() ? '게임 이미지가 아직 없어요. 아래에서 이미지 파일을 가져와 주세요.' : '게임 이미지가 아직 준비되지 않았어요.'), h('div', { id: 'lg-acl' }))); lgAcl(); return; }
+    if (!FUN.shell) { FUN.shell = true;
+      const stage = h('div', { class: 'lg-stage' });
+      box.replaceChildren(h('div', { class: 'lg-main' }, h('div', { class: 'lg-head' }, h('h1', null, '휴게실'), h('span', { class: 'muted small' }, '경영진·지정 멘토 전용')), stage),
+        h('div', { class: 'lg-side' }, h('div', { id: 'lg-rank' }), h('div', { id: 'lg-acl' })));
+      lgGame(stage); funScores();
+    }
+    lgRank(); lgAcl();
+  }
+};
+
 /* ---------- 화면 전환·갱신 ---------- */
-const views = { home, dash, iv, mine, students, attendance, stats, guide, survey, svform, manage };
+const views = { home, dash, iv, mine, students, attendance, stats, guide, survey, lounge, svform, manage };
 function route() {
   if (location.hash === '#s' || location.hash.startsWith('#s/')) { svOpen(); return; }
   document.body.classList.remove('is-sv');
@@ -3142,7 +3334,7 @@ function route() {
   st.view = v;
   document.body.classList.toggle('is-home', st.view === 'home');
   $('#nav').querySelectorAll('a.item').forEach(a => a.getAttribute('href') === '#' + st.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const more = $('#navMore'); if (more) more.classList.toggle('cur', ['attendance', 'stats', 'guide', 'survey', 'manage'].includes(st.view));
+  const more = $('#navMore'); if (more) more.classList.toggle('cur', ['attendance', 'stats', 'guide', 'survey', 'lounge', 'manage'].includes(st.view));
   $('#crumb').textContent = VIEWS[st.view];
   views[st.view].mount(); st.pending = false; views[st.view].update(); mview();
 }
@@ -3158,6 +3350,7 @@ window.addEventListener('hashchange', route);
 
 function syncMe() { const m = myMentor(); st.me = m && approved() ? m.name : ''; showMe(); }
 function showMe() {
+  if (typeof funNav === 'function') funNav();
   const ad = isAdmin();
   $('#meName').textContent = st.me || '로그인 전'; $('#meAv').textContent = st.me ? st.me.slice(0, 1) : '?'; $('#meRole').textContent = typeof isExec === 'function' && isExec() && !st.isOwner ? '경영진' : ad ? '관리자' : '멘토';
   $('#adminLabel').hidden = !ad; $('#adminItem').hidden = !ad; $('#msAdmin').hidden = !ad;
@@ -3182,7 +3375,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTA
 let unsubs = [], dataOn = false;
 function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
 function resetData() {
-  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
+  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
 }
 function boot() {
   showMe(); route();
@@ -3201,6 +3394,7 @@ function boot() {
       sub('transcripts', st.db.collection('transcripts'), s => { st.transcripts = rows(s); });
       sub('sheets', st.db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
       sub('notices', st.db.collection('notices'), s => { st.notices = rows(s); });
+      sub('funAcl', st.db.doc('fun/acl'), d => { st.funAcl = d.exists ? (d.data() || {}).ids || [] : null; funNav(); });
       sub('pairs', st.db.collection('pairs'), s => { st.pairs = rows(s); });
       sub('guideDoc', st.db.doc('guide/main'), d => { st.guide = d.exists ? d.data() : null; });
       sub('svResp', st.db.collection('surveyResponses'), s => { st.svResp = new Map(rows(s).map(x => [x.id, x])); });
