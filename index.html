@@ -2403,11 +2403,19 @@ const attendance = {
       h('div', null, h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록')),
       h('div', { class: 'dhead' }, h('h1', { class: 'num' }, fdate(x.date)), h('div', { class: 'chips' }, chip(x.kind, 'acc'), x.time && chip(x.time), x.label && chip(x.label)),
         h('span', { style: 'flex:1' }), ivNames(x).length > 1 ? h('button', { class: 'btn', type: 'button', onclick: () => { st.splitOpen = !st.splitOpen; attendance.detail(); } }, st.splitOpen ? '나누기 닫기' : '면접관별 나누기') : null,
+        isAdmin() ? h('button', { class: 'btn', type: 'button', onclick: () => { st.staffEdit = st.staffEdit === x.id ? null : x.id; attendance.detail(); } }, st.staffEdit === x.id ? '담당 닫기' : '담당·시간 수정') : null,
         h('button', { class: 'btn', type: 'button', onclick: () => { st.pickOpen = !st.pickOpen; attendance.detail(); } }, st.pickOpen ? '배정 닫기' : '학생 배정'),
         confirmBtn('일정 삭제', async () => {
           for (const [, a] of rows) await write(() => st.db.doc('attendance/' + a.id).delete());
           await write(() => st.db.doc('sessions/' + x.id).delete(), '일정을 삭제했어요');
         })),
+      st.staffEdit === x.id ? panel('담당·시간 수정', null, h('form', { class: 'stack', onsubmit: async e => { e.preventDefault();
+          const staff = $('#se-staff').value.split('\n').map(l => l.trim()).filter(Boolean).join('\n'), time = $('#se-time').value.trim(), label = $('#se-label').value.trim();
+          if (await write(() => st.db.doc('sessions/' + x.id).update({ staff, time, label }), '저장했어요')) { st.staffEdit = null; attendance.detail(); } } },
+        h('div', { class: 'frow' }, h('input', { class: 'in', id: 'se-time', value: x.time || '', placeholder: '시간 (예: 16:30~19:30)', 'aria-label': '시간' }), h('input', { class: 'in', id: 'se-label', value: x.label || '', placeholder: '일정 이름 (선택)', 'aria-label': '일정 이름' })),
+        h('textarea', { class: 'in', id: 'se-staff', rows: 5, 'aria-label': '담당', placeholder: '면접관: 홍길동, 김철수\n공통문항 해설 특강: 이영희\n현장조교: 박민수, 최지우' }, x.staff || ''),
+        h('div', { class: 'muted small' }, '한 줄에 역할 하나씩 "역할: 이름, 이름" 형식으로 적어 주세요. 면접관 줄은 면접관 배정·나누기에 그대로 쓰여요.'),
+        h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), h('button', { class: 'btn', type: 'button', onclick: () => { st.staffEdit = null; attendance.detail(); } }, '취소')))) :
       x.staff && h('div', { class: 'muted pre' }, x.staff),
       h('div', { class: 'tiles' }, tile('배정', rows.length, '이 일정에 오는 학생'), tile('출석', n('출석'), '지각 ' + n('지각') + '명 별도'), tile('결석', n('결석')), tile('미확인', n('예정'), '아직 체크하지 않음')),
       st.splitOpen && ivNames(x).length > 1 && panel('면접관별 나누기', null, h('div', { class: 'stack' },
