@@ -940,7 +940,7 @@ const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격
 const rcls = v => v === '합격' ? 'ok' : v === '불합격' ? 'bad' : v === '예비' ? 'warn' : '';
 
 const st = {
-  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
+  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
   view: 'home', sel: ls.get('sel', null), tab: (t => TABS.some(([k]) => k === t) ? t : 'info')(ls.get('tab', 'info')),
   f: { q: '', status: 'active', mentor: '', field: '', r: '' }, me: '',
   draft: null, qDraft: null, fDraft: null, essayEdit: null, attSel: ls.get('attSel', null), pickOpen: false, picked: new Set(), pickQ: '', bulk: null, pending: false
@@ -3174,11 +3174,13 @@ async function svExport(act, resp, loose) {
 const FUN = { img: {}, ready: false, loading: false, scores: null, g: null };
 const funExec = () => typeof isExec === 'function' && isExec();
 function funOk() { return signedIn() && (funExec() || (Array.isArray(st.funAcl) && st.funAcl.includes(st.uid))); }
-function funNav() { const ok = funOk(); ['#funItem', '#msFun', '#smkItem', '#msSmk'].forEach(s => { const e = $(s); if (e) e.hidden = !ok; }); }
+// 흡연장 권한: fun/smk 문서가 아직 없으면 휴게실 권한을 그대로 따름
+function smkOk() { if (!signedIn()) return false; if (funExec()) return true; const ids = Array.isArray(st.smkAcl) ? st.smkAcl : st.funAcl; return Array.isArray(ids) && ids.includes(st.uid); }
+function funNav() { const ok = funOk(), sk = smkOk(); ['#funItem', '#msFun'].forEach(s => { const e = $(s); if (e) e.hidden = !ok; }); ['#smkItem', '#msSmk'].forEach(s => { const e = $(s); if (e) e.hidden = !sk; }); }
 async function funAssets() {
   if (FUN.ready || FUN.loading || !st.db) return; FUN.loading = true;
   try { const d = await st.db.doc('fun/assets').get(); const a = d.exists ? d.data() : null;
-    if (a && a.hero && a.salute && a.kuukuu) { await Promise.all(['hero', 'salute', 'kuukuu'].map(k => new Promise((ok, no) => { const i = new Image(); i.onload = () => { FUN.img[k] = i; ok(); }; i.onerror = no; i.src = a[k]; }))); FUN.ready = true; }
+    if (a && a.orbit) { await new Promise((ok, no) => { const i = new Image(); i.onload = () => { FUN.img.orbit = i; FUN.spr = null; ok(); }; i.onerror = no; i.src = a.orbit; }); FUN.ready = true; }
   } catch {}
   FUN.loading = false; FUN.tried = true; lounge.update();
 }
@@ -3187,115 +3189,13 @@ async function funScores() {
   lgRank();
 }
 const funMine = () => (FUN.scores || []).find(x => x.id === st.uid) || null;
-function lgHeart(c, x, y, s) { y -= s / 2; c.beginPath(); c.moveTo(x, y + s * .3); c.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); c.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .78, x, y + s); c.bezierCurveTo(x, y + s * .78, x + s * .5, y + s * .6, x + s * .5, y + s * .3); c.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); c.fill(); }
-function lgGame(stage) {
-  const cv = h('canvas', { class: 'lg-cv', 'aria-label': '상일이 밥주기 게임 화면' }), ov = h('div', { class: 'lg-ov' });
-  stage.replaceChildren(cv, ov);
-  const c = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1, S = 1, raf = 0, last = 0;
-  const g = FUN.g = { run: false, paused: false, t: 0, score: 0, lives: 3, combo: 0, objs: [], parts: [], px: 0, tx: null, inv: 0, cry: 0, love: 0, shake: 0, flash: 0, spawn: .6, lv: 1, lvShow: 0, keys: { l: false, r: false } };
-  const size = () => { const r = stage.getBoundingClientRect(); const ow = W; dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); S = Math.min(W / 360, H / 640); g.px = ow ? g.px * W / ow : W / 2; if (!g.run) draw(); };
-  const ro = new ResizeObserver(size); ro.observe(stage);
-  const PW = () => 92 * S, PH = () => PW() * 284 / 300, GY = () => H - 14 * S;
-  const level = t => t < 15 ? 1 : 2 + Math.floor((t - 15) / 20);
-  const spawnOne = kind => {
-    const L = g.lv, sp = (150 + 24 * Math.min(L - 1, 10)) * S;
-    const w = kind === 's' ? 33 * S : 46 * S, hh = kind === 's' ? 33 * S * 200 / 114 : 46 * S * 141 / 150;
-    const x = w / 2 + Math.random() * (W - w);
-    g.objs.push({ k: kind, x, bx: x, y: -hh, w, h: hh, vy: sp * (.9 + Math.random() * .3), rot: 0, vr: kind === 'k' ? (Math.random() - .5) * 4 : 0,
-      wob: kind === 'k' && L >= 4 ? { a: (18 + 6 * Math.min(L - 4, 5)) * S, f: 1.4 + Math.random() * 1.2, p: Math.random() * 6.28 } : null, age: 0 });
-  };
-  const burst = (x, y) => { for (let i = 0; i < 6; i++) g.parts.push({ x, y, vx: (Math.random() - .5) * 90 * S, vy: -(60 + Math.random() * 80) * S, life: .9, s: (8 + Math.random() * 6) * S }); };
-  const over = async () => {
-    g.run = false; cancelAnimationFrame(raf); draw();
-    const r = await funSave('salute', g.score);
-    lgResult(ov, g.score + '병', '상일이가 마신 로얄살루트', r, start);
-  };
-  const step = dt => {
-    g.t += dt; const L = level(g.t); if (L !== g.lv) { g.lv = L; g.lvShow = 1.4; }
-    const wide = Math.max(1, W / (360 * S)), gap = Math.max(.34, .95 * Math.pow(.9, L - 1)) / Math.min(2.2, wide), kr = Math.min(.65, .3 + .05 * (L - 1));
-    g.spawn -= dt;
-    if (g.spawn <= 0) { const k = Math.random() < kr ? 'k' : 's'; spawnOne(k); if (L >= 6 && k === 'k' && Math.random() < .35) spawnOne('k'); g.spawn = gap * (.75 + Math.random() * .5); }
-    const pw = PW(), sp = 400 * S * Math.min(1.6, Math.sqrt(Math.max(1, W / (360 * S))));
-    if (g.keys.l && !g.keys.r) g.px -= sp * dt; else if (g.keys.r && !g.keys.l) g.px += sp * dt;
-    if (g.tx != null) g.px += (g.tx - g.px) * Math.min(1, dt * 16);
-    g.px = Math.max(pw / 2, Math.min(W - pw / 2, g.px));
-    const ph = PH(), top = GY() - ph, fx = g.px, fy = top + .47 * ph, fr = .26 * pw * .9;
-    for (let i = g.objs.length - 1; i >= 0; i--) { const o = g.objs[i]; o.age += dt; o.y += o.vy * dt; o.rot += o.vr * dt;
-      if (o.wob) o.x = Math.max(o.w / 2, Math.min(W - o.w / 2, o.bx + Math.sin(o.age * o.wob.f * 2 + o.wob.p) * o.wob.a));
-      const or = o.k === 's' ? .5 * o.w : .4 * o.w;
-      if (Math.hypot(o.x - fx, o.y - fy) < fr + or) {
-        g.objs.splice(i, 1);
-        if (o.k === 's') { g.score++; g.combo++; g.love = .7; burst(fx, top + .2 * ph); }
-        else if (g.inv <= 0) { g.lives--; g.combo = 0; g.cry = 1.1; g.shake = .35; g.flash = .3; g.inv = 1; if (g.lives <= 0) { over(); return; } }
-        continue;
-      }
-      if (o.y - o.h / 2 > H) { if (o.k === 's') g.combo = 0; g.objs.splice(i, 1); }
-    }
-    for (let i = g.parts.length - 1; i >= 0; i--) { const p = g.parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * S * dt; if (p.life <= 0) g.parts.splice(i, 1); }
-    ['inv', 'cry', 'love', 'shake', 'flash', 'lvShow'].forEach(k => { g[k] = Math.max(0, g[k] - dt); });
-  };
-  const draw = () => {
-    if (!W) return;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#15172e'); bg.addColorStop(1, '#2b1f47'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
-    c.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 40; i++) { const x = (i * 97 % 360) / 360 * W, y = (i * 53 % 300) / 300 * H * .7; c.fillRect(x, y, 2 * S, 2 * S); }
-    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(0, GY(), W, H - GY());
-    c.save(); if (g.shake > 0) c.translate((Math.random() - .5) * 12 * S * g.shake / .35, (Math.random() - .5) * 8 * S * g.shake / .35);
-    g.objs.forEach(o => { const im = FUN.img[o.k === 's' ? 'salute' : 'kuukuu']; c.save(); c.translate(o.x, o.y); if (o.k === 's') { const r = o.h * .62, gl = c.createRadialGradient(0, 0, 0, 0, 0, r); gl.addColorStop(0, 'rgba(255,214,120,.55)'); gl.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r, 0, 6.28); c.fill(); } if (o.rot) c.rotate(o.rot); c.drawImage(im, -o.w / 2, -o.h / 2, o.w, o.h); c.restore(); });
-    const pw = PW(), ph = PH(), left = g.px - pw / 2, top = GY() - ph;
-    c.globalAlpha = g.inv > 0 && Math.floor(g.inv * 10) % 2 ? .45 : 1; c.drawImage(FUN.img.hero, left, top, pw, ph); c.globalAlpha = 1;
-    const eyes = [[.347, .46], [.572, .431]].map(([ex, ey]) => [left + ex * pw, top + ey * ph]);
-    if (g.cry > 0) { const k = Math.min(1, (1.1 - g.cry) * 4);
-      eyes.forEach(([x, y]) => { c.fillStyle = 'rgba(110,190,255,.9)'; const len = (6 + 22 * k) * S;
-        c.beginPath(); c.moveTo(x - 3 * S, y + 2 * S); c.quadraticCurveTo(x - 4 * S, y + len * .6, x - 1 * S, y + len); c.quadraticCurveTo(x + 3 * S, y + len * .6, x + 3 * S, y + 2 * S); c.fill();
-        const dy = ((1.1 - g.cry) * 70 * S) % (40 * S); c.beginPath(); c.arc(x, y + len + dy, 2.6 * S, 0, 6.28); c.fill(); });
-      c.fillStyle = 'rgba(255,255,255,.9)'; c.font = '700 ' + Math.round(13 * S) + 'px Paperlogy, sans-serif'; c.textAlign = 'center'; c.fillText('으앙', g.px, top - 6 * S);
-    }
-    if (g.love > 0) { const s = (.15 + .05 * Math.sin((0.7 - g.love) * 18)) * pw; c.fillStyle = '#ff3b6b'; eyes.forEach(([x, y]) => lgHeart(c, x, y, s)); }
-    g.parts.forEach(p => { c.globalAlpha = Math.max(0, p.life); c.fillStyle = '#ff6b8f'; lgHeart(c, p.x, p.y, p.s); }); c.globalAlpha = 1;
-    c.restore();
-    if (g.flash > 0) { c.fillStyle = 'rgba(255,40,60,' + (g.flash * .9) + ')'; c.fillRect(0, 0, W, H); }
-    // 점수판
-    c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '700 ' + Math.round(22 * S) + 'px Paperlogy, sans-serif'; c.fillText(g.score + '병', 14 * S, 34 * S);
-    c.fillStyle = '#ff3b6b'; for (let i = 0; i < 3; i++) { c.globalAlpha = i < g.lives ? 1 : .2; lgHeart(c, 20 * S + i * 20 * S, 52 * S, 14 * S); } c.globalAlpha = 1;
-    c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '600 ' + Math.round(13 * S) + 'px Paperlogy, sans-serif'; c.fillText(g.lv + '단계', W - 14 * S, 30 * S);
-    if (g.combo >= 3) { c.textAlign = 'center'; c.fillStyle = '#ffd36b'; c.font = '700 ' + Math.round(16 * S) + 'px Paperlogy, sans-serif'; c.fillText('콤보 ×' + g.combo, W / 2, 34 * S); }
-    if (g.lvShow > 0 && g.lv > 1) { c.textAlign = 'center'; c.globalAlpha = Math.min(1, g.lvShow); c.fillStyle = '#fff'; c.font = '700 ' + Math.round(28 * S) + 'px Paperlogy, sans-serif'; c.fillText(g.lv + '단계!', W / 2, H * .38); c.globalAlpha = 1; }
-  };
-  const loop = ts => {
-    if (!cv.isConnected || st.view !== 'lounge') { g.run = false; ro.disconnect(); return; }
-    const dt = Math.min(.033, (ts - last) / 1000 || 0); last = ts;
-    if (g.run && !g.paused) step(dt);
-    draw(); if (g.run) raf = requestAnimationFrame(loop);
-  };
-  function start() {
-    Object.assign(g, { run: true, paused: false, t: 0, score: 0, lives: 3, combo: 0, objs: [], parts: [], inv: 0, cry: 0, love: 0, shake: 0, flash: 0, spawn: .8, lv: 1, lvShow: 0, px: W / 2, tx: null });
-    ov.hidden = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-  }
-  const pause = () => { if (!g.run || g.paused) return; g.paused = true; ov.hidden = false; ov.replaceChildren(h('div', { class: 'lg-card' }, h('b', null, '잠깐 멈췄어요'), h('button', { class: 'btn pri lg-go', type: 'button', onclick: () => { g.paused = false; ov.hidden = true; last = performance.now(); } }, '계속하기'))); };
-  const key = (e, on) => { if (st.view !== 'lounge') return; const k = e.key; if (k === 'ArrowLeft' || k === 'a' || k === 'A') { g.keys.l = on; if (g.run) e.preventDefault(); } else if (k === 'ArrowRight' || k === 'd' || k === 'D') { g.keys.r = on; if (g.run) e.preventDefault(); }
-    else if (on && (k === ' ' || k === 'Enter') && !g.run && !ov.hidden && document.activeElement === document.body) { e.preventDefault(); start(); } };
-  const kd = e => key(e, true), ku = e => key(e, false);
-  window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
-  const vis = () => { if (document.hidden) pause(); }; document.addEventListener('visibilitychange', vis);
-  const px = e => { const r = cv.getBoundingClientRect(); return e.clientX - r.left; };
-  cv.addEventListener('pointerdown', e => { g.tx = px(e); cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (g.tx != null) g.tx = px(e); });
-  const up = () => { g.tx = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  new MutationObserver((m, ob) => { if (!cv.isConnected) { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); ro.disconnect(); ob.disconnect(); } }).observe(document.getElementById('main'), { childList: true, subtree: true });
-  ov.replaceChildren(h('div', { class: 'lg-card' }, h('div', { class: 'lg-title' }, '상일이 밥주기'),
-    h('p', null, '떨어지는 로얄살루트는 받아 마시고, 쿠우쿠우는 피하세요.'),
-    h('p', { class: 'lg-sub' }, '컴퓨터는 ← → 키, 폰은 화면을 누른 채 좌우로 끌기 · 쿠우쿠우 3번 맞으면 끝'),
-    h('button', { class: 'btn pri lg-go', type: 'button', onclick: start }, '시작')));
-  size();
-}
-const LG_GAMES = [['salute', '상일이 밥주기', '병'], ['whack', '상일이 잡기', '점'], ['tower', '상일이 탑 쌓기', '층']];
+const LG_GAMES = [['orbit', '상일이의 궤도 러시', '점']];
 const lgUnit = k => (LG_GAMES.find(x => x[0] === k) || [0, 0, ''])[2];
 const funGameOf = x => x.game || 'salute';
+const LG_GAME = 'orbit';
 async function funSave(game, score) {
-  const id = game === 'salute' ? st.uid : st.uid + '__' + game;
-  const mine = (FUN.scores || []).find(x => x.id === id), prev = (mine && mine.best) || 0, best = Math.max(score, prev);
+  const id = st.uid;
+  const m0 = (FUN.scores || []).find(x => x.id === id), mine = m0 && funGameOf(m0) === game ? m0 : null, prev = (mine && mine.best) || 0, best = Math.max(score, prev);
   if (st.db && st.uid) { try { await st.db.doc('funScores/' + id).set({ name: st.me || '이름 없음', best, games: ((mine && mine.games) || 0) + 1, at: new Date().toISOString(), game }); } catch {} }
   await funScores();
   const list = (FUN.scores || []).filter(x => funGameOf(x) === game).sort((a, b) => (b.best || 0) - (a.best || 0)), rank = list.findIndex(x => x.id === id) + 1;
@@ -3308,9 +3208,9 @@ function lgResult(ov, big, label, r, retry) {
 }
 function lgRank() {
   const box = $('#lg-rank'); if (!box) return;
-  const game = st.lgGame || 'salute', unit = lgUnit(game);
+  const game = LG_GAME, unit = lgUnit(game);
   const list = (FUN.scores || []).filter(x => funGameOf(x) === game).sort((a, b) => (b.best || 0) - (a.best || 0) || (a.at || '').localeCompare(b.at || ''));
-  const meId = game === 'salute' ? st.uid : st.uid + '__' + game;
+  const meId = st.uid;
   box.replaceChildren(panel('랭킹 · ' + (LG_GAMES.find(x => x[0] === game) || [0, ''])[1], h('span', { class: 'muted small' }, '최고 기록'), FUN.scores == null ? h('p', { class: 'muted' }, '불러오는 중…') : list.length ? h('ol', { class: 'lg-rk' }, list.slice(0, 10).map((x, i) => h('li', { class: x.id === meId ? 'me' : '' },
     h('span', { class: 'lg-no num' }, i + 1), h('span', { class: 'lg-nm' }, x.name || '이름 없음'), h('b', { class: 'num' }, (x.best || 0) + unit), h('span', { class: 'muted small num' }, (x.games || 0) + '판')))) : h('p', { class: 'muted', style: 'margin:0' }, '아직 기록이 없어요. 첫 기록을 세워 보세요!')));
 }
@@ -3319,18 +3219,20 @@ async function funImport(e) {
   const a = o && o.collections && o.collections.fun && o.collections.fun.assets; if (!a) { toast('게임 이미지 파일이 아니에요'); return; }
   if (await write(() => st.db.doc('fun/assets').set(a), '게임 이미지를 넣었어요')) { FUN.ready = false; FUN.tried = false; }
 }
-/* 관리자 → 멘토 관리: 휴게실을 볼 멘토 지정 (소유자·경영진만) */
+/* 관리자 → 멘토 관리: 휴게실·흡연장을 볼 멘토 따로 지정 (소유자·경영진만) */
 function funAdminPanel() {
   if (!funExec()) return null;
-  const ids = Array.isArray(st.funAcl) ? st.funAcl : [];
   const always = id => id === st.ownerId || (typeof isExecId === 'function' && isExecId(id));
   const ms = (st.mentorDocs || []).filter(m => m.name && !(typeof isOut === 'function' && isOut(m.id)) && !always(m.id) && m.id !== st.uid).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  const toggle = async (id, on) => { const next = on ? [...new Set(ids.concat(id))] : ids.filter(x => x !== id); await write(() => st.db.doc('fun/acl').set({ ids: next }), on ? '휴게실 권한을 줬어요' : '휴게실 권한을 뺐어요'); if (document.activeElement) document.activeElement.blur(); setTimeout(() => { if (st.view === 'manage') manage.update(); }, 50); };
-  return panel('휴게실·흡연장 권한', h('span', { class: 'muted small' }, ids.length + '명 지정'), h('div', { class: 'stack' },
-    h('p', { class: 'muted small', style: 'margin:0' }, '소유자·경영진과 체크한 멘토에게만 휴게실·흡연장 메뉴가 보여요. 다른 사람에게는 메뉴 자체가 안 보여요.'),
-    ms.length ? h('div', { class: 'fun-acl' }, ms.map(m => h('label', { class: 'ck' + (ids.includes(m.id) ? ' on' : '') }, h('input', { type: 'checkbox', checked: ids.includes(m.id), onchange: e => toggle(m.id, e.target.checked) }), m.name))) : h('p', { class: 'muted small', style: 'margin:0' }, '지정할 수 있는 멘토가 없어요'),
+  const lgIds = Array.isArray(st.funAcl) ? st.funAcl : [], skIds = Array.isArray(st.smkAcl) ? st.smkAcl : lgIds;
+  const toggle = async (doc, ids, label, id, on) => { const next = on ? [...new Set(ids.concat(id))] : ids.filter(x => x !== id); await write(() => st.db.doc(doc).set({ ids: next }), label + (on ? ' 권한을 줬어요' : ' 권한을 뺐어요')); if (document.activeElement) document.activeElement.blur(); setTimeout(() => { if (st.view === 'manage') manage.update(); }, 50); };
+  const grid = (doc, ids, label) => h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'bar' }, h('b', null, label), h('span', { class: 'muted small' }, ids.length + '명 지정')),
+    ms.length ? h('div', { class: 'fun-acl' }, ms.map(m => h('label', { class: 'ck' + (ids.includes(m.id) ? ' on' : '') }, h('input', { type: 'checkbox', checked: ids.includes(m.id), onchange: e => toggle(doc, ids, label, m.id, e.target.checked) }), m.name))) : h('p', { class: 'muted small', style: 'margin:0' }, '지정할 수 있는 멘토가 없어요'));
+  return panel('휴게실·흡연장 권한', null, h('div', { class: 'stack' },
+    h('p', { class: 'muted small', style: 'margin:0' }, '소유자·경영진은 둘 다 늘 들어갈 수 있어요. 멘토는 각각 체크한 곳만 메뉴가 보이고, 안 보이는 사람에게는 메뉴 자체가 없어요.'),
+    grid('fun/acl', lgIds, '휴게실'), grid('fun/smk', skIds, '흡연장'),
     h('div', { class: 'bar' }, h('label', { class: 'btn sm' }, '게임 이미지 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: funImport })),
-      h('span', { class: 'muted small' }, '상일이 사진·로고 이미지가 들어 있는 파일(illumine-fun-….json)을 한 번만 넣으면 돼요'))));
+      h('span', { class: 'muted small' }, '상일이 이미지가 들어 있는 파일(illumine-fun-….json)을 한 번만 넣으면 돼요'))));
 }
 /* 공용: 캔버스 무대 */
 function lgStage(stage, label) {
@@ -3350,122 +3252,159 @@ function lgStage(stage, label) {
   size();
   return o;
 }
-/* 상일이 얼굴 위 효과 (img 좌상단 x,y, 폭 w, 높이 hh) */
-function lgFx(c, S, x, y, w, hh, kind, k) {
-  const eyes = [[.347, .46], [.572, .431]].map(([ex, ey]) => [x + ex * w, y + ey * hh]);
-  if (kind === 'love') { c.fillStyle = '#ff3b6b'; const s = (.15 + .04 * Math.sin(k * 18)) * w; eyes.forEach(([a, b]) => lgHeart(c, a, b, s)); }
-  if (kind === 'cry') { c.fillStyle = 'rgba(110,190,255,.9)'; eyes.forEach(([a, b]) => { const len = w * (.06 + .22 * Math.min(1, k * 4));
-    c.beginPath(); c.moveTo(a - .03 * w, b + .02 * w); c.quadraticCurveTo(a - .04 * w, b + len * .6, a - .01 * w, b + len); c.quadraticCurveTo(a + .03 * w, b + len * .6, a + .03 * w, b + .02 * w); c.fill(); }); }
+/* ---------- 게임: 상일이의 궤도 러시 (원버튼) ---------- */
+function lgOrbitSprite() {
+  if (FUN.spr) return FUN.spr; const im = FUN.img.orbit; if (!im) return null;
+  const o = 10, w = im.width, hh = im.height, spr = document.createElement('canvas'); spr.width = w + o * 2; spr.height = hh + o * 2;
+  const x = spr.getContext('2d'), tc = document.createElement('canvas'); tc.width = spr.width; tc.height = spr.height; const t = tc.getContext('2d');
+  t.drawImage(im, o, o); t.globalCompositeOperation = 'source-in'; t.fillStyle = '#fff'; t.fillRect(0, 0, tc.width, tc.height);
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; x.drawImage(tc, Math.cos(a) * 6, Math.sin(a) * 6); }
+  x.drawImage(im, o, o); return (FUN.spr = spr);
+}
+function lgOrbit(stage) {
+  const o = lgStage(stage, '상일이의 궤도 러시 게임 화면'), { c, ov } = o;
+  const TAU = Math.PI * 2, PI = Math.PI, WARN = .55, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = (a, b) => a + Math.random() * (b - a), wrap = a => { a %= TAU; if (a > PI) a -= TAU; if (a <= -PI) a += TAU; return a; }, fwd = a => ((a % TAU) + TAU) % TAU;
+  const spr = lgOrbitSprite();
+  const dark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+  let C = {};
+  const pal = () => { C = dark() ? { bg: '#2a120b', ink: '#ffe9d2', sun: '#ff7d45', star: '#ffd53d', acc: '#45dccd', pl: '#ffffff' } : { bg: '#ff6a3d', ink: '#24142c', sun: '#fff0d4', star: '#ffd53d', acc: '#007f78', pl: '#ffffff' }; stage.style.background = C.bg; };
+  pal();
+  let W, H, CX, CY, U, R0, R1, PR, OR, SR;
+  const dims = () => { W = o.W; H = o.H; U = Math.min(W, H); CX = W / 2; CY = H / 2 + U * .05; R0 = U * .24; R1 = U * .40; PR = U * .042; OR = U * .034; SR = U * .026; };
+  o.onSize = () => { dims(); if (S && S.mode !== 'play') draw(); };
+  const BG = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(.4, 1), p: rnd(0, TAU) }));
+  let S = null, raf = 0, last = 0, busy = false;
+  const reset = play => { S = { mode: play ? 'play' : 'menu', t: 0, ang: -PI / 2, cum: 0, ring: 0, p: 0, w: play ? 1.9 : 1.25, score: 0, combo: 1, obs: [], sp: [], parts: [], pops: [], trail: [], shake: 0, scale: 1, spawnT: 1.3, sparkT: .5, lastSwap: -9, squash: 0, deadT: 0, auto: 1.2, bump: 0 }; };
+  const gap = () => .55 + S.w * .12, rad = p => R0 + (R1 - R0) * p, at = (p, a) => ({ x: CX + Math.cos(a) * rad(p), y: CY + Math.sin(a) * rad(p) }), ppos = () => at(S.p, S.ang);
+  function canObs(ring, a) { for (const b of S.obs) { const d = Math.abs(wrap(b.a - a)); if (b.ring !== ring && d < gap()) return false; if (b.ring === ring && d < .5) return false; } return true; }
+  function addObs(ring, a) { S.obs.push({ ring, a, age: 0, rot: rnd(0, TAU), pd: 9, passed: false, die: S.cum + fwd(a - S.ang) + 1 }); S.sp = S.sp.filter(s => s.ring !== ring || Math.abs(wrap(s.a - a)) > .35); }
+  function addSpark(ring, a) { for (const b of S.obs) if (b.ring === ring && Math.abs(wrap(b.a - a)) < .4) return; for (const s of S.sp) if (Math.abs(wrap(s.a - a)) < .3) return; S.sp.push({ ring, a, age: 0, die: S.cum + fwd(a - S.ang) + .8 }); }
+  function spawnPattern() {
+    const b = S.ang + PI + .4 + rnd(0, .6), g = gap(), r = Math.random() < .5 ? 0 : 1, k = Math.random(); let L;
+    if (S.t < 7 || k < .35) L = [[r, b]]; else if (k < .6) L = [[r, b], [1 - r, b + g], [r, b + 2 * g]]; else if (k < .8) L = [[r, b], [r, b + .55], [r, b + 1.1]]; else L = [[r, b], [1 - r, b + g]];
+    for (const [ring, a] of L) if (canObs(ring, a)) addObs(ring, a);
+    if (L.length === 3 && L[1][0] === r) addSpark(1 - r, b + .55);
+    S.spawnT = Math.max(.5, 1.4 - S.t * .018) + (L[L.length - 1][1] - b) / S.w;
+  }
+  const burst = (x, y, n, cols, sp, sz) => { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * sp; S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.4, 1), col: cols[i % cols.length], sz: rnd(.5, 1) * sz }); } };
+  const pop = (x, y, txt, big, life) => S.pops.push({ x, y, txt, life: life || 1, big });
+  function swap(auto) { S.ring = 1 - S.ring; S.lastSwap = S.t; S.squash = 1; if (!auto) { const P = ppos(); burst(P.x, P.y, 5, [C.pl, C.sun], U * .25, U * .008); } }
+  function near() { S.score += 5; S.bump = 1; const P = ppos(); pop(P.x, P.y - PR * 2, '간발! +5', true); if (!RM) S.shake = Math.max(S.shake, .25); burst(P.x, P.y, 10, [C.acc, C.pl], U * .5, U * .01); }
+  function collect(s) { S.score += S.combo; S.bump = 1; const q = at(s.ring, s.a); pop(q.x, q.y - SR * 2, '+' + S.combo, S.combo >= 5); S.combo = Math.min(S.combo + 1, 9); burst(q.x, q.y, 10, [C.star, C.pl], U * .4, U * .01); }
+  function die() {
+    S.mode = 'dead'; S.deadT = 0; S.scale = .15; busy = false;
+    const P = ppos(); burst(P.x, P.y, 45, [C.pl, C.ink, C.star, C.sun], U * 1.1, U * .016);
+    const ux = P.x - CX, uy = P.y - CY, ul = Math.hypot(ux, uy) || 1; S.corpse = { x: P.x, y: P.y, vx: ux / ul * U * .9, vy: uy / ul * U * .9 - U * .25, r: 0, vr: (Math.random() < .5 ? -1 : 1) * rnd(7, 11) };
+    if (!RM) S.shake = 1;
+  }
+  function update(dt) {
+    S.t += dt; if (S.mode === 'play') S.w = Math.min(4.2, 1.9 + S.t * .035);
+    const da = S.w * dt; S.ang += da; S.cum += da; S.p += (S.ring - S.p) * Math.min(1, dt * 20); S.squash *= Math.pow(.002, dt);
+    const P = ppos(); S.trail.unshift(P); if (S.trail.length > 16) S.trail.pop();
+    if (S.mode === 'menu') { S.auto -= dt; if (S.auto <= 0) { S.auto = rnd(.7, 1.5); swap(true); } return; }
+    S.spawnT -= dt; if (S.spawnT <= 0) spawnPattern();
+    S.sparkT -= dt; if (S.sparkT <= 0) { S.sparkT = rnd(.6, 1.2); addSpark(Math.random() < .5 ? 0 : 1, S.ang + PI + rnd(.4, 1.3)); }
+    for (const b of S.obs) {
+      b.age += dt; b.rot += dt * 2.5; const d = wrap(b.a - S.ang);
+      if (b.age > WARN && !b.passed && b.pd > 0 && b.pd < 1 && d <= 0) { b.passed = true; if (b.ring !== S.ring) { if (S.t - S.lastSwap < .35) near(); else S.score += 1; } }
+      b.pd = d;
+      if (b.age > WARN && S.cum < b.die) { const q = at(b.ring, b.a); if (Math.hypot(q.x - P.x, q.y - P.y) < (PR + OR) * .78) { die(); return; } }
+    }
+    S.obs = S.obs.filter(b => S.cum < b.die + .6);
+    for (const s of S.sp) { s.age += dt; const q = at(s.ring, s.a); if (Math.hypot(q.x - P.x, q.y - P.y) < PR + SR) { s.got = true; collect(s); } else if (S.cum > s.die) { s.got = true; if (S.combo > 2) pop(q.x, q.y, '콤보 끝'); S.combo = 1; } }
+    S.sp = S.sp.filter(s => !s.got);
+  }
+  function fx(dt) {
+    const k0 = S.corpse; if (k0) { k0.x += k0.vx * dt; k0.y += k0.vy * dt; k0.r += k0.vr * dt; }
+    for (const p of S.parts) { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.pow(.08, dt); p.vx *= k; p.vy *= k; p.life -= dt; } S.parts = S.parts.filter(p => p.life > 0);
+    for (const p of S.pops) { p.y -= U * .12 * dt; p.life -= dt * .9; } S.pops = S.pops.filter(p => p.life > 0);
+    S.bump = Math.max(0, S.bump - dt * 8);
+  }
+  const starPath = (x, y, r, n, ir, rot) => { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * PI / n, rr = i % 2 ? r * ir : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); };
+  const circ = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
+  function drawSi(x, y, hh, rot, sx, sy, al) { if (!spr) return; const s = hh / spr.height; c.save(); c.globalAlpha = al; c.translate(x, y); c.rotate(rot); c.scale(sx * s, sy * s); c.drawImage(spr, -spr.width / 2, -spr.height * .46); c.restore(); c.globalAlpha = 1; }
+  const FONT = "Paperlogy, 'Noto Sans KR', sans-serif";
+  function draw() {
+    if (!S || !W) return;
+    const P = ppos(), alive = S.mode !== 'dead', now = performance.now() / 1000;
+    c.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+    if (S.shake > 0) c.translate((Math.random() - .5) * S.shake * 16, (Math.random() - .5) * S.shake * 16);
+    c.fillStyle = C.ink; for (const b of BG) { c.globalAlpha = .12 + .1 * Math.sin(now * 1.5 + b.p); starPath(b.x * W, b.y * H, U * .012 * b.s, 4, .35, now * .3 + b.p); c.fill(); }
+    c.strokeStyle = C.ink; c.lineCap = 'round';
+    [.55, .7, .88, 1.08, 1.3].forEach((f, i) => { c.globalAlpha = .13; c.lineWidth = U * .006; c.setLineDash([1, U * .035]); c.lineDashOffset = now * U * .02 * (i % 2 ? 1 : -1); circ(CX, CY, U * f); c.stroke(); });
+    c.setLineDash([]);
+    c.fillStyle = C.sun; c.globalAlpha = .35; const sr = U * .115 * (1 + .03 * Math.sin(now * 3));
+    for (let i = 0; i < 12; i++) { const a = now * .15 + i * TAU / 12; c.beginPath(); c.moveTo(CX + Math.cos(a - .09) * sr * 1.15, CY + Math.sin(a - .09) * sr * 1.15); c.lineTo(CX + Math.cos(a) * sr * (i % 2 ? 1.55 : 1.8), CY + Math.sin(a) * sr * (i % 2 ? 1.55 : 1.8)); c.lineTo(CX + Math.cos(a + .09) * sr * 1.15, CY + Math.sin(a + .09) * sr * 1.15); c.fill(); }
+    c.globalAlpha = 1; circ(CX, CY, sr); c.fillStyle = C.sun; c.fill(); c.lineWidth = U * .008; c.strokeStyle = C.ink; c.stroke();
+    let dx = P.x - CX, dy = P.y - CY; const dl = Math.hypot(dx, dy) || 1; dx = dx / dl * sr * .07; dy = dy / dl * sr * .07; c.fillStyle = C.ink;
+    if (alive) { for (const s of [-1, 1]) { circ(CX + s * sr * .33 + dx, CY - sr * .12 + dy, sr * .11); c.fill(); } c.beginPath(); c.arc(CX + dx * .5, CY + sr * .18 + dy * .5, sr * .22, .15 * PI, .85 * PI); c.lineWidth = U * .007; c.stroke(); }
+    else { c.lineWidth = U * .007; for (const s of [-1, 1]) { const ex = CX + s * sr * .33, ey = CY - sr * .12, e = sr * .1; c.beginPath(); c.moveTo(ex - e, ey - e); c.lineTo(ex + e, ey + e); c.moveTo(ex + e, ey - e); c.lineTo(ex - e, ey + e); c.stroke(); } circ(CX, CY + sr * .3, sr * .13); c.fill(); }
+    c.fillStyle = C.bg; c.globalAlpha = .35; for (const s of [-1, 1]) { circ(CX + s * sr * .55, CY + sr * .18, sr * .12); c.fill(); } c.globalAlpha = 1;
+    c.lineWidth = U * .012; c.lineCap = 'round'; c.setLineDash([1, U * .03]);
+    for (const i of [0, 1]) { c.globalAlpha = i === S.ring && alive ? .9 : .35; c.lineDashOffset = -now * U * .06 * (i ? 1 : -1); circ(CX, CY, rad(i)); c.stroke(); }
+    c.setLineDash([]); c.globalAlpha = 1;
+    for (const s of S.sp) { const q = at(s.ring, s.a), k = Math.min(1, s.age * 5), r = SR * 1.35 * k * (1 + .12 * Math.sin(now * 8 + s.a)); starPath(q.x, q.y, r, 4, .45, s.age * 2); c.fillStyle = C.star; c.fill(); c.lineWidth = U * .006; c.lineJoin = 'round'; c.strokeStyle = C.ink; c.stroke(); }
+    for (const b of S.obs) {
+      const q = at(b.ring, b.a), fade = Math.max(0, Math.min(1, (b.die + .6 - S.cum) / .6));
+      if (b.age < WARN) { const k = b.age / WARN; c.globalAlpha = (.4 + .6 * (Math.sin(b.age * 40) > 0)) * fade; c.setLineDash([U * .01, U * .012]); c.lineWidth = U * .006; c.strokeStyle = C.ink; circ(q.x, q.y, OR * (1.6 - .6 * k)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; continue; }
+      c.globalAlpha = fade; const pk = Math.min(1, (b.age - WARN) * 8);
+      starPath(q.x, q.y, OR * 1.2 * pk, 9, .72, b.rot); c.fillStyle = C.ink; c.fill();
+      let ex = P.x - q.x, ey = P.y - q.y; const el = Math.hypot(ex, ey) || 1; ex = ex / el * OR * .09; ey = ey / el * OR * .09;
+      for (const s of [-1, 1]) { circ(q.x + s * OR * .3, q.y, OR * .22 * pk); c.fillStyle = C.bg; c.fill(); circ(q.x + s * OR * .3 + ex, q.y + ey, OR * .1 * pk); c.fillStyle = C.ink; c.fill(); }
+      c.strokeStyle = C.bg; c.lineWidth = U * .006; c.beginPath(); c.moveTo(q.x - OR * .55, q.y - OR * .42); c.lineTo(q.x - OR * .12, q.y - OR * .24); c.moveTo(q.x + OR * .55, q.y - OR * .42); c.lineTo(q.x + OR * .12, q.y - OR * .24); c.stroke();
+      c.globalAlpha = 1;
+    }
+    const SH = U * .16;
+    if (alive) { for (const i of [14, 9]) { const p = S.trail[i]; if (p) drawSi(p.x, p.y, SH * .92, 0, 1, 1, i > 10 ? .07 : .14); }
+      const q = S.squash, wob = Math.sin(S.t * 16) * .13, bob = Math.abs(Math.sin(S.t * 16)) * U * .008; drawSi(P.x, P.y - bob, SH, wob, 1 - .18 * q, 1 + .22 * q, 1); }
+    else if (S.corpse) { const k = S.corpse; drawSi(k.x, k.y, SH * Math.max(.35, 1 - S.deadT * .5), k.r, 1, 1, 1); }
+    for (const p of S.parts) { c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.col; circ(p.x, p.y, p.sz * (.4 + .6 * p.life)); c.fill(); } c.globalAlpha = 1;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const p of S.pops) { c.globalAlpha = Math.min(1, p.life * 2); c.font = `800 ${U * (p.big ? .06 : .045)}px ${FONT}`; c.lineWidth = U * .012; c.strokeStyle = C.bg; c.strokeText(p.txt, p.x, p.y); c.fillStyle = p.big ? C.acc : C.ink; c.fillText(p.txt, p.x, p.y); }
+    c.globalAlpha = 1;
+    if (S.mode !== 'menu') { // HUD
+      c.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); c.textAlign = 'left'; c.textBaseline = 'top';
+      const fs = Math.max(30, Math.min(48, U * .08)) * (1 + .18 * S.bump); c.font = `800 ${fs}px ${FONT}`; c.fillStyle = C.ink; c.fillText(String(S.score), 16, 14);
+      const t = '콤보 x' + S.combo; c.font = `700 13px ${FONT}`; const tw = c.measureText(t).width + 20, y = 14 + Math.max(30, Math.min(48, U * .08)) + 8;
+      c.fillStyle = S.combo >= 5 ? C.acc : C.ink; c.beginPath(); c.roundRect(16, y, tw, 22, 11); c.fill(); c.fillStyle = S.combo >= 5 ? '#fff' : C.bg; c.textBaseline = 'middle'; c.fillText(t, 26, y + 11);
+    }
+  }
+  const QP = [[0, '상일이가 출발하자마자 우주 미아가 됐어요'], [5, '괜찮아, 상일이 한 판 더!'], [20, '상일이, 궤도에 슬슬 적응 중'], [50, '상일이가 태양계 스타가 되는 중'], [100, '전설의 우주 상일이 탄생']];
+  async function over() {
+    if (busy) return; busy = true; const sc = S.score;
+    const r = await funSave('orbit', sc); if (!o.alive()) return;
+    lgResult(ov, sc + '점', QP.filter(q => sc >= q[0]).pop()[1], r, start);
+    S.overShown = true;
+  }
+  function frame(now) {
+    if (!o.alive()) { cancelAnimationFrame(raf); return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (S.mode === 'dead') { S.deadT += dt; S.scale = Math.min(1, S.scale + dt * 1.1); if (S.deadT > .95 && !busy && !S.overShown) over(); }
+    const g = dt * (S.mode === 'dead' ? S.scale : 1);
+    if (S.mode === 'play' || S.mode === 'menu') update(g); else if (S.mode === 'dead') for (const b of S.obs) b.rot += g * 2.5;
+    if (S.mode !== 'pause') fx(g);
+    S.shake = Math.max(0, S.shake - dt * 2.5);
+    draw(); raf = requestAnimationFrame(frame);
+  }
+  function start() { reset(true); ov.hidden = true; pal(); last = performance.now(); pop(CX, CY + R1 + U * .08, '눌러서 궤도 변경!', false, 2.5); }
+  function pause() { if (S && S.mode === 'play') { S.mode = 'pause'; o.pause(() => { S.mode = 'play'; last = performance.now(); }); } }
+  o.on(o.cv, 'pointerdown', e => { if (S.mode === 'play') { e.preventDefault(); swap(); } });
+  o.on(window, 'keydown', e => {
+    if (st.view !== 'lounge' || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return;
+    const k = e.code; if (!['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS', 'Enter'].includes(k)) return;
+    if (S.mode === 'play') { e.preventDefault(); if (!e.repeat) swap(); return; }
+    if (e.target.tagName === 'BUTTON' || e.repeat) return;
+    if (S.mode === 'pause') { e.preventDefault(); ov.hidden = true; S.mode = 'play'; last = performance.now(); }
+    else if ((k === 'Space' || k === 'Enter') && (S.mode === 'menu' || (S.mode === 'dead' && S.overShown))) { e.preventDefault(); start(); }
+  });
+  o.on(document, 'visibilitychange', () => { if (document.hidden) pause(); });
+  o.on(window, 'blur', pause);
+  dims(); reset(false);
+  o.intro('상일이의 궤도 러시', ['태양 주위를 달리는 상일이. 누를 때마다 안쪽·바깥 궤도를 오가며 가시 행성을 피하고 별을 모아 주세요.', '클릭 · 화면 탭 · 스페이스로 궤도 변경'], start);
+  last = performance.now(); raf = requestAnimationFrame(frame);
 }
 
-/* ---------- 게임 2: 상일이 잡기 (30초) ---------- */
-function lgWhack(stage) {
-  const o = lgStage(stage, '상일이 잡기 게임 화면'), { c, ov } = o;
-  const T = 30, g = { run: false, paused: false, t: 0, score: 0, holes: [], pops: [], spawn: 0, flash: 0, combo: 0 };
-  let raf = 0, last = 0;
-  const layout = () => { const { W, H, S } = o, cw = W / 3, top = H * .26, rh = (H * .68) / 3;
-    const hw = Math.min(cw * .78, rh * .95), gx = W / 2 - Math.min(cw, hw * 1.6) * 1.5, gw = Math.min(cw, hw * 1.6);
-    g.holes = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ i, x: gx + gw * (i % 3) + gw / 2, y: top + rh * Math.floor(i / 3) + rh * .78, w: hw, item: g.holes[i] ? g.holes[i].item : null })); };
-  o.onSize = () => { layout(); if (!g.run) draw(); };
-  const diff = () => { const p = Math.min(1, g.t / T), q = p * p; return { gap: .8 - .55 * p, stay: 1.1 - .45 * p - .2 * q, max: 1 + Math.floor(p * 3.6), kr: .15 + .3 * p }; };
-  const spawn = () => { const d = diff(), free = g.holes.filter(hh => !hh.item); if (!free.length || g.holes.length - free.length >= d.max) return;
-    const hh = free[Math.floor(Math.random() * free.length)], r = Math.random();
-    hh.item = { k: r < d.kr ? 'k' : r < d.kr + .1 ? 'gold' : 'hero', t: 0, stay: d.stay * (.85 + Math.random() * .3), hit: 0, out: false }; };
-  const tap = e => { if (!g.run || g.paused) return; const r = o.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    for (const hh of g.holes) { const it = hh.item; if (!it || it.hit || it.out) continue;
-      const rise = Math.min(1, it.t / .14), ih = hh.w * (it.k === 'k' ? .9 : 284 / 300), cy = hh.y - ih * rise * .92 + ih / 2;
-      if (Math.abs(x - hh.x) < hh.w * .5 && Math.abs(y - cy) < ih * .55) {
-        it.hit = .45;
-        if (it.k === 'k') { g.score = Math.max(0, g.score - 3); g.combo = 0; g.flash = .3; g.pops.push({ x: hh.x, y: hh.y - ih, s: '-3', col: '#ff6b6b', life: .8 }); }
-        else { const pt = it.k === 'gold' ? 3 : 1; g.combo++; g.score += pt; g.pops.push({ x: hh.x, y: hh.y - ih - 20 * o.S, s: '+' + pt, col: it.k === 'gold' ? '#ffd36b' : '#fff', life: .8 }); }
-        return; } }
-  };
-  const step = dt => { const pt = g.t; g.t += dt; if (g.t >= T) { over(); return; }
-    [10, 20, 25].forEach(s => { if (pt < s && g.t >= s) g.banner = { s: s === 25 ? '마지막 5초!' : '빨라진다!', life: 1.2 }; }); if (g.banner) { g.banner.life -= dt; if (g.banner.life <= 0) g.banner = null; }
-    g.spawn -= dt; if (g.spawn <= 0) { spawn(); if (Math.random() < Math.min(.5, g.t / T)) spawn(); g.spawn = diff().gap * (.7 + Math.random() * .6); }
-    g.holes.forEach(hh => { const it = hh.item; if (!it) return; it.t += dt; if (it.hit) { it.hit -= dt; if (it.hit <= 0) hh.item = null; return; }
-      if (it.t > it.stay) { it.out = true; if (it.t > it.stay + .14) { if (it.k !== 'k') g.combo = 0; hh.item = null; } } });
-    g.pops.forEach(p => { p.life -= dt; p.y -= 40 * o.S * dt; }); g.pops = g.pops.filter(p => p.life > 0); g.flash = Math.max(0, g.flash - dt); };
-  const draw = () => { if (!o.W) return; const { W, H, S } = o; o.bg();
-    g.holes.forEach(hh => { const it = hh.item;
-      c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(hh.x, hh.y, hh.w * .5, hh.w * .14, 0, 0, 6.28); c.fill();
-      if (it) { const k = it.k === 'k', im = k ? FUN.img.kuukuu : FUN.img.hero, iw = hh.w * (k ? .82 : 1), ih = k ? iw * 141 / 150 : iw * 284 / 300;
-        const up = it.out ? Math.max(0, 1 - (it.t - it.stay) / .14) : Math.min(1, it.t / .14), y = hh.y - ih * up * .92;
-        c.save(); c.beginPath(); c.rect(hh.x - hh.w, 0, hh.w * 2, hh.y); c.clip();
-        if (it.k === 'gold') { const gl = c.createRadialGradient(hh.x, y + ih * .5, 0, hh.x, y + ih * .5, iw * .7); gl.addColorStop(0, 'rgba(255,214,120,.6)'); gl.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = gl; c.fillRect(hh.x - iw, y - iw * .2, iw * 2, ih * 1.4); }
-        c.drawImage(im, hh.x - iw / 2, y, iw, ih);
-        if (!k && it.hit) lgFx(c, S, hh.x - iw / 2, y, iw, ih, 'cry', .45 - it.hit);
-        if (it.k === 'gold') { c.drawImage(FUN.img.salute, hh.x + iw * .22, y + ih * .32, iw * .26, iw * .26 * 200 / 114); if (!it.hit) lgFx(c, S, hh.x - iw / 2, y, iw, ih, 'love', it.t); }
-        c.restore();
-        if (it.hit && !k) o.text('아야!', hh.x, y - 4 * S, 13, '#fff');
-      }
-      c.fillStyle = 'rgba(255,255,255,.06)'; c.beginPath(); c.ellipse(hh.x, hh.y + hh.w * .05, hh.w * .52, hh.w * .1, 0, 0, Math.PI); c.fill();
-    });
-    g.pops.forEach(p => { c.globalAlpha = Math.max(0, p.life / .8); o.text(p.s, p.x, p.y, 20, p.col); }); c.globalAlpha = 1;
-    if (g.flash > 0) { c.fillStyle = 'rgba(255,40,60,' + g.flash + ')'; c.fillRect(0, 0, W, H); }
-    o.text(g.score + '점', 14 * S, 34 * S, 22, '#fff', 'left'); o.text(Math.ceil(Math.max(0, T - g.t)) + '초', W - 14 * S, 34 * S, 16, 'rgba(255,255,255,.8)', 'right', 600);
-    c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(14 * S, 46 * S, W - 28 * S, 5 * S); c.fillStyle = g.t > T - 5 ? '#ff6b6b' : '#ffd36b'; c.fillRect(14 * S, 46 * S, (W - 28 * S) * Math.max(0, 1 - g.t / T), 5 * S);
-    if (g.combo >= 5) o.text('콤보 ×' + g.combo, W / 2, 34 * S, 16, '#ffd36b');
-    if (g.banner) { c.globalAlpha = Math.min(1, g.banner.life * 2); o.text(g.banner.s, W / 2, H * .2, 26, '#fff'); c.globalAlpha = 1; }
-  };
-  const loop = ts => { if (!o.alive()) { g.run = false; return; } const dt = Math.min(.033, (ts - last) / 1000 || 0); last = ts; if (g.run && !g.paused) step(dt); draw(); if (g.run) raf = requestAnimationFrame(loop); };
-  async function over() { g.run = false; cancelAnimationFrame(raf); draw(); const r = await funSave('whack', g.score); lgResult(ov, g.score + '점', '30초 동안 잡은 상일이', r, start); }
-  function start() { Object.assign(g, { run: true, paused: false, t: 0, score: 0, pops: [], spawn: .4, flash: 0, combo: 0, banner: null }); g.holes.forEach(hh => { hh.item = null; }); ov.hidden = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
-  o.on(o.cv, 'pointerdown', tap);
-  o.on(document, 'visibilitychange', () => { if (document.hidden && g.run && !g.paused) { g.paused = true; o.pause(() => { g.paused = false; last = performance.now(); }); } });
-  layout();
-  o.intro('상일이 잡기', ['30초 동안 튀어나오는 상일이를 최대한 많이 잡으세요.', '상일이 +1 · 로얄살루트 든 상일이 +3 · 쿠우쿠우 누르면 -3'], start);
-  draw();
-}
-
-/* ---------- 게임 3: 상일이 탑 쌓기 ---------- */
-function lgTower(stage) {
-  const o = lgStage(stage, '상일이 탑 쌓기 게임 화면'), { c, ov } = o;
-  const g = { run: false, paused: false, stack: [], cur: null, fall: null, cam: 0, camT: 0, score: 0, perfect: 0, love: 0, cry: 0, end: 0, t: 0 };
-  let raf = 0, last = 0;
-  const PW = () => 96 * o.S, PH = () => PW() * 284 / 300, STEP = () => PH() * .82, BASE = () => o.H - 40 * o.S;
-  const worldY = i => BASE() - PH() - i * STEP();
-  const speed = () => { const n = g.stack.length, base = 120 + Math.min(30, n) * 13; return (n >= 10 ? base * (1 + .45 * Math.sin(g.t * 3.2)) : base) * o.S; };
-  const tol = () => Math.max(.22, .42 - Math.max(0, g.stack.length - 6) * .015);
-  const span = () => Math.min(o.W, PW() * 6); const lo = () => (o.W - span()) / 2 + PW() / 2, hi = () => (o.W + span()) / 2 - PW() / 2;
-  const newCur = () => { g.cur = { x: Math.random() < .5 ? lo() : hi(), dir: Math.random() < .5 ? 1 : -1 }; };
-  o.onSize = () => { if (!g.run) draw(); };
-  const drop = () => { if (!g.run || g.paused || !g.cur || g.fall) return; g.fall = { x: g.cur.x, y: 70 * o.S - g.cam, vy: 0, rot: 0, miss: false, done: false }; g.cur = null; };
-  const land = () => { const f = g.fall, top = g.stack[g.stack.length - 1], dx = f.x - (top ? top.x : o.W / 2), lim = PW() * tol();
-    if (top && Math.abs(dx) > lim) { f.miss = true; f.vr = Math.sign(dx) * 3; f.vx = Math.sign(dx) * 60 * o.S; g.cry = 1.2; return; }
-    let x = f.x; if (top && Math.abs(dx) < PW() * .06) { x = top.x; g.perfect++; g.love = .7; } else g.perfect = 0;
-    g.stack.push({ x, tilt: top ? dx / PW() * .25 : 0 }); g.score = g.stack.length - 1; if ([5, 10, 15, 20].includes(g.score)) g.banner = { s: g.score === 10 ? '이제 속도가 출렁여요!' : '더 빨라진다!', life: 1.4 }; g.fall = null; g.camT = Math.max(0, (g.stack.length - 3) * STEP()); newCur(); };
-  const step = dt => { g.t += dt;
-    if (g.cur) { g.cur.x += g.cur.dir * speed() * dt; if (g.cur.x < lo()) { g.cur.x = lo(); g.cur.dir = 1; } if (g.cur.x > hi()) { g.cur.x = hi(); g.cur.dir = -1; } }
-    if (g.fall) { const f = g.fall; f.vy += 1800 * o.S * dt; f.y += f.vy * dt;
-      if (!f.miss) { const ty = worldY(g.stack.length); if (f.y >= ty) { f.y = ty; land(); } }
-      else { f.rot += f.vr * dt; f.x += f.vx * dt; g.end += dt; if (g.end > 1.1) { over(); return; } } }
-    g.cam += (g.camT - g.cam) * Math.min(1, dt * 6); g.love = Math.max(0, g.love - dt); g.cry = Math.max(0, g.cry - dt); if (g.banner) { g.banner.life -= dt; if (g.banner.life <= 0) g.banner = null; } };
-  const draw = () => { if (!o.W) return; const { W, H, S } = o, pw = PW(), ph = PH(); o.bg();
-    c.save(); c.translate(0, g.cam);
-    c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(0, BASE(), W, H);
-    const sway = g.stack.length > 4 ? Math.sin(g.t * 2) * Math.min(.05, g.stack.length * .004) : 0;
-    g.stack.forEach((s, i) => { const y = worldY(i); c.save(); c.translate(s.x, y + ph); c.rotate(sway * i / Math.max(1, g.stack.length) + s.tilt * .3); c.drawImage(FUN.img.hero, -pw / 2, -ph, pw, ph);
-      if (i === g.stack.length - 1 && g.love > 0) lgFx(c, S, -pw / 2, -ph, pw, ph, 'love', .7 - g.love);
-      if (i === g.stack.length - 1 && g.cry > 0) lgFx(c, S, -pw / 2, -ph, pw, ph, 'cry', 1.2 - g.cry);
-      c.restore(); });
-    if (g.fall) { const f = g.fall; c.save(); c.translate(f.x, f.y + ph / 2); c.rotate(f.rot); c.drawImage(FUN.img.hero, -pw / 2, -ph / 2, pw, ph); if (f.miss) lgFx(c, S, -pw / 2, -ph / 2, pw, ph, 'cry', 1); c.restore(); }
-    c.restore();
-    if (g.cur) { const y = 70 * S; c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(0, y + ph + 4 * S, W, 1); c.drawImage(FUN.img.hero, g.cur.x - pw / 2, y, pw, ph); }
-    o.text(g.score + '층', 14 * S, 34 * S, 22, '#fff', 'left');
-    if (g.perfect >= 2) o.text('딱 맞춤 ×' + g.perfect, W / 2, 34 * S, 16, '#ffd36b');
-    if (g.fall && g.fall.miss) o.text('으앙 무너졌다', W / 2, H * .4, 24, '#fff');
-    if (g.banner) { c.globalAlpha = Math.min(1, g.banner.life * 2); o.text(g.banner.s, W / 2, H * .3, 22, '#ffd36b'); c.globalAlpha = 1; }
-  };
-  const loop = ts => { if (!o.alive()) { g.run = false; return; } const dt = Math.min(.033, (ts - last) / 1000 || 0); last = ts; if (g.run && !g.paused) step(dt); draw(); if (g.run) raf = requestAnimationFrame(loop); };
-  async function over() { g.run = false; cancelAnimationFrame(raf); draw(); const r = await funSave('tower', g.score); lgResult(ov, g.score + '층', '쌓아 올린 상일이', r, start); }
-  function start() { Object.assign(g, { run: true, paused: false, stack: [{ x: o.W / 2, tilt: 0 }], fall: null, cam: 0, camT: 0, score: 0, perfect: 0, love: 0, cry: 0, end: 0, t: 0, banner: null }); newCur(); ov.hidden = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
-  o.on(o.cv, 'pointerdown', drop);
-  o.on(window, 'keydown', e => { if (st.view !== 'lounge' || !g.run) return; if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); drop(); } });
-  o.on(document, 'visibilitychange', () => { if (document.hidden && g.run && !g.paused) { g.paused = true; o.pause(() => { g.paused = false; last = performance.now(); }); } });
-  o.intro('상일이 탑 쌓기', ['좌우로 움직이는 상일이를 타이밍 맞춰 떨어뜨려 쌓으세요.', '화면을 누르거나 스페이스바 · 아래 상일이와 많이 어긋나면 무너져요'], start);
-  draw();
-}
 
 const lounge = {
   mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'lg', id: 'lg' }))); FUN.shell = false; },
@@ -3477,12 +3416,10 @@ const lounge = {
     if (!FUN.ready) { if (!FUN.tried) { funAssets(); box.replaceChildren(h('div', { class: 'empty' }, '게임을 준비하고 있어요…')); return; }
       box.replaceChildren(h('div', { class: 'empty' }, funExec() ? h('span', null, '게임 이미지가 아직 없어요. ', h('a', { class: 'link', href: '#manage', onclick: () => { st.mgSec = 'rank'; ls.set('mgSec', 'rank'); } }, '관리자 → 멘토 관리'), '의 휴게실 권한 칸에서 이미지 파일을 가져와 주세요.') : '게임 이미지가 아직 준비되지 않았어요.')); FUN.tried = false; return; }
     if (!FUN.shell) { FUN.shell = true;
-      const game = st.lgGame || (st.lgGame = 'salute');
       const stage = h('div', { class: 'lg-stage' });
-      const tabs = h('div', { class: 'seg lg-tabs', role: 'tablist' }, LG_GAMES.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(game === k), onclick: () => { if (st.lgGame === k) return; st.lgGame = k; FUN.shell = false; lounge.update(); } }, t)));
-      box.replaceChildren(h('div', { class: 'lg-main' }, h('div', { class: 'lg-head' }, h('h1', null, '휴게실'), h('span', { class: 'muted small' }, '경영진·지정 멘토 전용')), tabs, stage),
+      box.replaceChildren(h('div', { class: 'lg-main' }, h('div', { class: 'lg-head' }, h('h1', null, '휴게실'), h('span', { class: 'muted small' }, '경영진·지정 멘토 전용')), stage),
         h('div', { class: 'lg-side' }, h('div', { id: 'lg-rank' })));
-      (game === 'whack' ? lgWhack : game === 'tower' ? lgTower : lgGame)(stage); if (FUN.scores == null) funScores();
+      lgOrbit(stage); if (FUN.scores == null) funScores();
     }
     lgRank();
   }
@@ -3600,7 +3537,7 @@ const smoke = {
   mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'smk', id: 'smk' }))); smoke.shell = false; },
   update() {
     const box = $('#smk'); if (!box) return;
-    if (!funOk()) { smoke.shell = false; box.replaceChildren(h('div', { class: 'empty' }, st.loaded.funAcl === undefined && signedIn() ? '불러오는 중…' : '볼 수 없는 페이지예요.')); return; }
+    if (!smkOk()) { smoke.shell = false; box.replaceChildren(h('div', { class: 'empty' }, (st.loaded.funAcl === undefined || st.loaded.smkAcl === undefined) && signedIn() ? '불러오는 중…' : '볼 수 없는 페이지예요.')); return; }
     if (SMK.packs == null) { if (!smoke.loading) { smoke.loading = true; smkLoad().finally(() => { smoke.loading = false; }); } box.replaceChildren(h('div', { class: 'empty' }, '불러오는 중…')); return; }
     if (smoke.shell) return;
     smoke.shell = true;
@@ -3682,7 +3619,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTA
 let unsubs = [], dataOn = false;
 function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
 function resetData() {
-  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
+  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
 }
 function boot() {
   showMe(); route();
@@ -3702,6 +3639,7 @@ function boot() {
       sub('sheets', st.db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
       sub('notices', st.db.collection('notices'), s => { st.notices = rows(s); });
       sub('funAcl', st.db.doc('fun/acl'), d => { st.funAcl = d.exists ? (d.data() || {}).ids || [] : null; funNav(); });
+      sub('smkAcl', st.db.doc('fun/smk'), d => { st.smkAcl = d.exists ? (d.data() || {}).ids || [] : null; funNav(); if (st.view === 'smoke') smoke.update(); });
       sub('pairs', st.db.collection('pairs'), s => { st.pairs = rows(s); });
       sub('guideDoc', st.db.doc('guide/main'), d => { st.guide = d.exists ? d.data() : null; });
       sub('svResp', st.db.collection('surveyResponses'), s => { st.svResp = new Map(rows(s).map(x => [x.id, x])); });
