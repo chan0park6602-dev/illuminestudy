@@ -3511,7 +3511,7 @@ function smkStage(stage, p) {
   const hint = h('div', { class: 'smk-hint' }, matchMedia('(pointer: fine)').matches ? '우클릭 누르고 있기 = 빨기 · 좌클릭 = 재 털기' + (p.capsule ? ' · 필터 클릭 = 캡슐' : '') : '꾹 누르고 있기 = 빨기 · 짧게 톡 = 재 털기' + (p.capsule ? ' · 필터 톡 = 캡슐' : ''));
   stage.append(bar, hint); ov.hidden = true;
   const th = { regular: .078, slim: .056, super: .042 }[p.thick] || .078;
-  const g = { b: 0, ash: 0, puff: false, heat: 0, smoke: [], falls: [], cap: false, done: false, t: 0, msg: null };
+  const g = { b: 0, ash: 0, puff: false, heat: 0, smoke: [], falls: [], spark: [], cap: false, capT: 0, capFx: 0, done: false, t: 0, msg: null };
   let raf = 0, last = performance.now(), pressT = 0, pressTimer = 0;
   const vert = () => o.H > o.W * 1.15;
   const geo = () => { const v = vert(), VW = v ? o.H : o.W, VH = v ? o.W : o.H, L = Math.min(VW * (v ? .72 : .82), VH * 1.7, 900), T = L * th, x0 = (VW - L) / 2, y = VH * (v ? .5 : .55), fl = L * .26; return { v, VW, VH, L, T, x0, y, fl, xF: x0 + fl, x1: x0 + L, pl: L - fl }; };
@@ -3522,15 +3522,18 @@ function smkStage(stage, p) {
     for (let i = 0; i < 6; i++) { const [fx, fy] = toS(G, xb + Math.random() * len, G.y + (Math.random() - .5) * G.T * .4); g.falls.push({ x: fx, y: fy, w: len / 5 + Math.random() * 6, vy: 0, vx: (Math.random() - .3) * 60 * o.S, r: Math.random() * 6, vr: (Math.random() - .5) * 6, life: 1.4, t: G.T }); }
     g.ash = Math.min(g.ash, .006); g.msg = { s: '톡톡', life: .7 }; };
   const step = dt => { g.t += dt; const G = geo();
-    if (!g.done) { const rate = g.puff ? .042 : .0035; const db = Math.min(rate * dt, .97 - g.b); g.b += db; g.ash += db;
+    if (!g.done) { const rate = g.puff ? .11 : 0; const db = Math.min(rate * dt, .97 - g.b); g.b += db; g.ash += db;
       g.heat += ((g.puff ? 1 : .25) - g.heat) * Math.min(1, dt * 6);
       const xb = G.x1 - g.b * G.pl; if (Math.random() < (g.puff ? .2 : .5) * dt * 30) { const [sx, sy] = toS(G, xb + 2, G.y - G.T * .4); emit(sx, sy, 1, false); }
-      if (g.ash > .33) { flick(); g.msg = { s: '툭… 재가 떨어졌어요', life: 1.2 }; }
+      if (g.ash > .45) { flick(); g.msg = { s: '툭… 재가 떨어졌어요', life: 1.2 }; }
       if (g.b >= .97) { g.done = true; g.puff = false; SMK.count++; setTimeout(() => { if (!o.cv.isConnected) return; ov.hidden = false; ov.replaceChildren(h('div', { class: 'lg-card' }, h('div', { class: 'lg-title' }, '다 피웠어요'), h('p', { class: 'lg-sub' }, '이번 접속에서 ' + SMK.count + '개비째'),
-        h('button', { class: 'btn pri lg-go', type: 'button', onclick: () => { Object.assign(g, { b: 0, ash: 0, done: false, heat: 0, cap: false }); ov.hidden = true; } }, '한 대 더'), h('button', { class: 'btn', type: 'button', style: 'margin-top:4px', onclick: () => { SMK.sel = null; smoke.shell = false; smoke.update(); } }, '다른 담배'))); }, 900); } }
+        h('button', { class: 'btn pri lg-go', type: 'button', onclick: () => { Object.assign(g, { b: 0, ash: 0, done: false, heat: 0, cap: false, capT: 0, capFx: 0 }); ov.hidden = true; } }, '한 대 더'), h('button', { class: 'btn', type: 'button', style: 'margin-top:4px', onclick: () => { SMK.sel = null; smoke.shell = false; smoke.update(); } }, '다른 담배'))); }, 900); } }
     else g.heat = Math.max(0, g.heat - dt * .8);
     g.smoke.forEach(s => { s.life -= dt; s.x += (s.vx + Math.sin(g.t * 1.3 + s.ph) * 10 * o.S) * dt; s.y += s.vy * dt; s.r += 9 * o.S * dt; }); g.smoke = g.smoke.filter(s => s.life > 0 && s.y > -80);
     g.falls.forEach(f => { f.life -= dt; f.vy += 900 * o.S * dt; f.y += f.vy * dt; f.x += f.vx * dt; f.r += f.vr * dt; }); g.falls = g.falls.filter(f => f.life > 0);
+    if (g.cap) g.capT = (g.capT || 0) + dt; if (g.capFx > 0) g.capFx -= dt;
+    if (g.cap && g.puff && !g.done && Math.random() < dt * 14) { const [sx, sy] = toS(G, G.x1 - g.b * G.pl, G.y); g.spark.push({ x: sx, y: sy, vx: (Math.random() - .5) * 70 * o.S, vy: -(30 + Math.random() * 60) * o.S, life: .9 }); }
+    g.spark.forEach(s => { s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt; }); g.spark = g.spark.filter(s => s.life > 0);
     if (g.msg) { g.msg.life -= dt; if (g.msg.life <= 0) g.msg = null; } };
   const draw = () => { if (!o.W) return; const { W, H, S } = o, G = geo(), r = G.T / 2; o.bg();
     c.save(); if (G.v) { c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); c.translate(-G.VW / 2, -G.VH / 2); }
@@ -3542,7 +3545,12 @@ function smkStage(stage, p) {
     c.fillStyle = fg; c.beginPath(); c.roundRect(G.x0, G.y - r, G.fl + 1, G.T, [r * .5, 0, 0, r * .5]); c.fill();
     if (p.filter === 'cork') { c.fillStyle = 'rgba(120,70,20,.35)'; for (let i = 0; i < 70; i++) { const x = G.x0 + ((i * 53) % 997) / 997 * G.fl, y = G.y - r + ((i * 31) % 211) / 211 * G.T; c.fillRect(x, y, 1.6 * S, 1.6 * S); } }
     c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(G.xF - 3 * S, G.y - r, 3 * S, G.T);
-    if (p.capsule) { c.fillStyle = g.cap ? 'rgba(80,170,255,.55)' : 'rgba(80,170,255,.18)'; c.beginPath(); c.arc(G.x0 + G.fl * .55, G.y, r * .38, 0, 6.28); c.fill(); }
+    if (p.capsule) { const cx = G.x0 + G.fl * .55;
+      if (!g.cap) { c.fillStyle = 'rgba(80,170,255,.28)'; c.beginPath(); c.arc(cx, G.y, r * .42, 0, 6.28); c.fill(); c.strokeStyle = 'rgba(80,170,255,.5)'; c.lineWidth = 1.5 * S; c.stroke(); }
+      else { const sp = Math.min(1, g.capT * 2.5), stg = c.createRadialGradient(cx, G.y, 0, cx, G.y, G.fl * .6 * sp + 1); stg.addColorStop(0, 'rgba(70,160,255,.55)'); stg.addColorStop(1, 'rgba(70,160,255,0)');
+        c.save(); c.beginPath(); c.rect(G.x0, G.y - r, G.fl, G.T); c.clip(); c.fillStyle = stg; c.fillRect(G.x0, G.y - r, G.fl, G.T); c.restore(); }
+      if (g.capFx > 0) { const k = 1 - g.capFx / .7; c.strokeStyle = 'rgba(150,215,255,' + (1 - k) + ')'; c.lineWidth = 3 * S; c.beginPath(); c.arc(cx, G.y, r * (.5 + 2.6 * k), 0, 6.28); c.stroke();
+        c.fillStyle = 'rgba(150,215,255,' + (1 - k) + ')'; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; c.beginPath(); c.arc(cx + Math.cos(a) * r * (.6 + 2.4 * k), G.y + Math.sin(a) * r * (.6 + 2.4 * k), 2.4 * S, 0, 6.28); c.fill(); } } }
     // 종이
     if (xb > G.xF) { const pg = c.createLinearGradient(0, G.y - r, 0, G.y + r); if (p.paper === 'black') { pg.addColorStop(0, '#2c2c30'); pg.addColorStop(.45, '#4b4b50'); pg.addColorStop(1, '#18181b'); } else { pg.addColorStop(0, '#e9e7e2'); pg.addColorStop(.45, '#ffffff'); pg.addColorStop(1, '#c9c6bf'); } c.fillStyle = pg; c.fillRect(G.xF, G.y - r, xb - G.xF, G.T);
       c.strokeStyle = p.paper === 'black' ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; c.lineWidth = 1; for (let x = G.xF + 8 * S; x < xb; x += 9 * S) { c.beginPath(); c.moveTo(x, G.y - r); c.lineTo(x, G.y + r); c.stroke(); }
@@ -3559,21 +3567,23 @@ function smkStage(stage, p) {
       c.fillStyle = eg; c.beginPath(); c.arc(xb, G.y, er * 2.2, 0, 6.28); c.fill(); c.fillStyle = 'rgba(255,' + Math.round(110 + 80 * k) + ',40,.95)'; c.fillRect(xb - 2 * S, G.y - r * .9, 4 * S, r * 1.8); }
     c.restore();
     g.falls.forEach(f => { c.save(); c.globalAlpha = Math.min(1, f.life); c.translate(f.x, f.y); c.rotate(f.r); c.fillStyle = '#a7a5a0'; c.fillRect(-f.w / 2, -f.t * .3, f.w, f.t * .6); c.restore(); });
-    g.smoke.forEach(s => { const a = Math.max(0, s.a * Math.min(1, s.life / 1.5)); const sg = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r); sg.addColorStop(0, (g.cap ? 'rgba(200,235,255,' : 'rgba(225,225,230,') + a + ')'); sg.addColorStop(1, 'rgba(225,225,230,0)'); c.fillStyle = sg; c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.28); c.fill(); });
+    g.smoke.forEach(s => { const a = Math.max(0, s.a * Math.min(1, s.life / 1.5)); const sg = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r); sg.addColorStop(0, (g.cap ? 'rgba(150,215,255,' : 'rgba(225,225,230,') + a + ')'); sg.addColorStop(1, g.cap ? 'rgba(150,215,255,0)' : 'rgba(225,225,230,0)'); c.fillStyle = sg; c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.28); c.fill(); });
+    g.spark.forEach(s => { c.globalAlpha = Math.max(0, s.life); c.fillStyle = '#d8f1ff'; c.save(); c.translate(s.x, s.y); c.rotate(.785); c.fillRect(-1.5 * S, -4 * S, 3 * S, 8 * S); c.fillRect(-4 * S, -1.5 * S, 8 * S, 3 * S); c.restore(); }); c.globalAlpha = 1;
     if (g.msg) { c.globalAlpha = Math.min(1, g.msg.life * 2); o.text(g.msg.s, W / 2, G.v ? H - 50 * S : G.y + G.T * 3.4, 15, 'rgba(255,255,255,.85)', 'center', 600); c.globalAlpha = 1; }
     o.text(Math.round((1 - g.b / .97) * 100) + '% 남음', W - 16 * S, 32 * S, 13, 'rgba(255,255,255,.6)', 'right', 600);
   };
   const loop = ts => { if (!o.cv.isConnected || st.view !== 'smoke') return; const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; step(dt); draw(); raf = requestAnimationFrame(loop); };
-  const onFilter = e => { if (!p.capsule) return false; const G = geo(), rc = o.cv.getBoundingClientRect(), [x, y] = toV(G, e.clientX - rc.left, e.clientY - rc.top); if (x > G.x0 && x < G.xF && Math.abs(y - G.y) < G.T) { if (!g.cap) { g.cap = true; g.msg = { s: '딸깍! 캡슐 터뜨림', life: 1 }; } return true; } return false; };
+  const onFilter = e => { if (!p.capsule) return false; const G = geo(), rc = o.cv.getBoundingClientRect(), [x, y] = toV(G, e.clientX - rc.left, e.clientY - rc.top); if (x > G.x0 && x < G.xF && Math.abs(y - G.y) < G.T) { if (!g.cap) { g.cap = true; g.capT = 0; g.capFx = .7; g.msg = { s: '딸깍! 캡슐 터뜨림 · 이제 연기가 시원해져요', life: 1.6 }; } else g.msg = { s: '이미 터뜨린 캡슐이에요', life: .9 }; return true; } return false; };
   const endPuff = () => { if (g.puff) { g.puff = false; const G = geo(), [sx, sy] = toS(G, G.x1 - g.b * G.pl, G.y - G.T); emit(sx, sy, 6, true); } };
   o.on(o.cv, 'contextmenu', e => e.preventDefault());
   o.on(o.cv, 'pointerdown', e => {
-    if (e.pointerType === 'mouse') { if (e.button === 2) { if (!g.done) g.puff = true; } else if (e.button === 0) { if (!onFilter(e)) flick(); } return; }
+    if (e.button === 2) { e.preventDefault(); if (!g.done) g.puff = true; return; }
+    if (e.pointerType !== 'touch') { if (e.button === 0 && !onFilter(e)) flick(); return; }
     pressT = performance.now(); clearTimeout(pressTimer); pressTimer = setTimeout(() => { if (!g.done) g.puff = true; }, 180); try { o.cv.setPointerCapture(e.pointerId); } catch {}
   });
-  o.on(o.cv, 'pointerup', e => { if (e.pointerType !== 'mouse') { clearTimeout(pressTimer); if (!g.puff && performance.now() - pressT < 180) { if (!onFilter(e)) flick(); } } endPuff(); });
+  o.on(o.cv, 'pointerup', e => { if (e.pointerType === 'touch') { clearTimeout(pressTimer); if (!g.puff && performance.now() - pressT < 180) { if (!onFilter(e)) flick(); } } endPuff(); });
   o.on(o.cv, 'pointercancel', () => { clearTimeout(pressTimer); endPuff(); });
-  o.on(o.cv, 'pointerleave', e => { if (e.pointerType === 'mouse') endPuff(); });
+  o.on(o.cv, 'pointerleave', e => { if (e.pointerType !== 'touch') endPuff(); });
   o.on(window, 'blur', endPuff);
   raf = requestAnimationFrame(loop);
 }
