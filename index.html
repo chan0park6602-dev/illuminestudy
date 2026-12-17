@@ -940,7 +940,7 @@ const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격
 const rcls = v => v === '합격' ? 'ok' : v === '불합격' ? 'bad' : v === '예비' ? 'warn' : '';
 
 const st = {
-  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
+  db: null, loaded: {}, students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], config: { mentors: [] }, essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), qrev: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), adminIds: new Set(), outIds: new Set(), approvedIds: new Set(), execIds: new Set(), selfDoc: null, fbUser: null, ownerId: null, isOwner: false, mentorDocs: [], uid: null, jDraft: { name: '', phone: '', email: '', pw: '', pw2: '' }, jMode: null, authed: false,
   view: 'home', sel: ls.get('sel', null), tab: (t => TABS.some(([k]) => k === t) ? t : 'info')(ls.get('tab', 'info')),
   f: { q: '', status: 'active', mentor: '', field: '', r: '' }, me: '',
   draft: null, qDraft: null, fDraft: null, essayEdit: null, attSel: ls.get('attSel', null), pickOpen: false, picked: new Set(), pickQ: '', bulk: null, pending: false
@@ -1617,7 +1617,7 @@ const mine = {
       return chip('실전 ' + dd, dd === '오늘' || dd === '내일' || /^D-[1-3]$/.test(dd) ? (left ? 'bad' : 'warn') : 'acc'); };
     box.replaceChildren(...(rows.length ? rows.map(s => h('button', { type: 'button', class: 'row', role: 'option', 'aria-selected': String(s.id === st.sel), onclick: () => { st.mOpen = true; st.sel = s.id; ls.set('sel', s.id); st.tDraft = st.qDraft = st.fDraft = null; mine.update(); mview(); } },
         h('span', { class: 'nm' }, nm(s)),
-        h('span', { class: 'chips' }, dchip(s), !st.essayHas.has(s.id) && chip('자소서 미제출', 'warn')),
+        h('span', { class: 'chips' }, dchip(s), qrvChip(s.id), !st.essayHas.has(s.id) && chip('자소서 미제출', 'warn')),
         h('span', { class: 'sub' }, ['실전 ' + qStat(s.id).r + '/2', '제공 ' + qStat(s.id).q + '/2', s.school].filter(Boolean).join(' · ')))) :
       [h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요. 학생 프로필의 담당 멘토 칸이 내 이름인 학생이 여기 보여요.' : '')]));
     if (rows.length) students.detail(); else { const d = $('#detail'); if (d) d.replaceChildren(h('div', { class: 'empty' }, st.loaded.students ? '담임으로 배정된 멘티가 없어요.' : '불러오는 중…')); }
@@ -1734,12 +1734,72 @@ function splitPanel() {
 }
 /* 개별문항 완성률: 담당 멘토가 맡은 참여 학생 중 실전용 2 + 피드백지용 2, 총 4문항을 모두 채운 비율 */
 /* 개별문항: 개별문항 탭(문항 모음)이 원본. 예전에 피드백지 칸(r1·r2·q1·q2)에 적은 문항도 함께 읽음 */
+/* ---------- 실전 개별문항 수정본 (운영진이 엑셀로 넣고 담임 멘토가 검수) ---------- */
+const qrv = id => { const v = st.qrev && st.qrev.get(id); return v && ((v.r1 || '').trim() || (v.r2 || '').trim()) ? v : null; };
+const qrvState = id => { const v = qrv(id); return !v ? '' : v.chk ? '검수 완료' : '검수 전'; };
+const qrvChip = id => { const k = qrvState(id); return k ? chip(k, k === '검수 완료' ? 'ok' : 'warn') : null; };
+async function qrvImport(file) {
+  const X = await xlsxReady(); if (!X || !file) return;
+  let rows; try { const wb = X.read(await file.arrayBuffer()); rows = X.utils.sheet_to_json(wb.Sheets['학생 명단'] || wb.Sheets[wb.SheetNames[0]], { defval: '' }); } catch { toast('엑셀을 읽지 못했어요'); return; }
+  if (!rows.length || !('이름' in rows[0]) || !('개별(실전) 1' in rows[0])) { toast('이름 · 개별(실전) 1 · 개별(실전) 2 열이 있는 학생 명단 엑셀이어야 해요'); return; }
+  const nn = v => String(v || '').replace(/\s/g, ''), num = v => String(v || '').replace(/\D/g, '').padStart(4, '0').slice(-4);
+  let n = 0, same = 0; const miss = [];
+  for (const r of rows) {
+    const name = nn(r['이름']); if (!name) continue;
+    let c = st.students.filter(x => nn(x.name) === name); if (c.length > 1) c = c.filter(x => num(x.num || x.phone) === num(r['번호']));
+    if (c.length !== 1) { miss.push(String(r['이름'])); continue; }
+    const sid = c[0].id, r1 = String(r['개별(실전) 1'] || '').trim(), r2 = String(r['개별(실전) 2'] || '').trim(); if (!r1 && !r2) continue;
+    const cur = st.qrev.get(sid);
+    if (cur && (cur.r1 || '') === r1 && (cur.r2 || '') === r2) { same++; continue; }
+    if (await write(() => st.db.doc('qrev/' + sid).set({ student: sid, r1, r2, at: new Date().toISOString(), by: st.me || '', chk: null }))) n++;
+  }
+  st.qrvLog = n + '명 수정본을 넣었어요' + (same ? ' · 이미 같은 내용 ' + same + '명은 그대로 뒀어요' : '') + (miss.length ? ' · 학생을 찾지 못함: ' + miss.join(', ') : '');
+  toast(n + '명 수정본을 넣었어요'); schedule();
+}
+/* 개별문항 탭 맨 위: 수정본 + 검수 체크 */
+function qrvPanel(s) {
+  const v = qrv(s.id); if (!v) return null;
+  const can = isAdmin() || (st.me && s.mentor === st.me);
+  if (!st.qrvDraft || st.qrvDraft.sid !== s.id || (!st.qrvDraft.dirty && st.qrvDraft.at !== v.at)) st.qrvDraft = { sid: s.id, at: v.at, r1: v.r1 || '', r2: v.r2 || '', dirty: false };
+  const d = st.qrvDraft;
+  const save = async () => { const body = Object.assign({}, v, { r1: d.r1.trim(), r2: d.r2.trim(), at: new Date().toISOString(), by: st.me || '', chk: null }); delete body.id;
+    if (await write(() => st.db.doc('qrev/' + s.id).set(body), '수정본을 고쳤어요. 검수를 다시 체크해 주세요')) { d.dirty = false; setTimeout(() => students.detail(), 120); } };
+  const setChk = async on => { if (d.dirty) { toast('고친 내용을 먼저 저장해 주세요'); return; }
+    const body = Object.assign({}, v, { chk: on ? { by: st.me || '', at: new Date().toISOString() } : null }); delete body.id;
+    await write(() => st.db.doc('qrev/' + s.id).set(body), on ? '검수 완료' : '검수를 풀었어요'); setTimeout(() => students.detail(), 120); };
+  const ta = k => h('textarea', { class: 'in', id: 'qrv-' + k, rows: 4, value: d[k], disabled: !can, oninput: e => { d[k] = e.target.value; d.dirty = true; } });
+  const c = v.chk;
+  return panel('실전 개별문항 · 수정본', qrvChip(s.id), h('div', { class: 'stack' },
+    field('실전 개별 1', ta('r1')), field('실전 개별 2', ta('r2')),
+    can ? h('div', { class: 'bar' }, h('button', { class: 'btn', type: 'button', onclick: () => { if (!d.dirty) { toast('고친 내용이 없어요'); return; } save(); } }, '고친 내용 저장'), h('span', { class: 'muted small' }, '고쳐서 저장하면 검수 체크가 풀려요')) : null,
+    h('label', { class: 'ck fbck' + (c ? ' on' : '') + (can ? '' : ' off') }, h('input', { type: 'checkbox', checked: !!c, disabled: !can, onchange: e => { if (d.dirty) { e.target.checked = !e.target.checked; } setChk(e.target.checked); } }),
+      c ? '검수 완료 · ' + c.by + ' · ' + localTime(c.at).slice(5, 16).replace('-', '.') : can ? '검수 (이상 없으면 체크)' : '담임 멘토(' + (s.mentor || '미정') + ')가 체크해요')),
+    { foot: '운영진이 고친 실전 모의면접 문항이에요. 면접관 화면과 엑셀에는 이 수정본이 나가요. 이상 없으면 검수에 체크하고, 고칠 곳이 있으면 고쳐서 저장한 뒤 체크해 주세요.' });
+}
+/* 관리자 → 개별문항 검수 */
+function qrvAdminPanel() {
+  const act = st.students.filter(x => x.status !== 'excluded'), has = act.filter(x => qrv(x.id)), ok = has.filter(x => qrv(x.id).chk);
+  const ppl = {}; has.forEach(x => { const w = x.mentor || '미정', r = ppl[w] = ppl[w] || { tot: 0, ok: 0, left: [] }; r.tot++; if (qrv(x.id).chk) r.ok++; else r.left.push(x.name); });
+  const prow = Object.entries(ppl).sort((a, b) => (a[1].ok / a[1].tot) - (b[1].ok / b[1].tot) || a[0].localeCompare(b[0], 'ko'));
+  return [
+    h('div', { class: 'tiles' }, tile('수정본', has.length, '참여 ' + act.length + '명 중'), tile('검수 완료', ok.length, '담임 멘토 체크'), tile('검수 전', has.length - ok.length, '남은 학생')),
+    panel('실전 개별문항 수정본 올리기', null, h('div', { class: 'stack' },
+      h('p', { class: 'muted small', style: 'margin:0' }, '엑셀 내보내기에서 받은 학생 명단 엑셀의 "개별(실전) 1·2" 칸을 고쳐서 올리면, 이름(같은 이름은 번호)으로 맞춰 학생별 수정본으로 넣어요. 내용이 바뀐 학생은 검수 체크가 풀려요.'),
+      h('div', { class: 'bar' }, h('label', { class: 'btn pri' }, '수정본 엑셀 올리기', h('input', { type: 'file', accept: '.xlsx,.xls', hidden: true, onchange: e => { qrvImport(e.target.files[0]); e.target.value = ''; } })),
+        st.qrvLog ? h('span', { class: 'muted small' }, st.qrvLog) : null))),
+    panel('담임 멘토별 검수 현황', null, prow.length ? h('div', { class: 'rank' }, prow.map(([who, r]) => { const p = Math.round(r.ok / r.tot * 100);
+      return h('div', { class: 'rk wide' + (p === 100 ? ' top' : '') }, h('span', { class: 'rk-m' }, who), h('span', { class: 'hb-t' }, h('i', { style: 'width:' + p + '%' })), h('b', { class: 'num' }, r.ok + '/' + r.tot),
+        h('span', { class: 'muted small', title: r.left.join(', ') }, r.left.length ? '남음: ' + r.left.slice(0, 5).join(', ') + (r.left.length > 5 ? ' 외 ' + (r.left.length - 5) : '') : '모두 완료')); })) :
+      h('div', { class: 'muted' }, '수정본을 올리면 담임 멘토별 현황이 보여요.'), { foot: '담임 멘토는 내 멘티 → 학생 → 개별문항 탭에서 확인하고 검수에 체크해요. 진행이 느린 사람부터 위에 보여요.' })
+  ];
+}
 function qLists(id) {
   const x = st.sheets.get(id) || {}, norm = v => (v || '').replace(/\s+/g, ' ').trim(), seen = new Set(), r = [], q = [], loose = [];
   const add = (arr, t) => { const k = norm(t); if (!k || seen.has(k)) return; seen.add(k); arr.push(t.trim()); };
   st.questions.filter(v => v.student === id).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '')).forEach(v => add(v.use === 'q' ? q : v.use === 'r' ? r : loose, v.text));
   ['r1', 'r2'].forEach(k => add(r, x[k])); ['q1', 'q2'].forEach(k => add(q, x[k]));
   loose.forEach(t => (r.length < 2 ? r : q).push(t));
+  const v = qrv(id); if (v) { r.length = 0; [v.r1, v.r2].forEach(t => { if ((t || '').trim()) r.push(t.trim()); }); }
   return { r, q };
 }
 function qStat(id) { const l = qLists(id), r = Math.min(2, l.r.length), q = Math.min(2, l.q.length); return { r, q, n: r + q }; }
@@ -1979,9 +2039,10 @@ const tabs = {
   q(s, box) {
     if (fbHasFin(s.id)) {
       const row = (l, k) => h('div', { class: 'item' }, h('div', { class: 'bar' }, chip(l, 'acc')), h('div', { class: 'txt', style: 'margin-top:8px' }, fbFin(s.id, k) || '–'));
-      box.replaceChildren(h('div', { class: 'two' }, h('div', { class: 'sticky' }, essayView(s, true)),
-        panel('개별문항 · 수정본', h('button', { class: 'btn sm', type: 'button', onclick: () => { st.tab = 'fb'; ls.set('tab', 'fb'); students.detail(); } }, '피드백지 탭에서 고치기'),
-          [row('실전 개별 1', 'r1'), row('실전 개별 2', 'r2'), row('추가 예상 1', 'q1'), row('추가 예상 2', 'q2')], { body: 'items', foot: '수정본이 들어온 뒤에는 초안 문항 대신 수정본이 보여요. 고칠 때는 피드백지 탭의 담임 파트에서 고쳐 주세요.' })));
+      const rv = qrvPanel(s), rowsF = (rv ? [] : [row('실전 개별 1', 'r1'), row('실전 개별 2', 'r2')]).concat([row('추가 예상 1', 'q1'), row('추가 예상 2', 'q2')]);
+      box.replaceChildren(h('div', { class: 'two' }, h('div', { class: 'sticky' }, essayView(s, true)), h('div', { class: 'stack' }, rv,
+        panel(rv ? '추가 예상 문항 · 피드백지 수정본' : '개별문항 · 수정본', h('button', { class: 'btn sm', type: 'button', onclick: () => { st.tab = 'fb'; ls.set('tab', 'fb'); students.detail(); } }, '피드백지 탭에서 고치기'),
+          rowsF, { body: 'items', foot: '피드백지 수정본이 들어온 뒤에는 초안 문항 대신 수정본이 보여요. 고칠 때는 피드백지 탭의 담임 파트에서 고쳐 주세요.' }))));
       return;
     }
     const list = st.questions.filter(x => x.student === s.id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
@@ -1989,7 +2050,7 @@ const tabs = {
     const d = st.qDraft, inp = (k, props) => h(props && props.rows ? 'textarea' : 'input', Object.assign({ class: 'in', id: 'q-' + k, value: d[k] || '', oninput: e => { d[k] = e.target.value; } }, props || {}));
     box.replaceChildren(h('div', { class: 'two' },
       h('div', { class: 'sticky' }, essayView(s, true)),
-      h('div', { class: 'stack' },
+      h('div', { class: 'stack' }, qrvPanel(s),
         panel(d.id ? '문항 고치기' : '문항 추가', (qs4 => [chip('실전 ' + qs4.r + '/2', qs4.r === 2 ? 'ok' : ''), chip('제공 ' + qs4.q + '/2', qs4.q === 2 ? 'ok' : '')])(qStat(s.id)), h('form', { class: 'stack', onsubmit: async e => {
             e.preventDefault(); if (!d.text.trim()) { toast('문항을 입력해 주세요'); return; }
             const use = d.use === 'q' ? 'q' : 'r', body = { student: s.id, use, area: d.area, quote: (d.quote || '').trim(), text: d.text.trim(), memo: (d.memo || '').trim(), author: d.id ? (d.author || '') : (st.me || ''), createdAt: d.createdAt || new Date().toISOString() };
@@ -2041,7 +2102,7 @@ const tabs = {
           ql.q.length ? h('ol', { class: 'qlist' }, ql.q.map(t => h('li', null, t))) : h('div', { class: 'muted small' }, '아직 없어요. 개별문항 탭에서 "추가 제공용"으로 등록하면 여기와 엑셀에 같이 나가요.')),
         h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'submit' }, '저장'), d.dirty && h('span', { class: 'muted small' }, '저장하지 않은 내용이 있어요'))),
         { foot: saved.updatedAt ? '마지막 저장 · ' + (saved.author || '') + ' · ' + localTime(saved.updatedAt).slice(5).replace('-', '.') : '하프·실전 피드백은 그날 면접관이 써요. 내 면접 화면에서 써도 여기에 들어와요.' }),
-      h('div', { class: 'muted small', style: 'padding:0 4px' }, '여기 쓰는 내용은 초안이에요. 운영진이 검수해 수정본을 넣으면 이 탭에 수정본이 대신 보여요.'))));
+      h('div', { class: 'muted small', style: 'padding:0 4px' }, '여기 쓰는 내용은 초안이에요. 운영진이 수정본을 넣으면 이 탭에 수정본이 대신 보여요.'))));
   }
 };
 /* 피드백지 PDF: 디자인 양식(8쪽) 위에 학생별 내용을 채운다. 좌표는 양식을 100dpi로 본 픽셀 기준 */
@@ -2146,7 +2207,7 @@ async function fbPdf(tplBytes, items, fonts) {
   return { bytes: await out.save(), warn };
 }
 
-/* ---------- 피드백지: 초안 → (관리자 엑셀 검수) → 수정본 → 파트별 검수 → 최종본 PDF ---------- */
+/* ---------- 피드백지: 초안 → 수정본 일괄 입력 → 최종본 PDF (따로 검수하지 않음) ---------- */
 const FB_EXTRA = ['tip1', 'tip2', 'tip3'];
 const TIP_EX = ['자소서에 등장한 책은 개별 문항의 단골 소재입니다. 줄거리보다 ‘나에게 준 영향’과 ‘지금 생각이 어떻게 바뀌었는지’를 말할 수 있게 준비하세요.',
   '학급 회의, 모의 유엔 등 갈등 조정 경험이 많으니 공통 문항에서 근거로 끌어오는 연습을 해 두면 좋습니다.',
@@ -2168,10 +2229,8 @@ function fbOwner(s, part) {
   const a = [...st.att.values()].find(v => v.student === s.id && v.iv && ivField(st.sessions.find(z => z.id === v.session)) === part);
   return a ? a.iv : '';
 }
-const fbParts = id => Object.keys(PART).filter(p => FIN.some(([k, , q]) => q === p && fbFin(id, k)));
-const fbChk = (id, p) => ((fbSheet(id).chk || {})[p]) || null;
-const fbDone = id => fbHasFin(id) && fbParts(id).length > 0 && fbParts(id).every(p => fbChk(id, p));
-const fbState = id => !fbHasFin(id) ? (fbSheet(id).half || fbSheet(id).real ? '초안' : '미작성') : fbDone(id) ? '검수 완료' : '검수 중';
+const fbDone = id => fbHasFin(id);
+const fbState = id => !fbHasFin(id) ? (fbSheet(id).half || fbSheet(id).real ? '초안' : '미작성') : '수정본';
 /* 1) 초안 내보내기: 학생 한 줄 */
 const fbAct = () => st.students.filter(s => s.status !== 'excluded').sort((a, b) => (a.mentor || '힣').localeCompare(b.mentor || '힣', 'ko') || a.name.localeCompare(b.name, 'ko'));
 async function fbExportDraft() {
@@ -2196,7 +2255,7 @@ async function fbImportFin(file) {
     const x = fbSheet(s.id), body = Object.assign({}, x, { student: s.id, fin, finAt: new Date().toISOString(), chk: {} }); delete body.id;
     if (await write(() => st.db.doc('sheets/' + s.id).set(body))) n++;
   }
-  st.fbLog = n + '명 수정본을 넣었어요. 검수 체크는 모두 초기화했어요.' + (bad ? ' 학생ID를 찾지 못한 줄 ' + bad + '개는 건너뛰었어요.' : '');
+  st.fbLog = n + '명 수정본을 넣었어요.' + (bad ? ' 학생ID를 찾지 못한 줄 ' + bad + '개는 건너뛰었어요.' : '');
   toast(n + '명 수정본을 넣었어요'); schedule();
 }
 /* 3) PDF: 양식은 이 기기 브라우저에만 보관 (공통문항이 들어 있어 사이트에 올리지 않는다) */
@@ -2220,17 +2279,17 @@ async function fbPrep() {
 }
 const fbItem = s => { const v = k => fbFin(s.id, k);
   return { name: s.name, code: fbCode(s), mentor: s.mentor || '', mode: s.mode || '', halfBy: fbOwner(s, 'half'), realBy: fbOwner(s, 'real'),
-    half: v('half'), real: v('real'), note: '', tips: ['tip1', 'tip2', 'tip3'].map(v).filter(Boolean), r1: v('r1'), r2: v('r2'), q1: v('q1'), q2: v('q2') }; };
+    half: v('half'), real: v('real'), note: '', tips: ['tip1', 'tip2', 'tip3'].map(v).filter(Boolean), r1: (qrv(s.id) || {}).r1 || v('r1'), r2: (qrv(s.id) || {}).r2 || v('r2'), q1: v('q1'), q2: v('q2') }; };
 const fbName = s => s.name + (fbCode(s) || '') + '_피드백지.pdf';
 async function fbOne(s) {
-  if (!fbDone(s.id)) { toast('검수 완료된 학생만 받을 수 있어요'); return; }
+  if (!fbDone(s.id)) { toast('수정본이 들어온 학생만 받을 수 있어요'); return; }
   const tpl = await fbPrep(); if (!tpl) return;
   try { const r = await fbPdf(tpl.buf, [fbItem(s)], fbFonts); if (r.warn.length) toast(r.warn.join(' · ')); await saveFile(fbName(s), new Blob([r.bytes], { type: 'application/pdf' })); }
   catch (e) { toast('PDF를 만들지 못했어요: ' + (e.message || e)); }
 }
 /* 최종본 일괄: 학생별 PDF를 zip으로 묶음 */
 async function fbAll(list) {
-  if (!list.length) { toast('검수 완료된 학생이 없어요'); return; }
+  if (!list.length) { toast('수정본이 들어온 학생이 없어요'); return; }
   const tpl = await fbPrep(); if (!tpl) return;
   st.fbBusy = 0; st.fbWarn = []; const files = {};
   try {
@@ -2246,77 +2305,52 @@ function fbAdminPanel() {
   const act = fbAct(), cnt = k => act.filter(s => fbState(s.id) === k).length, done = act.filter(s => fbDone(s.id));
   const step = (n, t, d, ...body) => h('div', { class: 'fbstep' }, h('b', { class: 'fbn num' }, n), h('div', { class: 'fbst' }, h('b', null, t), h('span', { class: 'muted small' }, d), h('div', { class: 'bar', style: 'gap:8px;flex-wrap:wrap;margin-top:8px' }, ...body)));
   const file = (label, accept, fn) => h('label', { class: 'btn' }, label, h('input', { type: 'file', accept, hidden: true, onchange: e => { fn(e.target.files[0]); e.target.value = ''; } }));
-  /* 사람별 검수 현황 */
-  const ppl = {};
-  act.filter(s => fbHasFin(s.id)).forEach(s => fbParts(s.id).forEach(p => { const who = fbOwner(s, p) || '미정', r = ppl[who] = ppl[who] || { roles: new Set(), tot: 0, ok: 0, left: [] };
-    r.roles.add(p === 'mentor' ? '담임' : '면접관'); r.tot++; if (fbChk(s.id, p)) r.ok++; else r.left.push(s.name + (p === 'mentor' ? '' : '(' + (p === 'half' ? '하프' : '실전') + ')')); }));
-  const prow = Object.entries(ppl).sort((a, b) => (a[1].ok / a[1].tot) - (b[1].ok / b[1].tot) || a[0].localeCompare(b[0], 'ko'));
-  const tick = (s, p) => { if (!fbParts(s.id).includes(p)) return h('td', { class: 'muted small' }, '–'); const c = fbChk(s.id, p); return h('td', null, c ? chip('완료', 'ok') : chip(fbOwner(s, p) || '미정', 'warn')); };
   return [
-    h('div', { class: 'tiles' }, tile('초안만', cnt('초안'), '수정본 입력 전'), tile('검수 중', cnt('검수 중'), '수정본 들어옴'), tile('검수 완료', cnt('검수 완료'), '참여 ' + act.length + '명 중'), tile('미작성', cnt('미작성'), '초안 없음')),
+    h('div', { class: 'tiles' }, tile('초안만', cnt('초안'), '수정본 입력 전'), tile('수정본', cnt('수정본'), '참여 ' + act.length + '명 중'), tile('미작성', cnt('미작성'), '초안 없음')),
     panel('진행 순서', null, h('div', { class: 'stack' },
       step('1', '초안 내보내기', '학생 한 명당 한 줄로, 피드백지에 들어갈 모든 칸(피드백·개별문항·추가 예상·Tip)의 초안을 엑셀로 뽑아요.', h('button', { class: 'btn', type: 'button', onclick: fbExportDraft }, '초안 엑셀 내보내기')),
-      step('2', '수정본 일괄 입력', '검수한 엑셀을 그대로 올리면 학생ID로 맞춰 수정본으로 넣어요. 비워 둔 칸은 초안이 그대로 들어가요.', file('수정본 엑셀 올리기', '.xlsx,.xls', fbImportFin), st.fbLog ? h('span', { class: 'muted small' }, st.fbLog) : null),
-      step('3', '파트별 검수', '면접관은 자기가 쓴 하프·실전 피드백을, 담임 멘토는 개별문항·Tip를 학생 피드백지 탭에서 고치고 체크해요. 모든 파트가 체크되면 그 학생은 검수 완료예요.', h('span', { class: 'muted small num' }, '검수 완료 ' + done.length + ' / ' + act.filter(s => fbHasFin(s.id)).length + '명')),
-      step('4', '최종본 내보내기', '검수 완료된 학생의 피드백지를 학생별 PDF로 만들어 zip 하나로 받아요. 한 명당 7MB 정도예요.',
+      step('2', '수정본 일괄 입력', '고친 엑셀을 그대로 올리면 학생ID로 맞춰 수정본으로 넣어요. 비워 둔 칸은 초안이 그대로 들어가요.', file('수정본 엑셀 올리기', '.xlsx,.xls', fbImportFin), st.fbLog ? h('span', { class: 'muted small' }, st.fbLog) : null),
+      step('3', '최종본 내보내기', '수정본이 들어온 학생의 피드백지를 학생별 PDF로 만들어 zip 하나로 받아요. 한 명당 7MB 정도예요. 실전 개별문항은 개별문항 검수의 수정본이 들어가요.',
         h('span', { class: 'muted small' }, st.fbTpl ? '양식: ' + st.fbTpl.name : st.fbTpl === false ? '이 기기에 양식 없음' : '양식 확인 중…'),
         file(st.fbTpl ? '양식 바꾸기' : '양식 PDF 고르기', '.pdf,application/pdf', fbPickTpl),
         h('button', { class: 'btn pri', type: 'button', disabled: st.fbBusy != null || !done.length, onclick: () => fbAll(done) }, st.fbBusy != null ? '만드는 중… ' + st.fbBusy + '/' + done.length : '최종본 ' + done.length + '명 받기')),
       st.fbWarn && st.fbWarn.length ? h('div', { class: 'fbwarn' }, h('b', null, '확인할 칸'), h('ul', null, st.fbWarn.map(w => h('li', null, w)))) : null),
       { foot: '양식 PDF에는 공통문항이 들어 있어 사이트에 올리지 않고, 고른 기기의 브라우저에만 저장돼요. 다른 컴퓨터에서는 한 번 더 골라 주세요.' }),
-    panel('사람별 검수 현황', null, prow.length ? h('div', { class: 'rank' }, prow.map(([who, r]) => { const p = Math.round(r.ok / r.tot * 100);
-      return h('div', { class: 'rk wide' + (p === 100 ? ' top' : '') }, h('span', { class: 'rk-m' }, who, ' ', h('span', { class: 'muted small' }, [...r.roles].join('·'))),
-        h('span', { class: 'hb-t' }, h('i', { style: 'width:' + p + '%' })), h('b', { class: 'num' }, r.ok + '/' + r.tot),
-        h('span', { class: 'muted small', title: r.left.join(', ') }, r.left.length ? '남음: ' + r.left.slice(0, 4).join(', ') + (r.left.length > 4 ? ' 외 ' + (r.left.length - 4) : '') : '모두 완료')); })) :
-      h('div', { class: 'muted' }, '수정본이 들어오면 사람별 현황이 보여요.'), { foot: '면접관은 자기가 맡은 하프·실전 피드백, 담임 멘토는 담임 파트 기준이에요. 진행이 느린 사람부터 위에 보여요.' }),
     panel('학생별 현황', null, h('table', { class: 't' },
-      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '담임'), h('th', null, '하프'), h('th', null, '실전'), h('th', null, '담임 파트'), h('th', null, '상태'), h('th', null, ''))),
+      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '담임'), h('th', null, '상태'), h('th', null, ''))),
       h('tbody', null, act.map(s => h('tr', null,
         h('td', null, h('button', { class: 'link', type: 'button', onclick: () => { st.tab = 'fb'; ls.set('tab', 'fb'); goStudent(s.id); } }, s.name)), h('td', { class: 'muted' }, s.mentor || ''),
-        tick(s, 'half'), tick(s, 'real'), tick(s, 'mentor'),
-        h('td', null, chip(fbState(s.id), fbState(s.id) === '검수 완료' ? 'ok' : fbState(s.id) === '검수 중' ? 'acc' : '')),
+        h('td', null, chip(fbState(s.id), fbState(s.id) === '수정본' ? 'ok' : '')),
         h('td', { style: 'text-align:right' }, fbDone(s.id) ? h('button', { class: 'btn sm', type: 'button', onclick: () => fbOne(s) }, '최종본') : null))))),
       { body: 'flush' })
   ];
 }
-/* 학생 피드백지 탭 (수정본이 들어온 뒤): 초안 대신 수정본을 보여주고 파트별로 검수 */
+/* 학생 피드백지 탭 (수정본이 들어온 뒤): 초안 대신 수정본을 보여주고 고칠 수 있게 */
 function fbFinView(s, box) {
   const x = fbSheet(s.id);
   if (!st.finDraft || st.finDraft.student !== s.id || (!st.finDraft.dirty && st.finDraft.at !== x.finAt)) st.finDraft = Object.assign({ student: s.id, at: x.finAt, dirty: false }, x.fin || {});
-  const d = st.finDraft, can = p => isAdmin() || fbOwner(s, p) === st.me;
+  const d = st.finDraft, rv = qrv(s.id);
   const saveFin = async () => {
     const fin = {}; FIN.forEach(([k]) => { const v = (d[k] || '').trim(); if (v) fin[k] = v; });
-    const cur = fbSheet(s.id), now = new Date().toISOString(), chk = Object.assign({}, cur.chk || {});
-    FIN.forEach(([k, , p]) => { if ((fin[k] || '') !== ((cur.fin || {})[k] || '')) delete chk[p]; });   /* 고친 파트는 검수 다시 */
-    const body = Object.assign({}, cur, { student: s.id, fin, chk, finAt: now }); delete body.id;
+    const cur = fbSheet(s.id), now = new Date().toISOString();
+    const body = Object.assign({}, cur, { student: s.id, fin, finAt: now }); delete body.id;
     if (await write(() => st.db.doc('sheets/' + s.id).set(body), '수정본을 저장했어요')) { d.dirty = false; d.at = now; setTimeout(() => { if (st.sel === s.id && st.tab === 'fb') students.detail(); }, 120); }
   };
-  const setChk = async (p, on) => {
-    if (d.dirty) { toast('고친 내용을 먼저 저장해 주세요'); return; }
-    const cur = fbSheet(s.id), chk = Object.assign({}, cur.chk || {}); if (on) chk[p] = { by: st.me || '', at: new Date().toISOString() }; else delete chk[p];
-    const body = Object.assign({}, cur, { chk }); delete body.id;
-    await write(() => st.db.doc('sheets/' + s.id).set(body), on ? PART[p] + ' 검수 완료' : PART[p] + ' 검수를 풀었어요');
-    setTimeout(() => { if (st.sel === s.id && st.tab === 'fb') students.detail(); }, 120);
-  };
   const ta = (k, rows) => h('textarea', { class: 'in', id: 'fin-' + k, rows, value: d[k] || '', oninput: e => { d[k] = e.target.value; d.dirty = true; } });
-  const part = (p, title, fields) => { const c = fbChk(s.id, p), who = fbOwner(s, p);
-    return panel(title, h('span', { class: 'muted small' }, (p === 'mentor' ? '담임 ' : '면접관 ') + (who || '미정')), h('div', { class: 'stack' }, ...fields,
-      h('label', { class: 'ck fbck' + (c ? ' on' : '') + (can(p) ? '' : ' off') }, h('input', { type: 'checkbox', checked: !!c, disabled: !can(p), onchange: e => setChk(p, e.target.checked) }),
-        c ? '검수 완료 · ' + c.by + ' · ' + localTime(c.at).slice(5, 16).replace('-', '.') : can(p) ? '이 파트 검수 완료' : '담당자(' + (who || '미정') + ')가 체크해요'))); };
   const fld = (l, k, rows) => field(l, ta(k, rows));
-  const parts = fbParts(s.id), done = fbDone(s.id);
+  const who = p => h('span', { class: 'muted small' }, (p === 'mentor' ? '담임 ' : '면접관 ') + (fbOwner(s, p) || '미정'));
   box.replaceChildren(h('div', { class: 'two' },
     h('div', { class: 'sticky' }, essayView(s, true)),
     h('div', { class: 'stack' },
-      h('section', { class: 'panel fbtop' }, h('div', { class: 'pb bar' }, chip('수정본', 'acc'), h('b', null, done ? '검수 완료' : '검수 중 · ' + parts.filter(p => fbChk(s.id, p)).length + '/' + parts.length + ' 파트'), h('span', { class: 'sp' }),
+      h('section', { class: 'panel fbtop' }, h('div', { class: 'pb bar' }, chip('수정본', 'acc'), h('span', { class: 'sp' }),
         d.dirty ? h('button', { class: 'btn pri sm', type: 'button', onclick: saveFin }, '고친 내용 저장') : null,
-        done ? h('button', { class: 'btn pri sm', type: 'button', onclick: () => fbOne(s) }, '최종본 PDF 받기') : h('span', { class: 'muted small' }, '모든 파트가 검수 완료되면 최종본을 받을 수 있어요'))),
-      part('half', '하프 모의면접 피드백', [ta('half', 9)]),
-      part('real', '실전 모의면접 피드백', [ta('real', 9)]),
-      part('mentor', '담임 파트', [fld('실전 개별 1', 'r1', 2), fld('실전 개별 2', 'r2', 2), fld('추가 예상 1', 'q1', 2), fld('추가 예상 2', 'q2', 2),
-        fld('Tip 1', 'tip1', 2), fld('Tip 2', 'tip2', 2), fld('Tip 3', 'tip3', 2)]),
+        h('button', { class: 'btn pri sm', type: 'button', onclick: () => fbOne(s) }, '최종본 PDF 받기'))),
+      panel('하프 모의면접 피드백', who('half'), ta('half', 9)),
+      panel('실전 모의면접 피드백', who('real'), ta('real', 9)),
+      panel('담임 파트', who('mentor'), h('div', { class: 'stack' }, ...(rv ? [h('div', { class: 'muted small' }, '실전 개별 1·2는 개별문항 탭의 수정본이 들어가요.')] : [fld('실전 개별 1', 'r1', 2), fld('실전 개별 2', 'r2', 2)]),
+        fld('추가 예상 1', 'q1', 2), fld('추가 예상 2', 'q2', 2), fld('Tip 1', 'tip1', 2), fld('Tip 2', 'tip2', 2), fld('Tip 3', 'tip3', 2))),
       h('div', { class: 'bar' }, h('button', { class: 'btn pri', type: 'button', onclick: saveFin }, '고친 내용 저장'), d.dirty && h('span', { class: 'muted small' }, '저장하지 않은 내용이 있어요'),
-        h('span', { class: 'sp' }), h('span', { class: 'muted small' }, '고친 파트는 검수 체크가 풀려요. "예)"로 시작하는 문단은 PDF에서 예시 상자로 들어가요.')))));
+        h('span', { class: 'sp' }), h('span', { class: 'muted small' }, '"예)"로 시작하는 문단은 PDF에서 예시 상자로 들어가요.')))));
 }
 /* 학생과 딸린 기록을 모두 지움 (관리자만) */
 async function deleteStudent(s) {
@@ -2585,7 +2619,8 @@ const manage = {
       ['iv', '면접 운영', '면접관별 학생 나누기', true],
       ['stu', '학생 관리', '학생 추가 · 명단 일괄 입력 · 담임 멘토 명단', true],
       ['exp', '엑셀 내보내기', '학생 명단 · 개별문항 · 피드백 · 출석부', true],
-      ['fbx', '피드백지', '초안 내보내기 → 수정본 일괄 입력 → 파트별 검수 → 최종본 내보내기', true],
+      ['qrv', '개별문항 검수', '실전 개별문항 수정본 올리기 · 담임 멘토 검수 현황', true],
+      ['fbx', '피드백지', '초안 내보내기 → 수정본 일괄 입력 → 최종본 내보내기', true],
       ['acc', '계정 관리', '가입 요청 · 회원 목록 · 권한', true],
       ['rank', '멘토 관리', '담임 멘토별 개별문항 현황 · 멘토 이름을 누르면 맡은 학생을 볼 수 있어요', isExec()],
       ['data', '데이터 백업', '이전용 파일 가져오기 · 전체 백업', isExec() && typeof dataPanel === 'function']
@@ -2621,6 +2656,7 @@ const manage = {
         { foot: '엑셀이나 구글 시트에서 표를 복사해 붙여 넣으세요. 첫 줄은 항목 이름이고, 이름이 같은 학생의 해당 칸만 덮어써요. 항목: 이름, 연락처, 보호자연락처, 출신중, 담당멘토, 진행방식, 분야, 장래희망, 전공, 최종, 메모, 상태, 번호, 전형' }),
       ],
       exp: () => [sheetPanel()],
+      qrv: () => qrvAdminPanel(),
       fbx: () => fbAdminPanel(),
       acc: () => [accounts(), st.isOwner ? greetPanel() : null,
       panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 승인된 멘토 계정에서만 보이고 고칠 수 있어요. 새 멘토에게는 사이트 주소를 알려 주고 회원가입을 부탁한 뒤, 이 화면의 가입 요청 칸이나 홈 알림에서 승인해 주세요.'))],
@@ -3767,7 +3803,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTA
 let unsubs = [], dataOn = false;
 function stopAll() { unsubs.forEach(f => { try { f(); } catch {} }); unsubs = []; dataOn = false; }
 function resetData() {
-  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
+  Object.assign(st, { students: [], sessions: [], att: new Map(), questions: [], feedback: [], transcripts: [], sheets: new Map(), notices: [], essays: new Map(), essAll: new Map(), pairs: [], guide: null, svResp: new Map(), qrev: new Map(), funAcl: null, smkAcl: null, essayHas: new Set(), mentorDocs: [], config: { mentors: [] } });
 }
 function boot() {
   showMe(); route();
@@ -3782,6 +3818,7 @@ function boot() {
       sub('sessions', st.db.collection('sessions'), s => { st.sessions = rows(s).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || '', 'ko')); });
       sub('attendance', st.db.collection('attendance'), s => { st.att = new Map(rows(s).map(a => [a.id, a])); });
       sub('questions', st.db.collection('questions'), s => { st.questions = rows(s); });
+      sub('qrev', st.db.collection('qrev'), s => { st.qrev = new Map(rows(s).map(x => [x.id, x])); });
       sub('feedback', st.db.collection('feedback'), s => { st.feedback = rows(s); });
       sub('transcripts', st.db.collection('transcripts'), s => { st.transcripts = rows(s); });
       sub('sheets', st.db.collection('sheets'), s => { st.sheets = new Map(rows(s).map(x => [x.id, x])); });
