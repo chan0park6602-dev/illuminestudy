@@ -3665,7 +3665,7 @@ button:disabled{opacity:.45;cursor:default}
 /* title */
 #title{background:radial-gradient(ellipse at 50% 30%,#4a2160 0%,#24122f 70%)}
 #title .box{background:transparent;box-shadow:none;width:min(100%,620px)}
-#hero{width:min(62cqw,300px,32cqh);aspect-ratio:300/285;margin:0 auto 6px;background-size:contain;background-repeat:no-repeat;background-position:center;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 14px 0 rgba(0,0,0,.25))}
+#hero{width:min(62cqw,300px,26cqh);aspect-ratio:300/285;margin:0 auto 6px;background-size:contain;background-repeat:no-repeat;background-position:center;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 14px 0 rgba(0,0,0,.25))}
 @keyframes bob{50%{transform:translateY(-10px) rotate(2deg)}}
 #title h1{font-size:clamp(30px,min(8.5cqw,7.5cqh),58px);color:var(--gold);text-shadow:0 4px 0 #b8324a,0 8px 0 rgba(0,0,0,.25)}
 #title .sub{font-size:18px;margin:10px 0 18px}
@@ -3840,7 +3840,7 @@ const IMG=__A.hero;
 const $=id=>__root.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');
 let W,H,DPR,Z;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=__host.clientWidth||360;H=__host.clientHeight||480;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';Z=Math.max(.62,Math.min(1.1,Math.min(W,H)/700));}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=__host.clientWidth||360;H=__host.clientHeight||480;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';Z=Math.max(.62,Math.min(1.1,Math.min(W,H)/700));fitScr()}
 const __ro=new ResizeObserver(resize);__ro.observe(__host);resize();const __ac=new AbortController(),SIG={signal:__ac.signal};
 const sImg=new Image();sImg.src=IMG;
 $('hero').style.backgroundImage='url('+IMG+')';
@@ -4335,7 +4335,8 @@ function hud(){
 }
 
 /* ---------- screens ---------- */
-function showScr(id){__root.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function showScr(id){__root.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));fitScr()}
+function fitScr(){const s=__root.querySelector('.scr.on');if(!s)return;const b=s.querySelector('.box');b.style.zoom='';if(/^(shopScr|rankScr|codexScr)$/.test(s.id))return;const av=s.clientHeight-32,nat=b.scrollHeight;if(av>0&&nat>av+1)b.style.zoom=Math.max(.6,av/nat)}
 function refreshTitle(){$('tGold').textContent=Math.floor(meta.gold);$('sBest').textContent=fmt(meta.best);$('sKills').textContent=meta.totalKills.toLocaleString();$('sRuns').textContent=(meta.bestScore|0).toLocaleString();$('muteBtn').textContent=meta.muted?'소리 꺼짐':'소리 켜짐';$('mute2').textContent=meta.muted?'소리 꺼짐':'소리 켜짐'}
 function bank(){if(!G)return;const g=Math.floor(G.gold)-G.banked;if(g>0){meta.gold+=g;G.banked+=g;save()}}
 function endRun(won){
@@ -4444,6 +4445,13 @@ refreshTitle();requestAnimationFrame(frame);
 }
 }
 
+function lgFit(stage) {
+  const pg = stage.closest('.page'); if (!pg) return;
+  const fit = () => { if (!stage.isConnected) { ro.disconnect(); return; }
+    const top = stage.getBoundingClientRect().top - pg.getBoundingClientRect().top + pg.scrollTop, pad = Math.max(12, parseFloat(getComputedStyle(pg).paddingBottom) || 0);
+    const hgt = Math.max(300, Math.floor(pg.clientHeight - top - pad)) + 'px'; if (stage.style.height !== hgt) stage.style.height = hgt; };
+  const ro = new ResizeObserver(fit); ro.observe(pg); fit();
+}
 const lounge = {
   mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'lg', id: 'lg' }))); FUN.shell = false; },
   update() {
@@ -4459,6 +4467,7 @@ const lounge = {
       const tabs = h('div', { class: 'seg lg-tabs', role: 'tablist' }, LG_GAMES.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(game === k), onclick: () => { if (st.lgGame === k) return; st.lgGame = k; FUN.shell = false; lounge.update(); } }, t)));
       box.replaceChildren(h('div', { class: 'lg-main' }, h('div', { class: 'lg-head' }, h('h1', null, '휴게실'), h('span', { class: 'muted small' }, '경영진·지정 멘토 전용')), tabs, stage),
         h('div', { class: 'lg-side' }, h('div', { id: 'lg-rank' })));
+      lgFit(stage);
       ({ surv: lgSurv, jump: lgJump }[game] || lgOrbit)(stage); if (FUN.scores == null) funScores();
     }
     lgRank();
