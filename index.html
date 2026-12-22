@@ -562,6 +562,10 @@ body{background:var(--bg)}
 .pb2{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pb2:hover{background:var(--sel)}.pb2-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.pb2-h b{font-size:15px}
 .pb2 small{font-size:12px}.pb2.full .pg-t i{background:var(--ok)}
+.tiprank{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px 32px}
+.tiprank .rk.wide{grid-template-columns:28px 76px 1fr 44px 128px}
+@media (max-width:700px){.tiprank{grid-template-columns:1fr}.tiprank .rk.wide{grid-template-columns:28px 64px 1fr 40px}.tiprank .rk.wide>.muted{grid-column:2 / -1;margin-top:-6px}}
+
 
 .rk-btn{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .rk-btn:hover,.rk-btn.on{color:var(--acc);text-decoration-color:currentColor}
@@ -1871,6 +1875,26 @@ function qLists(id) {
 }
 function qStat(id) { const l = qLists(id), r = Math.min(2, l.r.length), q = Math.min(2, l.q.length); return { r, q, n: r + q }; }
 const qDone = id => qStat(id).n === 4;
+/* ---------- 담임 Tip(개별 출제 Point & Tip) 현황: 학생마다 3개 ---------- */
+const TIP_KEYS = ['tip1', 'tip2', 'tip3'];
+const tipN = id => { const x = st.sheets.get(id) || {}, f = x.fin || {}; return TIP_KEYS.filter(k => (f[k] || x[k] || '').trim()).length; };
+function tipStat(m) {
+  const ss = st.students.filter(s => s.status !== 'excluded' && s.mentor === m), d = ss.reduce((a, s) => a + tipN(s.id), 0), n = ss.length * 3;
+  return { ss, d, n, left: n - d, full: ss.filter(s => tipN(s.id) === 3).length, p: n ? Math.round(d / n * 100) : 0 };
+}
+/* 관리자 → 멘토 관리: 담임 멘토별 Tip 현황 (덜 쓴 멘토가 위) */
+function tipRankPanel() {
+  const ms = [...new Set(st.students.filter(s => s.status !== 'excluded' && s.mentor).map(s => s.mentor))];
+  const rows = ms.map(m => Object.assign({ m }, tipStat(m))).sort((a, b) => a.p - b.p || b.left - a.left || a.m.localeCompare(b.m, 'ko'));
+  const tot = rows.reduce((a, r) => a + r.d, 0), all = rows.reduce((a, r) => a + r.n, 0), late = rows.filter(r => r.left).length;
+  return panel('담임 멘토 · Tip 현황', h('div', { class: 'bar', style: 'gap:8px' }, chip('전체 ' + (all ? Math.round(tot / all * 100) : 0) + '%', 'acc'), rows.length ? chip(late ? '미완 ' + late + '명' : '모두 완료', late ? 'warn' : 'ok') : null),
+    rows.length ? h('div', { class: 'rank tiprank' }, rows.map((r, i) => h('div', { class: 'rk wide' }, h('span', { class: 'rk-n num' }, i + 1),
+      h('button', { type: 'button', class: 'rk-m rk-btn' + (st.mgMentor === r.m ? ' on' : ''), title: r.m + ' 멘토가 맡은 학생 보기', onclick: () => { st.mgMentor = st.mgMentor === r.m ? null : r.m; manage.update(); if (st.mgMentor) requestAnimationFrame(() => { const e = $('#cls'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); } }, r.m),
+      h('span', { class: 'hb-t' }, h('i', { style: 'width:' + r.p + '%' })), h('b', { class: 'num' }, r.p + '%'),
+      h('span', { class: 'muted small num' }, r.left ? '남은 ' + r.left + '개 · 완료 ' + r.full + '/' + r.ss.length + '명' : '완료 ' + r.full + '/' + r.ss.length + '명')))) :
+      h('div', { class: 'muted' }, '담당 멘토가 지정된 학생이 없어요.'),
+    { foot: '담당 학생마다 Tip 3개씩, 채운 Tip 비율이에요. 덜 쓴 멘토가 위에 와요. 멘토 이름을 누르면 학생별 Tip 개수가 보여요.' });
+}
 function qRankPanel(kind) {
   const act = st.students.filter(s => s.status !== 'excluded' && s.mentor), by = {};
   act.forEach(s => { (by[s.mentor] = by[s.mentor] || []).push(s); });
@@ -1892,14 +1916,14 @@ function classPanel(m) {
   const mark = n => n >= 2 ? chip('완료', 'ok') : chip(n + ' / 2', n ? 'warn' : 'bad');
   const open = s => { st.tab = 'q'; ls.set('tab', 'q'); goStudent(s.id); };
   const rd = ss.filter(s => qStat(s.id).r >= 2).length, qd = ss.filter(s => qStat(s.id).q >= 2).length;
-  const p = panel(m + ' 멘토 학급 · ' + ss.length + '명', h('div', { class: 'bar', style: 'gap:8px' }, chip('실전 완료 ' + rd + '/' + ss.length, rd === ss.length ? 'ok' : ''), chip('제공 완료 ' + qd + '/' + ss.length, qd === ss.length ? 'ok' : ''),
+  const p = panel(m + ' 멘토 학급 · ' + ss.length + '명', h('div', { class: 'bar', style: 'gap:8px' }, chip('실전 완료 ' + rd + '/' + ss.length, rd === ss.length ? 'ok' : ''), chip('제공 완료 ' + qd + '/' + ss.length, qd === ss.length ? 'ok' : ''), (td => chip('Tip 완료 ' + td + '/' + ss.length, td === ss.length ? 'ok' : ''))(ss.filter(s => tipN(s.id) === 3).length),
       h('button', { class: 'btn sm', type: 'button', onclick: () => { st.mgMentor = null; manage.update(); } }, '닫기')),
     ss.length ? h('table', { class: 't' },
-      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '출신중'), h('th', null, '다음 실전'), h('th', null, '실전 개별문항'), h('th', null, '추가 제공 개별문항'), h('th', null, ''))),
+      h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '출신중'), h('th', null, '다음 실전'), h('th', null, '실전 개별문항'), h('th', null, '추가 제공 개별문항'), h('th', null, 'Tip'), h('th', null, ''))),
       h('tbody', null, ss.map(s => { const q = qStat(s.id), nr = nextReal(s.id);
         return h('tr', null, h('td', null, h('b', { style: 'font-weight:500' }, s.name)), h('td', { class: 'muted' }, s.school || ''),
           h('td', { class: 'muted num' }, nr ? fdate(nr.date) + ' · ' + (daysTo(nr.date) === 0 ? '오늘' : 'D-' + daysTo(nr.date)) : '–'),
-          h('td', null, mark(q.r)), h('td', null, mark(q.q)),
+          h('td', null, mark(q.r)), h('td', null, mark(q.q)), h('td', null, (n => n >= 3 ? chip('완료', 'ok') : chip(n + ' / 3', n ? 'warn' : 'bad'))(tipN(s.id))),
           h('td', { style: 'text-align:right' }, h('button', { class: 'btn sm', type: 'button', onclick: () => open(s) }, '문항 보기 ›'))); }))) :
       h('div', { class: 'muted' }, '맡은 학생이 없어요.'),
     { body: 'flush', foot: '문항 보기를 누르면 그 학생의 개별문항 탭이 열려요.' });
@@ -2689,7 +2713,7 @@ const manage = {
       ['qrv', '개별문항 검수', '실전 개별문항 수정본 올리기 · 담임 멘토 검수 현황', true],
       ['fbx', '피드백지', '초안 내보내기 → 수정본 일괄 입력 → 최종본 내보내기', true],
       ['acc', '계정 관리', '가입 요청 · 회원 목록 · 권한', true],
-      ['rank', '멘토 관리', '담임 멘토별 개별문항 현황 · 멘토 이름을 누르면 맡은 학생을 볼 수 있어요', isExec()],
+      ['rank', '멘토 관리', '담임 멘토별 개별문항·Tip 현황 · 멘토 이름을 누르면 맡은 학생을 볼 수 있어요', isExec()],
       ['data', '데이터 백업', '이전용 파일 가져오기 · 전체 백업', isExec() && typeof dataPanel === 'function']
     ].filter(x => x[3]);
     if (!SECS.some(x => x[0] === st.mgSec)) st.mgSec = ls.get('mgSec', 'iv'); if (!SECS.some(x => x[0] === st.mgSec)) st.mgSec = SECS[0][0];
@@ -2727,7 +2751,7 @@ const manage = {
       fbx: () => fbAdminPanel(),
       acc: () => [accounts(), st.isOwner ? greetPanel() : null,
       panel('접속 안내', null, h('p', { class: 'muted', style: 'margin:0;max-width:60em' }, '학생 정보는 승인된 멘토 계정에서만 보이고 고칠 수 있어요. 새 멘토에게는 사이트 주소를 알려 주고 회원가입을 부탁한 뒤, 이 화면의 가입 요청 칸이나 홈 알림에서 승인해 주세요.'))],
-      rank: () => [st.mgMentor ? classPanel(st.mgMentor) : null, h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q')), funAdminPanel()],
+      rank: () => [st.mgMentor ? classPanel(st.mgMentor) : null, h('div', { class: 'two' }, qRankPanel('r'), qRankPanel('q')), tipRankPanel(), funAdminPanel()],
       data: () => [dataPanel()]
     };
     box.replaceChildren(h('div', { class: 'wrap stack' },
@@ -3743,13 +3767,104 @@ button:disabled{opacity:.45;cursor:default}
 .nickrow input{flex:1;font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:0;padding:0 12px;background:#130a1a;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .nickrow input:focus{outline:3px solid var(--gold)}
 #scoreBig{font-weight:800;font-size:48px;color:var(--gold);margin:8px 0 0;text-shadow:0 3px 0 #b8324a}
-@media (prefers-reduced-motion:reduce){#hero{animation:none}}</style><div class="sv"><canvas id="cv"></canvas>
+@media (prefers-reduced-motion:reduce){#hero{animation:none}}
+
+/* ===== 게임 UI v2 — 밤의 오락실: 어두운 보라 바탕, 금색 테두리, 분홍 버튼 하나 ===== */
+:host{--bg:#170b21;--panel:#26143a;--raise:#33204a;--trim:#6a4a8e;--line:#4d2d63;--card:#2e1a42;--dim:#b9a7c9;--ink:#fff4ea;--deep:#12081a}
+.sv{font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums;font-synthesis:none}
+h1,h2{font-weight:600;letter-spacing:-.02em}
+.muted{opacity:1;color:var(--dim)}
+button{border-radius:5px;font-weight:600;background:linear-gradient(#3a2452,#2a173c);box-shadow:inset 0 0 0 1px var(--trim),inset 0 2px 0 0 rgba(255,255,255,.07),0 3px 0 #150a1e;transition:transform .06s,filter .12s}
+button:hover:not(:disabled){filter:brightness(1.14)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--trim),0 1px 0 #150a1e}
+button.pri{background:linear-gradient(#ff8a9a,#ff4f69 55%,#e63a57);color:#fff;text-shadow:0 2px 0 rgba(120,20,45,.55);letter-spacing:.02em;box-shadow:inset 0 0 0 1px #ffb3bf,inset 0 3px 0 0 rgba(255,255,255,.22),0 5px 0 #8f1f38,0 12px 24px rgba(255,77,105,.32)}
+button.pri:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 0 0 1px #ffb3bf,0 1px 0 #8f1f38}
+.scr{background:rgba(12,5,18,.82)}
+.box{position:relative;border-radius:6px;background:linear-gradient(180deg,#2c1841,#1b0d28);box-shadow:inset 0 0 0 1px var(--trim),inset 0 0 0 4px #1a0c25,inset 0 0 0 5px rgba(255,210,63,.16),0 30px 70px rgba(0,0,0,.65)}
+.box::before,.box::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none}
+.box::before{left:7px;top:7px;border-left:2px solid var(--gold);border-top:2px solid var(--gold)}
+.box::after{right:7px;bottom:7px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+.box h2{background:linear-gradient(#fff3b8,#ffd23f 50%,#ff9f1c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #8f1f38);text-shadow:none!important;padding-bottom:3px}
+/* 첫 화면 */
+#title{background:radial-gradient(ellipse 85% 55% at 50% 28%,#5e2c7e 0%,#2b1239 46%,#130820 100%)}
+#title::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.028) 0 2px,transparent 2px 24px)}
+#title .box{background:none;box-shadow:none}
+#title .box::before,#title .box::after{display:none}
+#hero{filter:drop-shadow(0 18px 12px rgba(0,0,0,.45))}
+#title h1{background:linear-gradient(#fff6c4,#ffd23f 45%,#ff9a1c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #a3262f) drop-shadow(0 8px 0 rgba(0,0,0,.3));text-shadow:none;line-height:1.08;padding-bottom:4px}
+#title .sub{font-size:16px;margin:10px 0 16px}
+#title .sub .muted{font-size:13.5px}
+#title .row+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:440px;margin:14px auto 0}
+#title .row+.row button{padding:8px 6px;font-size:15px;white-space:nowrap}
+.stats{max-width:440px;margin-left:auto;margin-right:auto}
+.stats div{border-radius:5px;background:linear-gradient(#2a173c,#1d0f2a);box-shadow:inset 0 0 0 1px var(--line);padding:8px 4px 7px}
+.stats b{font-weight:600;color:var(--gold)}
+.stats span{font-size:12px;opacity:1;color:var(--dim)}
+/* 게임 중 화면 */
+#hud::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 75% at 50% 50%,rgba(10,4,16,0) 52%,rgba(10,4,16,.58) 100%)}
+#xpbar{height:12px;background:#0e0615;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.35)}
+#xpfill{background:linear-gradient(180deg,#c2f3ff,#4cc9ff 45%,#2a8fd6);box-shadow:0 0 10px rgba(76,201,255,.65)}
+#lvl{right:auto;left:8px;top:18px;min-width:46px;text-align:center;font-size:13px;font-weight:600;line-height:1;color:var(--deep);background:linear-gradient(#ffe98a,#ffc21a);padding:5px 8px 4px;border-radius:4px;box-shadow:0 0 0 2px var(--deep),0 4px 0 -1px #9a6b00}
+#timer{top:19px;font-size:24px;font-weight:600;letter-spacing:.03em;line-height:1;padding:6px 14px 5px;background:rgba(14,6,21,.74);border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);text-shadow:none}
+#top{top:48px;left:8px;right:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;line-height:1;padding:5px 9px 4px 7px;border-radius:4px;background:rgba(14,6,21,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.chip::before{content:"";width:14px;height:14px;flex:none;background:currentColor}
+#kills::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 3a8 8 0 0 0-5 14.2V20h3v-2h1v2h2v-2h1v2h3v-2.8A8 8 0 0 0 12 3zM9 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 3a8 8 0 0 0-5 14.2V20h3v-2h1v2h2v-2h1v2h3v-2.8A8 8 0 0 0 12 3zM9 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+#goldc::before{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#e69a00);box-shadow:inset 0 0 0 1.5px #b87400}
+#pauseBtn{position:absolute;right:0;top:-29px;min-height:40px;min-width:40px;padding:0;border-radius:5px;background:rgba(14,6,21,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-size:15px;letter-spacing:.12em;text-indent:.12em}
+#bossbar{top:80px}
+#bossname{font-weight:600;font-size:15px;letter-spacing:.04em;color:#ffe0e4;text-shadow:0 2px 0 #000;margin-bottom:4px}
+#bosshp{height:12px;border-radius:3px;background:#0e0615;box-shadow:0 0 0 2px #0e0615,0 0 0 3px rgba(255,93,115,.65)}
+#bossfill{background:linear-gradient(#ff9aa8,#ff4f69 50%,#c42443);transition:width .15s}
+#inv{left:10px;bottom:12px;gap:8px}
+#inv .r{gap:8px}
+.ic{width:36px;height:36px;border-radius:5px;color:#1c0d24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 14px 12px -8px rgba(255,255,255,.45),inset 0 -10px 12px -8px rgba(0,0,0,.28),0 0 0 2px var(--deep),0 3px 0 1px var(--deep)}
+.ic svg{width:62%;height:62%;display:block}
+.ic i{right:-5px;bottom:-6px;font-size:11px;font-weight:600;color:#fff;background:var(--deep);border-radius:3px;padding:0 4px;line-height:15px;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+.ic.evo{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 14px 12px -8px rgba(255,255,255,.5),0 0 0 2px var(--gold),0 0 14px 2px rgba(255,210,63,.75)}
+.ic.evo i{color:var(--deep);background:var(--gold)}
+#toast{font-weight:600;padding:7px 34px 6px;color:var(--gold);background:linear-gradient(90deg,rgba(14,6,21,0),rgba(14,6,21,.86) 16%,rgba(14,6,21,.86) 84%,rgba(14,6,21,0));border-top:1px solid rgba(255,210,63,.55);border-bottom:1px solid rgba(255,210,63,.55);text-shadow:0 2px 0 #7a1f33;transform:translateX(-50%) scale(.94);transition:opacity .2s,transform .2s}
+#toast.on{transform:translateX(-50%) scale(1)}
+/* 레벨 업 */
+#lvTitle{font-size:38px;filter:drop-shadow(0 3px 0 #a3262f) drop-shadow(0 0 18px rgba(255,210,63,.35))}
+#lvSub{font-size:14px}
+.card{border-radius:6px;background:linear-gradient(180deg,#36224e,#291639);box-shadow:inset 0 0 0 1px var(--trim),inset 0 2px 0 0 rgba(255,255,255,.06),0 3px 0 #150a1e;padding:12px;transition:transform .08s,box-shadow .12s}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:inset 0 0 0 2px var(--gold),0 5px 0 #150a1e,0 0 24px rgba(255,210,63,.3);filter:none}
+.card:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 0 0 2px var(--gold),0 2px 0 #150a1e}
+.card .ic{width:50px;height:50px;border-radius:6px}
+.card b{display:inline;font-weight:600;font-size:18px}
+.card .tag{display:inline-block;margin-left:7px;font-size:11px;font-weight:600;line-height:1;padding:3px 6px 2px;border-radius:3px;background:rgba(255,210,63,.16);color:var(--gold);vertical-align:2px;white-space:nowrap}
+.card .tag.new{background:var(--acc);color:#fff}
+.card .ds{font-size:14.5px;opacity:1;color:#e8dcf2;margin-top:3px}
+.card .hint{font-size:12px;color:#8fdcff}
+.card .k{width:22px;height:22px;display:grid;place-items:center;border-radius:4px;background:#1a0c25;box-shadow:inset 0 0 0 1px #5a3a78;opacity:1;color:var(--dim);font-size:12px}
+@media (hover:none){.card .k{display:none}}
+@keyframes svIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+#lvScr.on .card{animation:svIn .22s both}
+#lvScr.on .card:nth-child(2){animation-delay:.05s}#lvScr.on .card:nth-child(3){animation-delay:.1s}#lvScr.on .card:nth-child(4){animation-delay:.15s}
+#wpick .card .ic{margin:0 auto}
+/* 결과·상점·기록 */
+#overTitle{-webkit-text-fill-color:currentColor;background:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+#scoreBig{font-weight:600;font-size:46px;line-height:1.1;background:linear-gradient(#fff6c4,#ffd23f 45%,#ff9a1c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #a3262f);text-shadow:none}
+.big{font-weight:600}
+.sh{border-radius:6px;background:linear-gradient(#2e1a42,#221232);box-shadow:inset 0 0 0 1px #5a3a78}
+.sh b{font-weight:600}
+.sh .ds{opacity:1;color:var(--dim)}
+.pips span{height:5px;border-radius:1px;background:var(--deep)}
+.pips span.f{background:linear-gradient(#ffe98a,#ffc21a)}
+.sh button:not(:disabled){color:var(--gold)}
+.rk{border-radius:5px;background:linear-gradient(#2e1a42,#221232);box-shadow:inset 0 0 0 1px #5a3a78}
+.rk.me{box-shadow:inset 0 0 0 2px var(--gold)}
+.rk .n{font-weight:600}
+#codex div{border-radius:5px;background:linear-gradient(#2e1a42,#221232);box-shadow:inset 0 0 0 1px #5a3a78}
+@container (max-width:430px){#title .row+.row{grid-template-columns:repeat(2,minmax(0,1fr));max-width:300px}#timer{font-size:21px}.box{padding:18px 16px}.card b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){#lvScr.on .card{animation:none}button,.card,#toast{transition:none}}</style><div class="sv"><canvas id="cv"></canvas>
 
 <div id="hud">
   <div id="xpbar"><div id="xpfill"></div><div id="lvl">Lv 1</div></div>
   <div id="timer">00:00</div>
   <div id="top">
-    <div class="row" style="justify-content:flex-start;gap:6px"><span class="chip" id="kills">처치 0</span><span class="chip gold" id="goldc">골드 0</span></div>
+    <div class="row" style="justify-content:flex-start;gap:6px"><span class="chip" id="kills" aria-label="처치">0</span><span class="chip gold" id="goldc" aria-label="골드">0</span></div>
     <button id="pauseBtn" aria-label="일시정지">II</button>
   </div>
   <div id="bossbar"><div id="bossname"></div><div id="bosshp"><div id="bossfill"></div></div></div>
@@ -3919,6 +4034,9 @@ const PS={
  luck:{n:'네잎클로버',g:'운',d:'골드·아이템 확률 +15%'},
 };
 const PCOL='#b9a2ff';
+const ICO={"hair": "<path d=\"M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/>", "orbit": "<path d=\"M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 10V4.5a1.5 1.5 0 0 1 3 0V10M14 10.5V6a1.5 1.5 0 0 1 3 0v6M17 11a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4.6 13.9a1.5 1.5 0 0 1 2.5-1.7L8 13.5\"/>", "aura": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1\"/>", "puddle": "<path d=\"M9 21c-2.2 0-3.5-1.6-3.5-4 0-2 1-3.4 1-5.5C6.5 8.5 8 7 10 7s3.5 1.8 3.5 4.5c0 2.2-.8 3.3-.8 5.3 0 2.4-1.4 4.2-3.7 4.2z\"/><circle cx=\"7\" cy=\"4\" r=\"1\"/><circle cx=\"10.5\" cy=\"3\" r=\"1.2\"/><circle cx=\"14\" cy=\"4.2\" r=\"1\"/><path d=\"M17.5 9c1 1 1 2.5 0 3.5M20 7.5c1.7 2 1.7 4.5 0 6.5\"/>", "sigh": "<path d=\"M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5\"/>", "ramen": "<path d=\"M4 11h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7zM2 11h20M9 3c-1 1.3 1 2.2 0 4M13 2c-1 1.6 1 2.7 0 5M17 3c-1 1.3 1 2.2 0 4\"/>", "zap": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/>", "hp": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/><path d=\"M12 9.5v5M9.5 12h5\"/>", "spd": "<path d=\"M5 6l6 6-6 6M13 6l6 6-6 6\"/>", "coffee": "<path d=\"M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3\"/>", "big": "<circle cx=\"12\" cy=\"12\" r=\"4.5\"/><path d=\"M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5\"/>", "power": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3\"/>", "magnet": "<path d=\"M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4\"/>", "tonic": "<path d=\"M5 19c0-8 5-14 15-14 0 10-6 15-14 15zM5 19l8-8\"/>", "skin": "<path d=\"M12 3l7 3v5c0 5-3.3 8.5-7 10-3.7-1.5-7-5-7-10V6z\"/>", "study": "<path d=\"M4 20l1-4L16 5l3 3L8 19zM14 7l3 3M4 20h6\"/>", "dup": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M3 20a6 6 0 0 1 12 0\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M17 14a4.5 4.5 0 0 1 4.5 4.5\"/>", "luck": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><circle cx=\"15\" cy=\"9\" r=\"3\"/><circle cx=\"9\" cy=\"15\" r=\"3\"/><circle cx=\"15\" cy=\"15\" r=\"3\"/><path d=\"M13 13l6 8\"/>", "gold": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 8v8M9.5 10h3.5a1.5 1.5 0 0 1 0 3h-3.5\"/>", "heal": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>"};
+function ico(id,fb){const p=ICO[id];return p?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>':fb}
+
 
 function wstat(w){
  const L=w.lv-1,e=w.evo;let s;
@@ -4017,7 +4135,7 @@ function viewHalf(){return[W/2/Z,H/2/Z]}
 function onScreen(e,m=0){const[hw,hh]=viewHalf();return Math.abs(e.x-G.p.x)<hw+m&&Math.abs(e.y-G.p.y)<hh+m}
 function nearest(x,y,n,maxD=900){if(n===1){let be=null,bd=maxD*maxD;for(const e of G.en){if(e.dead)continue;const d=dist2(x,y,e.x,e.y);if(d<bd){bd=d;be=e}}return be?[be]:[]}const arr=[];for(const e of G.en){if(e.dead)continue;const d=dist2(x,y,e.x,e.y);if(d<maxD*maxD)arr.push([d,e])}arr.sort((a,b)=>a[0]-b[0]);return arr.slice(0,n).map(a=>a[1])}
 const TXC=new Map();
-function txtSpr(t){const k=t.s+'|'+t.col+'|'+t.sz;let c=TXC.get(k);if(c)return c;if(TXC.size>400)TXC.clear();c=document.createElement('canvas');const g=c.getContext('2d'),f='700 '+t.sz+'px Paperlogy,sans-serif';g.font=f;const w=Math.ceil(g.measureText(String(t.s)).width)+8,hh=t.sz+10;c.width=w*2;c.height=hh*2;g.scale(2,2);g.font=f;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#130a1a';g.strokeText(t.s,w/2,hh/2);g.fillStyle=t.col;g.fillText(t.s,w/2,hh/2);c.w=w;c.hh=hh;TXC.set(k,c);return c}
+function txtSpr(t){const k=t.s+'|'+t.col+'|'+t.sz;let c=TXC.get(k);if(c)return c;if(TXC.size>400)TXC.clear();c=document.createElement('canvas');const g=c.getContext('2d'),f='600 '+t.sz+'px Paperlogy,sans-serif';g.font=f;const w=Math.ceil(g.measureText(String(t.s)).width)+8,hh=t.sz+10;c.width=w*2;c.height=hh*2;g.scale(2,2);g.font=f;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#130a1a';g.strokeText(t.s,w/2,hh/2);g.fillStyle=t.col;g.fillText(t.s,w/2,hh/2);c.w=w;c.hh=hh;TXC.set(k,c);return c}
 function txt(x,y,s,col='#fff',sz=16){if(G.txt.length>(lowFx?36:70))return;G.txt.push({x:x+rnd(-6,6),y,s,col,sz,life:.7})}
 let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');toastT=2.2}
 
@@ -4126,13 +4244,13 @@ function openLevel(){
  $('lvTitle').textContent='레벨 '+G.lv+'!';
  $('cards').innerHTML=curOpts.map((o,i)=>{
   let ic,col,name,tag,ds,hint='';
-  if(o.t==='w'){const d=WP[o.id],w=G.w.find(x=>x.id===o.id);ic=d.g;col=d.col;name=d.n;
+  if(o.t==='w'){const d=WP[o.id],w=G.w.find(x=>x.id===o.id);ic=ico(o.id,d.g);col=d.col;name=d.n;
    if(o.nw){tag='<span class="tag new">새 무기!</span>';ds=d.d}else{tag='<span class="tag">Lv '+w.lv+' → '+(w.lv+1)+'</span>';ds=LVDESC[o.id][w.lv-1]}
    hint='진화 짝꿍: '+PS[d.evo].n;}
-  else if(o.t==='p'){const d=PS[o.id],l=G.ps[o.id]|0;ic=d.g;col=PCOL;name=d.n;tag=l?'<span class="tag">Lv '+l+' → '+(l+1)+'</span>':'<span class="tag new">새 아이템!</span>';ds=d.d;
+  else if(o.t==='p'){const d=PS[o.id],l=G.ps[o.id]|0;ic=ico(o.id,d.g);col=PCOL;name=d.n;tag=l?'<span class="tag">Lv '+l+' → '+(l+1)+'</span>':'<span class="tag new">새 아이템!</span>';ds=d.d;
    const ev=Object.keys(WP).find(k=>WP[k].evo===o.id);if(ev)hint=WP[ev].n+' 진화에 필요';}
-  else if(o.t==='gold'){ic='G';col='#ffd23f';name='용돈';tag='';ds='골드 +25'}
-  else{ic='김';col='#7dffb0';name='김밥 한 줄';tag='';ds='체력 50% 회복'}
+  else if(o.t==='gold'){ic=ico('gold','G');col='#ffd23f';name='용돈';tag='';ds='골드 +25'}
+  else{ic=ico('heal','김');col='#7dffb0';name='김밥 한 줄';tag='';ds='체력 50% 회복'}
   return '<button class="card" data-i="'+i+'"><span class="ic" style="background:'+col+'">'+ic+'</span><span><b>'+name+'</b>'+tag+'<div class="ds">'+ds+'</div>'+(hint?'<div class="hint">'+hint+'</div>':'')+'</span><span class="k">'+(i+1)+'</span></button>'}).join('');
  $('rerollBtn').textContent='새로고침 ('+G.rerolls+')';$('rerollBtn').disabled=G.rerolls<=0;
  showScr('lvScr');
@@ -4269,7 +4387,7 @@ function drawBoss(e,now){
  cx.save();cx.translate(e.x,e.y);cx.rotate(Math.sin(e.t*4)*.05);
  if(im&&im.complete&&im.width)cx.drawImage(im,-w/2,top-e.y,w,h);cx.restore();
  if(e.flash>0){cx.globalAlpha=.45;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(e.x,e.y-r*.2,w*.45,h*.48,0,0,7);cx.fill();cx.globalAlpha=1}
- cx.font='800 '+Math.round(r*.32)+'px Paperlogy,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=5;cx.strokeStyle='#130a1a';cx.strokeText(ET[e.type].name,e.x,top-12);cx.fillStyle='#ff5d73';cx.fillText(ET[e.type].name,e.x,top-12);
+ cx.font='600 '+Math.round(r*.32)+'px Paperlogy,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=5;cx.strokeStyle='#130a1a';cx.strokeText(ET[e.type].name,e.x,top-12);cx.fillStyle='#ff5d73';cx.fillText(ET[e.type].name,e.x,top-12);
 }
 function drawSprite(c,x,y,rot=0,sc=1){const R=c.R*sc;if(rot){cx.save();cx.translate(x,y);cx.rotate(rot);cx.drawImage(c,-R,-R,R*2,R*2);cx.restore()}else cx.drawImage(c,x-R,y-R,R*2,R*2)}
 function draw(now){
@@ -4327,7 +4445,7 @@ function draw(now){
  }
  // text
  cx.textAlign='center';cx.textBaseline='middle';
- for(const t of G.txt){const c=txtSpr(t);cx.globalAlpha=Math.min(1,t.life*3);cx.drawImage(c,t.x-c.w/2,t.y-c.hh/2,c.w,c.hh)}cx.globalAlpha=1;
+ for(const t of G.txt){const c=txtSpr(t);cx.globalAlpha=Math.min(1,t.life*3);const k=many?1:1+Math.max(0,t.life-.56)*2.8;cx.drawImage(c,t.x-c.w*k/2,t.y-c.hh*k/2,c.w*k,c.hh*k)}cx.globalAlpha=1;
  // screen space
  cx.setTransform(DPR,0,0,DPR,0,0);
  if(p.hp/S.maxHp<.3){const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(255,0,40,0)');g.addColorStop(1,'rgba(255,0,40,'+(.25+Math.sin(now/200)*.1)+')');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
@@ -4343,10 +4461,10 @@ function hud(){
  if(G.boss)$('bossfill').style.width=Math.max(0,G.boss.hp/G.boss.max*100)+'%';
  if(!G.hudDirty)return;const hn=performance.now();if(hn-hudT<100)return;hudT=hn;G.hudDirty=0;
  $('xpfill').style.width=Math.min(100,G.xp/G.need*100)+'%';$('lvl').textContent='Lv '+G.lv;
- $('kills').textContent='처치 '+G.kills.toLocaleString();$('goldc').textContent='골드 '+Math.floor(G.gold);
+ $('kills').textContent=G.kills.toLocaleString();$('goldc').textContent=Math.floor(G.gold).toLocaleString();
  const sig=G.w.map(w=>w.id+w.lv+(w.evo?'e':'')).join()+'|'+Object.keys(G.ps).map(k=>k+G.ps[k]).join();if(sig===invSig)return;invSig=sig;
- $('invW').innerHTML=G.w.map(w=>'<span class="ic'+(w.evo?' evo':'')+'" style="background:'+WP[w.id].col+'" title="'+WP[w.id].n+'">'+WP[w.id].g+'<i>'+(w.evo?'★':w.lv)+'</i></span>').join('');
- $('invP').innerHTML=Object.keys(G.ps).map(k=>'<span class="ic" style="background:'+PCOL+'" title="'+PS[k].n+'">'+PS[k].g+'<i>'+G.ps[k]+'</i></span>').join('');
+ $('invW').innerHTML=G.w.map(w=>'<span class="ic'+(w.evo?' evo':'')+'" style="background:'+WP[w.id].col+'" title="'+WP[w.id].n+'">'+ico(w.id,WP[w.id].g)+'<i>'+(w.evo?'★':w.lv)+'</i></span>').join('');
+ $('invP').innerHTML=Object.keys(G.ps).map(k=>'<span class="ic" style="background:'+PCOL+'" title="'+PS[k].n+'">'+ico(k,PS[k].g)+'<i>'+G.ps[k]+'</i></span>').join('');
 }
 
 /* ---------- screens ---------- */
@@ -4363,7 +4481,7 @@ function endRun(won){
  meta.runs++;meta.totalKills+=G.kills;meta.best=Math.max(meta.best,G.t);meta.bestKills=Math.max(meta.bestKills,G.kills);meta.bestLv=Math.max(meta.bestLv,G.lv);save();
  $('overTitle').textContent=G.won?'졸업 후에도 끝까지 버텼다':'상일이는 눈물을 흘렸다';
  $('overStats').innerHTML='<div><b>'+fmt(G.t)+'</b><span>생존 시간</span></div><div><b>'+G.kills.toLocaleString()+'</b><span>처치</span></div><div><b>'+G.lv+'</b><span>레벨</span></div>';
- $('scoreBig').textContent=score.toLocaleString()+'점';
+ countUp($('scoreBig'),score);
  const run={score,time:Math.floor(G.t),kills:G.kills,level:G.lv,bossKills:G.bossKills|0,evolutions:G.w.filter(w=>w.evo).length,won:!!G.won};
  meta.history=(meta.history||[]).concat([{...run,at:Date.now()}]).sort((x,y)=>y.score-x.score).slice(0,10);save();
  const pos=meta.history.findIndex(h=>h.score===score);$('rankMsg').textContent=pos>=0?'내 기록 '+(pos+1)+'위':'';
@@ -4377,7 +4495,7 @@ function startFlow(){
  if(meta.up.pick){renderPick();showScr('wpickScr')}else newGame('hair');
 }
 function renderPick(){
- $('wpick').innerHTML=Object.keys(WP).map(k=>'<button class="card" data-w="'+k+'"><span class="ic" style="background:'+WP[k].col+'">'+WP[k].g+'</span><b>'+WP[k].n+'</b><span class="ds">'+WP[k].d+'</span></button>').join('');
+ $('wpick').innerHTML=Object.keys(WP).map(k=>'<button class="card" data-w="'+k+'"><span class="ic" style="background:'+WP[k].col+'">'+ico(k,WP[k].g)+'</span><b>'+WP[k].n+'</b><span class="ds">'+WP[k].d+'</span></button>').join('');
 }
 function renderShop(){
  $('shGold').textContent=Math.floor(meta.gold);
@@ -4433,6 +4551,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){bank();pau
 addEventListener('pagehide',bank,SIG);
 
 /* ---------- score ---------- */
+function countUp(el,to){const t0=performance.now(),D=700;if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=to.toLocaleString()+'점';return}(function stp(n){const k=Math.min(1,Math.max(0,(n-t0)/D)),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString()+'점';if(k<1&&el.isConnected)requestAnimationFrame(stp)})(t0)}
 function calcScore(){return Math.round(G.kills*10+G.t*5+G.lv*50+(G.bossKills|0)*2000+G.w.filter(w=>w.evo).length*1000+(G.won?10000:0))}
 function reportScore(run){if(!(run.score>0))return;const el=$('rankMsg');__api.save(run.score).then(r=>{if(r&&r.rank)el.textContent=(el.textContent?el.textContent+' · ':'')+'휴게실 '+r.rank+'위'}).catch(()=>{})}
 function openRank(){
