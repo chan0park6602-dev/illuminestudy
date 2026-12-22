@@ -584,6 +584,9 @@ body{background:var(--bg)}
 .fbstep{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.fbstep:first-child{border-top:0;padding-top:0}
 .fbn{flex:none;width:26px;height:26px;border-radius:5px;display:grid;place-items:center;background:#5a43e6;color:#fff;font-size:13px}
 .fbst{display:flex;flex-direction:column;gap:2px;min-width:0}.fbst>b{font-size:14.5px;font-weight:600}
+.fbrep{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
+.fbrep .t td{font-size:13.5px}.fbrep .scrolly{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.fbrep label.ck{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}.fbrep label.ck input{margin-top:3px}
 .fbwarn{padding:10px 12px;border-radius:6px;border:1px solid color-mix(in srgb,var(--warn) 50%,var(--line));font-size:13px}.fbwarn ul{margin:6px 0 0;padding-left:18px}
 .finrow{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .finraw{padding:8px 10px;border-radius:5px;background:var(--surface);border:1px dashed var(--line);font-size:13px;max-height:140px;overflow:auto}.finraw .pre{white-space:pre-wrap;color:var(--muted);margin-top:2px}
@@ -2349,6 +2352,61 @@ async function fbImportFin(file) {
   st.fbLog = n + '명 수정본을 넣었어요.' + (bad ? ' 학생ID를 찾지 못한 줄 ' + bad + '개는 건너뛰었어요.' : '');
   toast(n + '명 수정본을 넣었어요'); schedule();
 }
+/* 실전 피드백 일괄 교체: 면접관이 다시 쓴 엑셀('이름' + '실전 피드백…' 열, 또는 구분별 여러 줄)을 이름·담임으로 맞춰 초안의 실전 피드백을 통째로 바꾼다.
+   수정본이 이미 있는 학생은 수정본의 실전 피드백도 같이 바꾼다. 엑셀은 이 기기에서만 읽고 올리지 않는다. */
+async function fbReplPick(file) {
+  const X = await xlsxReady(); if (!X || !file) return;
+  let wb; try { wb = X.read(await file.arrayBuffer()); } catch { toast('엑셀을 읽지 못했어요'); return; }
+  const norm = v => String(v ?? '').replace(/\r/g, '').trim(), sheets = wb.SheetNames.map(n => X.utils.sheet_to_json(wb.Sheets[n], { defval: '' })).filter(js => js.length && '이름' in js[0]);
+  let rows = null;   /* 한 줄에 한 명('실전 피드백…' 열)인 시트를 먼저 찾고, 없으면 구분(총평·공통문항·개별문항)별 여러 줄인 시트를 합친다 */
+  for (const js of sheets) { const one = Object.keys(js[0]).find(k => /^실전 피드백/.test(k)); if (!one) continue;
+    rows = js.map(r => ({ id: norm(r['학생ID']), name: norm(r['이름']), mentor: norm(r['담임 멘토']), text: norm(r[one]) })); break; }
+  if (!rows) for (const js of sheets) { const many = '구분' in js[0] && Object.keys(js[0]).find(k => /피드백/.test(k)); if (!many) continue;
+    const m = new Map(); js.forEach(r => { const k = norm(r['이름']) + '|' + norm(r['담임 멘토']), t = norm(r[many]); if (!t) return;
+      if (!m.has(k)) m.set(k, { id: norm(r['학생ID']), name: norm(r['이름']), mentor: norm(r['담임 멘토']), parts: [] }); m.get(k).parts.push('[' + norm(r['구분']) + ']\n' + t); });
+    rows = [...m.values()].map(r => Object.assign(r, { text: r.parts.join('\n\n') })); break; }
+  rows = (rows || []).filter(r => r.name && r.text);
+  if (!rows.length) { toast("'이름'과 '실전 피드백' 열이 있는 시트를 찾지 못했어요"); return; }
+  const seen = new Set();
+  const items = rows.map(r => {
+    let c = r.id ? st.students.filter(v => v.id === r.id) : st.students.filter(v => v.name === r.name);
+    if (c.length > 1 && r.mentor) { const d = c.filter(v => v.mentor === r.mentor); if (d.length) c = d; }
+    if (c.length > 1) { const d = c.filter(v => v.status !== 'excluded'); if (d.length) c = d; }
+    const hit = c.length === 1 && !seen.has(c[0].id) ? c[0] : null; if (hit) seen.add(hit.id);
+    return Object.assign(r, { s: hit, why: hit ? '' : !c.length ? '명단에 없는 이름' : c.length > 1 ? '같은 이름이 여러 명' : '엑셀에 두 번 나옴' });
+  });
+  st.fbRep = { file: file.name, by: st.me || '', items, drop: false, log: '' }; schedule();
+}
+const fbReplOthers = R => { const ids = new Set(R.items.filter(x => x.s).map(x => x.s.id)); return st.students.filter(s => !ids.has(s.id) && (fbSheet(s.id).real || '').trim() && fbSheet(s.id).realBy === R.by); };
+async function fbReplApply() {
+  const R = st.fbRep; if (!R || R.busy) return; if (!(R.by || '').trim()) { toast('면접관 이름을 적어 주세요'); return; }
+  const ok = R.items.filter(x => x.s), others = R.drop ? fbReplOthers(R) : [], now = new Date().toISOString(); let n = 0, cleared = 0; R.busy = true; schedule();
+  const put = (s, text) => { const cur = fbSheet(s.id), body = Object.assign({}, cur, { student: s.id, real: text, realBy: text ? R.by : '', updatedAt: now, createdAt: cur.createdAt || now, author: cur.author || R.by }); delete body.id;
+    if (cur.fin) { body.fin = Object.assign({}, cur.fin); if (text) body.fin.real = text; else delete body.fin.real; body.finAt = now; }
+    return write(() => st.db.doc('sheets/' + s.id).set(body)); };
+  for (const x of ok) if (await put(x.s, x.text)) n++;
+  for (const s of others) if (await put(s, '')) cleared++;
+  const fail = ok.length + others.length - n - cleared;
+  st.fDraft = null; st.finDraft = null;
+  st.fbRep = { log: n + '명의 실전 피드백을 바꿨어요.' + (cleared ? ' 엑셀에 없는 ' + cleared + '명의 기존 실전 피드백은 지웠어요.' : '') + (fail ? ' ' + fail + '명은 저장하지 못했어요. 다시 올려 주세요.' : '') };
+  toast(n + '명의 실전 피드백을 바꿨어요'); schedule();
+}
+function fbReplView() {
+  const R = st.fbRep; if (!R) return null; if (!R.items) return h('div', { class: 'fbrep' }, h('span', { class: 'small' }, R.log));
+  const ok = R.items.filter(x => x.s), bad = R.items.filter(x => !x.s), others = fbReplOthers(R), len = t => t.replace(/\s/g, '').length;
+  const stt = x => { const c = fbSheet(x.s.id); return c.fin ? chip('수정본도 바꿈', 'warn') : (c.real || '').trim() ? chip('기존 글 지우고 바꿈', 'acc') : chip('새로 넣음'); };
+  return h('div', { class: 'fbrep' },
+    h('div', { class: 'bar', style: 'gap:8px;flex-wrap:wrap' }, h('b', null, R.file), chip('맞춘 학생 ' + ok.length + '명', 'ok'), bad.length ? chip('못 맞춘 줄 ' + bad.length + '개', 'bad') : null,
+      h('span', { class: 'sp' }), h('label', { class: 'small muted', style: 'display:flex;gap:6px;align-items:center' }, '면접관', h('input', { class: 'in', style: 'width:96px;padding:5px 8px', value: R.by, oninput: e => { R.by = e.target.value.trim(); }, onchange: schedule }))),
+    h('div', { class: 'scrolly' }, h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '담임'), h('th', null, '글자 수'), h('th', null, '처리'))),
+      h('tbody', null, bad.map(x => h('tr', null, h('td', null, x.name), h('td', { class: 'muted' }, x.mentor), h('td', { class: 'num' }, len(x.text)), h('td', null, chip(x.why + ' · 건너뜀', 'bad')))),
+        ok.map(x => h('tr', null, h('td', null, x.s.name), h('td', { class: 'muted' }, x.s.mentor || ''), h('td', { class: 'num' }, len(x.text)), h('td', null, stt(x))))))),
+    others.length ? h('label', { class: 'ck' }, h('input', { type: 'checkbox', checked: R.drop, onchange: e => { R.drop = e.target.checked; schedule(); } }),
+      h('span', null, '엑셀에 없는데 ' + R.by + ' 면접관이 쓴 실전 피드백이 남아 있는 ' + others.length + '명(' + others.map(s => s.name).join(', ') + ')의 글도 지우기')) : null,
+    h('div', { class: 'bar', style: 'gap:8px' }, h('button', { class: 'btn pri', type: 'button', disabled: !ok.length || !!R.busy, onclick: fbReplApply }, R.busy ? '바꾸는 중…' : ok.length + '명 실전 피드백 바꾸기'),
+      h('button', { class: 'btn', type: 'button', disabled: !!R.busy, onclick: () => { st.fbRep = null; schedule(); } }, '취소'),
+      h('span', { class: 'muted small' }, '바꾸면 기존 실전 피드백은 되돌릴 수 없어요. 하프 피드백·Tip·개별문항은 그대로예요.')));
+}
 /* 3) PDF: 양식은 이 기기 브라우저에만 보관 (공통문항이 들어 있어 사이트에 올리지 않는다) */
 const fbIdb = () => new Promise((ok, no) => { const r = indexedDB.open('illumine-fb', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const fbTplGet = async () => { try { const d = await fbIdb(); return await new Promise(ok => { const q = d.transaction('f').objectStore('f').get('tpl'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch { return null; } };
@@ -2400,6 +2458,8 @@ function fbAdminPanel() {
     h('div', { class: 'tiles' }, tile('초안만', cnt('초안'), '수정본 입력 전'), tile('수정본', cnt('수정본'), '참여 ' + act.length + '명 중'), tile('미작성', cnt('미작성'), '초안 없음')),
     panel('진행 순서', null, h('div', { class: 'stack' },
       step('1', '초안 내보내기', '학생 한 명당 한 줄로, 피드백지에 들어갈 모든 칸(피드백·개별문항·추가 예상·Tip)의 초안을 엑셀로 뽑아요.', h('button', { class: 'btn', type: 'button', onclick: fbExportDraft }, '초안 엑셀 내보내기')),
+      step('+', '실전 피드백 일괄 교체', '면접관이 다시 쓴 실전 피드백 엑셀(이름 · 실전 피드백 열)을 올리면 이름으로 맞춰 실전 피드백을 통째로 바꿔요. 올리면 먼저 미리보기가 떠요.', file('실전 피드백 엑셀 올리기', '.xlsx,.xls', fbReplPick)),
+      st.fbRep ? fbReplView() : null,
       step('2', '수정본 일괄 입력', '고친 엑셀을 그대로 올리면 학생ID로 맞춰 수정본으로 넣어요. 비워 둔 칸은 초안이 그대로 들어가요.', file('수정본 엑셀 올리기', '.xlsx,.xls', fbImportFin), st.fbLog ? h('span', { class: 'muted small' }, st.fbLog) : null),
       step('3', '최종본 내보내기', '수정본이 들어온 학생의 피드백지를 학생별 PDF로 만들어 zip 하나로 받아요. 한 명당 7MB 정도예요. 실전 개별문항은 개별문항 검수의 수정본이 들어가요.',
         h('span', { class: 'muted small' }, st.fbTpl ? '양식: ' + st.fbTpl.name : st.fbTpl === false ? '이 기기에 양식 없음' : '양식 확인 중…'),
