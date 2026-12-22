@@ -1730,7 +1730,7 @@ async function exportSheetsOnly() {
 const xlsxReady = async () => { try { if (!window.XLSX) await loadScript('xlsx.js'); return window.XLSX; } catch { toast('엑셀 기능을 불러오지 못했어요'); return null; } };
 const xlsxSheet = (X, head, rows, cols) => { const ws = X.utils.aoa_to_sheet([head, ...rows]); ws['!cols'] = cols.map(w => ({ wch: w })); if (rows.length) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: head.length - 1 } }) }; return ws; };
 /* 학생 명단(기본) + 체크한 항목이 옆 열로 붙는 한 장짜리 표 */
-const EXP_ITEMS = [['mentor', '담당 멘토'], ['r', '개별(실전)'], ['q', '개별(제공)'], ['fb', '피드백(하프·실전)'], ['essays', '자기소개서']];
+const EXP_ITEMS = [['mentor', '담당 멘토'], ['r', '개별(실전)'], ['q', '개별(제공)'], ['fb', '피드백(하프·실전)'], ['tip', 'Tip(담임 멘토)'], ['essays', '자기소개서']];
 async function exportAllXlsx(sel) {
   const X = await xlsxReady(); if (!X) return;
   const want = k => sel.includes(k);
@@ -1746,6 +1746,7 @@ async function exportAllXlsx(sel) {
   if (want('r')) cols.push(['개별(실전) 1', 45, s => ql(s).r[0] || ''], ['개별(실전) 2', 45, s => ql(s).r[1] || '']);
   if (want('q')) cols.push(['개별(제공) 1', 45, s => ql(s).q[0] || ''], ['개별(제공) 2', 45, s => ql(s).q[1] || '']);
   if (want('fb')) cols.push(['하프 모의면접 피드백', 60, s => sh(s, 'half')], ['하프 면접관', 9, s => sh(s, 'halfBy')], ['실전 모의면접 피드백', 60, s => sh(s, 'real')], ['실전 면접관', 9, s => sh(s, 'realBy')]);
+  if (want('tip')) [1, 2, 3].forEach(i => cols.push(['Tip ' + i, 45, s => sh(s, 'tip' + i)]));
   if (want('essays')) [0, 1, 2].forEach(i => cols.push(['자기소개서 ' + (i + 1) + '번', 70, s => ((essays.get(s.id) || {}).sections || [])[i] || '']));
   const ws = xlsxSheet(X, cols.map(c => c[0]), act.map((s, i) => cols.map(c => c[2](s, i))), cols.map(c => c[1]));
   const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, '학생 명단');
@@ -2769,7 +2770,7 @@ const manage = {
     const SECS = [
       ['iv', '면접 운영', '면접관별 학생 나누기', true],
       ['stu', '학생 관리', '학생 추가 · 명단 일괄 입력 · 담임 멘토 명단', true],
-      ['exp', '엑셀 내보내기', '학생 명단 · 개별문항 · 피드백 · 출석부', true],
+      ['exp', '엑셀 내보내기', '학생 명단 · 개별문항 · 피드백 · Tip · 출석부', true],
       ['qrv', '개별문항 검수', '실전 개별문항 수정본 올리기 · 담임 멘토 검수 현황', true],
       ['fbx', '피드백지', '초안 내보내기 → 수정본 일괄 입력 → 최종본 내보내기', true],
       ['acc', '계정 관리', '가입 요청 · 회원 목록 · 권한', true],
