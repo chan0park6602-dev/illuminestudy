@@ -726,7 +726,7 @@ mark.hl.q3{background:rgba(47,155,143,.2);box-shadow:inset 0 -2px 0 #2f9b8f}
 .sv-qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
 .sv-qc .pb{display:flex;flex-direction:column;gap:10px}
 .sv-qq{display:grid;grid-template-columns:20px 1fr;gap:8px}.sv-qq p{margin:0 0 4px;line-height:1.6;font-size:14px}
-.sv-cq summary{cursor:pointer;padding:12px 14px;font-weight:500}
+.sv-qq p{white-space:pre-wrap;word-break:keep-all}.sv-ans{margin:2px 0 8px;padding-left:10px;border-left:2px solid var(--line)}.sv-ans small{font-size:12px}.sv-ans p{margin:1px 0 0}
 .svv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:12px 8px}
 .svv-s{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:6px;background:var(--panel);align-self:start}
 .svv-i p{margin:3px 0 0;line-height:1.65;font-size:14px;white-space:pre-wrap;word-break:keep-all}
@@ -3234,7 +3234,7 @@ function svRespBlock(role, r) {
   const Q = SV_Q[role];
   return h('section', { class: 'svv-s' }, h('div', { class: 'stp-st' }, h('b', null, svRole(role) + ' 응답'), r ? h('span', { class: 'muted small' }, localTime(r.submittedAt) + (r.warn ? ' · 휴대폰 뒷자리가 학생 정보와 달라요' : '')) : h('span', { class: 'muted small' }, '아직 응답 없음')),
     r ? Q.map(q => { const v = (r.answers || {})[q.k];
-      if (q.type === 'qlist') return h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, q.t), (v || []).length ? v.map((x, i) => h('div', { class: 'svv-q' }, h('b', null, '개별문항 ' + (i + 1) + (x.sec ? ' · ' + x.sec : '')), h('p', null, x.q), x.ans ? h('p', { class: 'muted' }, '답변: ' + x.ans) : null)) : h('p', { class: 'muted' }, '—'));
+      if (q.type === 'qlist') return h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, q.t), (v || []).length ? v.map((x, i) => h('div', { class: 'svv-q' }, h('b', null, '개별문항 ' + (i + 1)), h('p', null, x.q), h('small', { class: 'muted' }, '답변'), h('p', null, x.ans || '—'))) : h('p', { class: 'muted' }, '—'));
       return h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, q.t), h('p', null, v || '—'));
     }) : null);
 }
@@ -3300,16 +3300,21 @@ const survey = {
       const f = st.svQF || (st.svQF = { field: '', q: '' });
       const fields = [...new Set(act.map(s => s.field || '미분류'))].sort((a, b) => a.localeCompare(b, 'ko'));
       const by = new Map(); allIq.forEach(o => { if (f.field && (o.s.field || '미분류') !== f.field) return; if (f.q && !(o.x.q || '').includes(f.q) && !o.s.name.includes(f.q)) return; if (!by.has(o.s.id)) by.set(o.s.id, []); by.get(o.s.id).push(o); });
-      const cqs = doneS.map(s => { const a = resp(s, 'student').answers || {}; return [s, a.cq, a.cqp]; }).filter(x => x[1] || x[2]);
-      const txt = () => [...by.values()].map(l => '■ ' + l[0].s.name + ' (' + [l[0].s.field, l[0].s.track].filter(Boolean).join(' · ') + ')\n' + l.map(o => (o.i + 1) + '. ' + o.x.q + (o.x.sec ? ' [' + o.x.sec + ']' : '')).join('\n')).join('\n\n');
-      body = [h('div', { class: 'gd-fil' }, h('select', { class: 'sm-sel', onchange: e => { f.field = e.target.value; survey.update(); } }, h('option', { value: '' }, '모든 분야'), fields.map(v => h('option', { value: v, selected: f.field === v }, v))),
+      const cqs = doneS.map(s => { const a = resp(s, 'student').answers || {}; return [s, a.cq, a.cqp, a.cqa]; }).filter(x => x[1] || x[2] || x[3]);
+      const qk = st.svQK || 'iq';
+      const kseg = h('div', { class: 'seg' }, [['iq', '개별문항'], ['cq', '공통문항']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(qk === k), onclick: () => { st.svQK = k; survey.update(); } }, t)));
+      const cqTxt = () => cqs.map(([s, t, p, a]) => '■ ' + s.name + (p ? '\n[제시문]\n' + p : '') + (t ? '\n[문제]\n' + t : '') + (a ? '\n[답변]\n' + a : '')).join('\n\n');
+      const txt = withA => [...by.values()].map(l => '■ ' + l[0].s.name + ' (' + [l[0].s.field, l[0].s.track].filter(Boolean).join(' · ') + ')\n' + l.map(o => (o.i + 1) + '. ' + o.x.q + (withA && o.x.ans ? '\n   답변: ' + o.x.ans : '')).join('\n')).join('\n\n');
+      body = qk === 'cq' ? [h('div', { class: 'gd-fil' }, kseg, h('span', { class: 'sp' }), h('span', { class: 'muted small num' }, cqs.length + '명'), cqs.length ? h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(cqTxt()) }, '전체 복사') : null),
+        cqs.length ? h('div', { class: 'sv-qcards' }, cqs.map(([s, t, p, a]) => h('section', { class: 'panel sv-qc' }, h('div', { class: 'ph' }, h('span', { class: 'pt' }, s.name), h('span', { class: 'muted small' }, [s.field, s.track && s.track + ' 전형'].filter(Boolean).join(' · ')), h('span', { class: 'sp' }), h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답·자소서')),
+          h('div', { class: 'pb' }, [['제시문', p], ['문제', t], ['답변', a]].map(([l, v]) => h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, l), h('p', null, v || '—'))))))) : h('div', { class: 'empty' }, '아직 공통문항을 적은 학생이 없어요')]
+      : [h('div', { class: 'gd-fil' }, kseg, h('select', { class: 'sm-sel', onchange: e => { f.field = e.target.value; survey.update(); } }, h('option', { value: '' }, '모든 분야'), fields.map(v => h('option', { value: v, selected: f.field === v }, v))),
           h('input', { class: 'gd-search', type: 'search', placeholder: '문항·이름 검색', value: f.q, onchange: e => { f.q = e.target.value.trim(); survey.update(); } }), h('span', { class: 'sp' }),
-          h('span', { class: 'muted small num' }, by.size + '명 · ' + [...by.values()].reduce((a, l) => a + l.length, 0) + '문항'), h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(txt()) }, '보이는 문항 복사')),
+          h('span', { class: 'muted small num' }, by.size + '명 · ' + [...by.values()].reduce((a, l) => a + l.length, 0) + '문항'), h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(txt()) }, '문항만 복사'), h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(txt(true)) }, '답변까지 복사')),
         by.size ? h('div', { class: 'sv-qcards' }, [...by.values()].map(l => { const s = l[0].s;
           return h('section', { class: 'panel sv-qc' }, h('div', { class: 'ph' }, h('span', { class: 'pt' }, s.name), h('span', { class: 'muted small' }, [s.field, s.track && s.track + ' 전형', s.career || s.applied].filter(Boolean).join(' · ')), h('span', { class: 'sp' }), h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답·자소서')),
-            h('div', { class: 'pb' }, l.map(o => h('div', { class: 'sv-qq' }, h('span', { class: 'gd-qn q' + Math.min(o.i + 1, 3) }, o.i + 1), h('div', null, h('p', null, o.x.q), h('div', { class: 'chips' }, o.x.sec ? chip(o.x.sec) : null, qEls(o.x.q).map(k => h('span', { class: 'chip el' }, k))))))));
-        })) : h('div', { class: 'empty' }, allIq.length ? '조건에 맞는 문항이 없어요' : '아직 수집된 개별문항이 없어요'),
-        cqs.length ? h('details', { class: 'panel sv-cq' }, h('summary', null, '공통문항 복기 모아보기 (' + cqs.length + '명)'), h('div', { class: 'pb' }, cqs.map(([s, t, p]) => h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, s.name), p ? h('p', null, h('b', null, '제시문 '), p) : null, t ? h('p', null, h('b', null, '문제 '), t) : null)))) : null];
+            h('div', { class: 'pb' }, l.map(o => h('div', { class: 'sv-qq' }, h('span', { class: 'gd-qn q' + Math.min(o.i + 1, 3) }, o.i + 1), h('div', null, h('p', null, o.x.q), o.x.ans ? h('div', { class: 'sv-ans' }, h('small', { class: 'muted' }, '답변'), h('p', null, o.x.ans)) : null, h('div', { class: 'chips' }, qEls(o.x.q).map(k => h('span', { class: 'chip el' }, k))))))));
+        })) : h('div', { class: 'empty' }, allIq.length ? '조건에 맞는 문항이 없어요' : '아직 수집된 개별문항이 없어요')];
     } else {
       const mine = st.svMine !== false && !!st.me;
       const list = act.filter(s => !mine || s.mentor === st.me).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
