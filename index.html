@@ -3272,6 +3272,7 @@ const survey = {
     const notS = act.filter(s => !resp(s, 'student')), notP = act.filter(s => !resp(s, 'parent'));
     const head = h('div', { class: 'st-head' }, h('h1', null, '면접 복기 설문'), h('span', { class: 'sp' }),
       h('div', { class: 'seg', role: 'tablist' }, [['stat', '응답 현황'], ['qs', '문항 모아보기'], ['send', '설문 링크']].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { st.svTab = k; survey.update(); } }, t))),
+      isAdmin() ? h('label', { class: 'btn sm', title: '설문 밖에서 먼저 받은 복기를 정리한 파일(.json)을 넣어요. 같은 파일을 다시 넣으면 덮어써요' }, '복기 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: svImport })) : null,
       h('button', { class: 'btn sm', type: 'button', onclick: () => svExport(act, resp, ix.loose) }, '엑셀로 내보내기'));
     const kpis = h('div', { class: 'st-kpis k3' },
       kpi('학생 응답률', pc(doneS.length, act.length), doneS.length + ' / ' + act.length + '명 · 미응답 ' + notS.length + '명', notS, '학생 미응답'),
@@ -3332,6 +3333,14 @@ const survey = {
     box.replaceChildren(...[head, kpis, loose, ...body].filter(Boolean));
   }
 };
+async function svImport(e) {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; let o; try { o = JSON.parse(await f.text()); } catch { toast('파일을 읽지 못했어요'); return; }
+  const L = ((o && o.surveyResponses) || []).filter(r => r && /^[A-Za-z0-9_-]{3,40}$/.test(r.id || '') && nsp(r.name) && r.answers && typeof r.answers === 'object');
+  if (!L.length) { toast('복기 파일이 아니에요'); return; }
+  if (!confirm('복기 응답 ' + L.length + '건(' + L.map(r => r.name).join(', ') + ')을 넣을까요?')) return;
+  let n = 0; for (const r of L) { try { await st.db.doc('surveyResponses/' + r.id).set({ role: 'student', name: String(r.name).trim().slice(0, 30), p4: last4(r.p4 || ''), answers: r.answers, submittedAt: r.submittedAt || new Date().toISOString() }); n++; } catch (x) { console.error(x); } }
+  toast(n === L.length ? '복기 응답 ' + n + '건을 넣었어요' : n + '건을 넣었고 ' + (L.length - n) + '건은 넣지 못했어요');
+}
 function svBadge(r, label) { return r ? h('span', { class: 'chip ok' }, (label ? label + ' ' : '') + '응답') : h('span', { class: 'chip' }, (label ? label + ' ' : '') + '미응답'); }
 function groupCnt(arr) { const m = new Map(); arr.forEach(v => m.set(v, (m.get(v) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
 async function svExport(act, resp, loose) {
