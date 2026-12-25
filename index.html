@@ -711,6 +711,56 @@ mark.hl.q2{background:rgba(211,138,31,.2);box-shadow:inset 0 -2px 0 #d38a1f}
 mark.hl.q3{background:rgba(47,155,143,.2);box-shadow:inset 0 -2px 0 #2f9b8f}
 /* 면접 복기: 멘토 화면 */
 .svm{display:flex;flex-direction:column;gap:14px;max-width:1180px}
+.svd{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 40px;align-items:center;padding:30px 36px;background:var(--nav-bg,#18171c);color:#fff;border-color:transparent}
+.svd::before{content:"";position:absolute;right:-120px;top:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(141,123,255,.30),rgba(141,123,255,0));pointer-events:none}
+.svd>*{position:relative}
+.svd-ring{width:184px;height:184px;position:relative}
+.svd-ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.svd-ring circle{fill:none;stroke-width:9}.svd-ring .tr{stroke:rgba(255,255,255,.13)}.svd-ring .fg{stroke:#9d8dff;stroke-linecap:round}
+.svd-ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.svd-ring .c b{font-size:52px;font-weight:600;letter-spacing:-.045em;line-height:1}.svd-ring .c b small{font-size:22px;font-weight:500;letter-spacing:0;margin-left:2px;color:rgba(255,255,255,.72)}
+.svd-ring .c span{font-size:12px;color:rgba(255,255,255,.6);margin-top:7px}
+.svd-t{min-width:0}
+.svd-t>small{display:block;font-size:12.5px;color:rgba(255,255,255,.58)}
+.svd-t h2{margin:6px 0 0;font-size:28px;font-weight:600;letter-spacing:-.035em;line-height:1.25;color:#fff}.svd-t h2 em{font-style:normal;color:#b3a6ff}
+.svd-m{margin-top:12px}
+.svd-miss{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.86);font:inherit;font-size:13px}
+button.svd-miss{cursor:pointer}button.svd-miss:hover{background:rgba(255,255,255,.14)}.svd-miss b{font-weight:600;color:#fff}.svd-miss.ok{border-color:rgba(157,141,255,.5);color:#cfc7ff}
+.svd-s{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:22px;border-top:1px solid rgba(255,255,255,.13)}
+.svd-s>div{padding:14px 12px 0 0;min-width:0}.svd-s>div+div{padding-left:16px;border-left:1px solid rgba(255,255,255,.09)}
+.svd-s small{display:block;font-size:12px;color:rgba(255,255,255,.58);white-space:nowrap}
+.svd-s b{display:block;margin-top:2px;font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.25;white-space:nowrap}.svd-s b i{font-style:normal;font-size:13px;font-weight:400;letter-spacing:0;margin-left:3px;color:rgba(255,255,255,.66)}
+.svd-g{display:grid;gap:14px;align-items:stretch}.svd-g.a{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.svd-g.b{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.svd-g>.panel{margin:0;display:flex;flex-direction:column}.svd-g>.panel>.pb{flex:1}
+.svc{position:relative}.svc-s{display:block;width:100%;height:auto;overflow:visible}
+.svc-s .ax{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.svc-s .tgl{fill:var(--muted)}
+.svc-s .gr{stroke:var(--line);stroke-width:1}.svc-s .tg{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4;opacity:.7}
+.svc-s .ln{fill:none;stroke:var(--acc);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}.svc-s .ar{fill:url(#svcg)}
+.svc-s .g0{stop-color:var(--acc);stop-opacity:.26}.svc-s .g1{stop-color:var(--acc);stop-opacity:0}
+.svc-s .ed,.svc-s .hd{fill:var(--acc);stroke:var(--surface);stroke-width:2}.svc-s .el{font-size:13px;font-weight:600;fill:var(--ink)}
+.svc-s .cr{stroke:var(--muted);stroke-width:1;opacity:.55}
+.svc-tip{position:absolute;z-index:2;pointer-events:none;display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:4px;background:var(--ink);color:var(--bg);font-size:12px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.svc-tip[hidden]{display:none}
+.svc-tip small{opacity:.7;font-size:11px}.svc-tip b{font-weight:600;font-size:13px}.svc-tip span{opacity:.8}
+.svt{--t1:#6753e6;--t2:#c9791a;display:flex;flex-direction:column;gap:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .svt{--t1:#8d7bff;--t2:#cf8f35}}
+:root[data-theme="dark"] .svt{--t1:#8d7bff;--t2:#cf8f35}
+.svt-bar{display:flex;gap:2px;height:14px}.svt-bar i{display:block;min-width:4px;border-radius:2px}.svt-bar .a{background:var(--t1)}.svt-bar .b{background:var(--t2)}.svt-bar .u{background:var(--line)}
+.svt-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svt-b{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:4px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.svt-b:hover{background:var(--bg)}
+.svt-k{grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;margin-bottom:4px}.svt-k i{width:10px;height:10px;border-radius:2px;background:var(--t1)}.svt-b.b .svt-k i{background:var(--t2)}
+.svt-b b{font-size:36px;font-weight:600;letter-spacing:-.035em;line-height:1.15}.svt-b b small{font-size:14px;font-weight:400;letter-spacing:0;margin-left:2px;color:var(--muted)}
+.svt-p{font-size:18px;font-weight:600;color:var(--muted);text-align:right}
+.svt-c{grid-column:1/-1;font-size:12px;color:var(--muted);line-height:1.65;margin-top:6px}
+.svt-u{align-self:flex-start;border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.svb{display:flex;flex-direction:column;gap:1px}
+.svb-r{display:grid;grid-template-columns:minmax(64px,92px) minmax(0,1fr) 88px;column-gap:12px;align-items:center;width:100%;padding:7px 6px;border:0;border-radius:4px;background:none;font:inherit;font-size:13px;color:var(--ink);text-align:left}
+.svb-r.cl{cursor:pointer}.svb-r.cl:hover{background:var(--bg)}
+.svb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svb-t{height:8px;border-radius:2px;background:var(--line);overflow:hidden}.svb-t i{display:block;height:100%;border-radius:2px;background:var(--acc);opacity:.55}.svb-r.full .svb-t i{opacity:1}
+.svb-v{text-align:right;color:var(--muted);font-size:12px;white-space:nowrap}.svb-v b{font-weight:600;font-size:13px;color:var(--ink);margin-right:2px}
+@media (max-width:1000px){.svd-g.a,.svd-g.b{grid-template-columns:1fr}.svd-s{grid-template-columns:repeat(3,minmax(0,1fr))}.svd-s>div:nth-child(4){padding-left:0;border-left:0}.svd-s>div:nth-child(n+4){margin-top:6px}}
+@media (max-width:700px){.svd{grid-template-columns:1fr;justify-items:center;text-align:center;padding:26px 20px;gap:16px}.svd-ring{width:164px;height:164px}.svd-t h2{font-size:22px}.svd-t{width:100%}.svd-s{grid-template-columns:repeat(2,minmax(0,1fr));text-align:left}.svd-s>div{padding-left:0!important;border-left:0!important}.svd-s>div:nth-child(n+3){margin-top:6px}.svd-s b{font-size:22px}.svb-r{grid-template-columns:minmax(56px,76px) minmax(0,1fr) 80px}}
 .sv-warnp .pb{gap:10px}.sv-warnp{border:1px solid var(--warn)}
 .sv-mt{display:flex;flex-direction:column;gap:2px}
 .sv-mr{display:grid;grid-template-columns:minmax(70px,110px) 1fr auto;gap:10px;align-items:center;border:0;background:none;padding:7px 6px;border-radius:5px;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer}.sv-mr:hover{background:var(--surface)}
@@ -3274,19 +3324,17 @@ const survey = {
       h('div', { class: 'seg', role: 'tablist' }, [['stat', '응답 현황'], ['qs', '문항 모아보기'], ['send', '설문 링크']].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { st.svTab = k; survey.update(); } }, t))),
       isAdmin() ? h('label', { class: 'btn sm', title: '설문 밖에서 먼저 받은 복기를 정리한 파일(.json)을 넣어요. 같은 파일을 다시 넣으면 덮어써요' }, '복기 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: svImport })) : null,
       h('button', { class: 'btn sm', type: 'button', onclick: () => svExport(act, resp, ix.loose) }, '엑셀로 내보내기'));
-    const kpis = h('div', { class: 'st-kpis k3' },
-      kpi('학생 응답률', pc(doneS.length, act.length), doneS.length + ' / ' + act.length + '명 · 미응답 ' + notS.length + '명', notS, '학생 미응답'),
-      kpi('수집된 개별문항', allIq.length + '개', '학생 응답 기준'),
-      kpi('공통문항 복기', doneS.filter(s => { const a = resp(s, 'student').answers || {}; return a.cq || a.cqp; }).length + '명', '제시문이나 문제를 적은 학생'));
+    const kpis = tab === 'stat' ? svHero(act, doneS, notS, allIq.length, resp) : null;
     const loose = ix.loose.length ? h('div', { class: 'panel sv-warnp' }, h('div', { class: 'pb' }, h('div', { class: 'bar' }, h('b', null, '학생과 연결하지 못한 응답 ' + ix.loose.length + '건'), h('span', { class: 'muted small' }, '이름이 명단과 다르거나 같은 이름이 여럿이에요. 눌러서 직접 연결해 주세요.')),
       h('div', { class: 'chips', style: 'margin-top:8px' }, ix.loose.map(r => h('button', { type: 'button', class: 'chip st-chip', onclick: () => svLooseView(r) }, svRole(r.role) + ' · ' + (r.name || '이름 없음') + ' · ' + (r.p4 || '')))))) : null;
     let body;
     if (tab === 'stat') {
       const byM = new Map(); act.forEach(s => { const k = s.mentor || '미배정'; if (!byM.has(k)) byM.set(k, []); byM.get(k).push(s); });
-      const rowsM = [...byM.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ko'));
-      const mPanel = panel('담임별 응답', null, h('div', { class: 'sv-mt' }, rowsM.map(([m, l]) => { const a1 = l.filter(s => resp(s, 'student')).length;
-        return h('button', { type: 'button', class: 'sv-mr', onclick: () => mPop(m + ' 반 응답 현황', () => h('div', { class: 'sv-tbl' }, l.map(s => h('div', { class: 'sv-tr' }, h('b', null, s.name), svBadge(resp(s, 'student')), h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답 보기'))))) },
-          h('span', { class: 'stb-l' }, m), h('span', { class: 'stb-t' }, h('i', { style: 'width:' + (a1 / l.length * 100) + '%' })), h('b', { class: 'num' }, a1 + ' / ' + l.length + '명')); })),
+      const cnt = l => l.filter(s => resp(s, 'student')).length;
+      const rowsM = [...byM.entries()].sort((a, b) => cnt(b[1]) / b[1].length - cnt(a[1]) / a[1].length || b[1].length - a[1].length || a[0].localeCompare(b[0], 'ko'));
+      const fullM = rowsM.filter(([m, l]) => cnt(l) === l.length).length;
+      const mPanel = panel('담임별 응답률', h('span', { class: 'muted small num' }, rowsM.length + '개 반 중 ' + fullM + '개 반 전원 응답'), h('div', { class: 'svb' }, rowsM.map(([m, l]) =>
+        svBar(m, cnt(l), l.length, () => mPop(m + ' 반 응답 현황', () => h('div', { class: 'sv-tbl' }, l.map(s => h('div', { class: 'sv-tr' }, h('b', null, s.name), svBadge(resp(s, 'student')), h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답 보기')))))))),
         { foot: '누르면 반 명단이 열려요' });
       const msgs = doneS.map(s => [s, (resp(s, 'student').answers || {}).msg]).filter(x => x[1]);
       const etc = panel('일루민스터디에게 한마디', h('span', { class: 'muted small num' }, msgs.length + '명'), msgs.length ? h('div', { class: 'sv-words' }, msgs.map(([s, t]) => h('div', { class: 'svv-i' }, h('small', { class: 'muted' }, s.name), h('p', null, t)))) : h('p', { class: 'muted small', style: 'margin:0' }, '아직 없어요'));
@@ -3296,7 +3344,11 @@ const survey = {
         h('div', { class: 'st-tw' }, h('table', { class: 't st-t' }, h('thead', null, h('tr', null, ['이름', '담임', '응답', '개별문항', ''].map(t => h('th', null, t)))),
           h('tbody', null, rows.map(s => h('tr', null, h('td', null, h('b', { style: 'font-weight:500' }, s.name)), h('td', { class: 'muted' }, s.mentor || ''), h('td', null, svBadge(resp(s, 'student'))),
             h('td', { class: 'num' }, svIqText(resp(s, 'student')).length || ''), h('td', { class: 'r' }, h('button', { class: 'btn sm', type: 'button', onclick: () => svRespView(s) }, '응답 보기'))))))));
-      body = [h('div', { class: 'st-g2' }, mPanel, etc), tbl];
+      const times = doneS.map(s => Date.parse(resp(s, 'student').submittedAt)).filter(t => t > 0);
+      const trend = panel('응답 추이', h('span', { class: 'muted small' }, '누적 응답 수'), svTrend(times, act.length));
+      const byT = new Map(); act.forEach(s => { const k = s.track || '미분류'; if (!byT.has(k)) byT.set(k, []); byT.get(k).push(s); });
+      const tPanel = panel('전형별 응답', null, h('div', { class: 'svb' }, [...byT.entries()].sort((a, b) => b[1].length - a[1].length).map(([k, l]) => svBar(k + ' 전형', l.filter(s => resp(s, 'student')).length, l.length))));
+      body = [h('div', { class: 'svd-g a' }, trend, svTermPanel(doneS, resp)), h('div', { class: 'svd-g b' }, tPanel, mPanel), etc, tbl];
     } else if (tab === 'qs') {
       const f = st.svQF || (st.svQF = { field: '', q: '' });
       const fields = [...new Set(act.map(s => s.field || '미분류'))].sort((a, b) => a.localeCompare(b, 'ko'));
@@ -3340,6 +3392,96 @@ async function svImport(e) {
   if (!confirm('복기 응답 ' + L.length + '건(' + L.map(r => r.name).join(', ') + ')을 넣을까요?')) return;
   let n = 0; for (const r of L) { try { await st.db.doc('surveyResponses/' + r.id).set({ role: 'student', name: String(r.name).trim().slice(0, 30), p4: last4(r.p4 || ''), answers: r.answers, submittedAt: r.submittedAt || new Date().toISOString() }); n++; } catch (x) { console.error(x); } }
   toast(n === L.length ? '복기 응답 ' + n + '건을 넣었어요' : n + '건을 넣었고 ' + (L.length - n) + '건은 넣지 못했어요');
+}
+/* 응답 현황 대표 화면: 응답률 고리 + 핵심 숫자 (학생 이름은 넣지 않음) */
+function svHero(act, doneS, notS, nIq, resp) {
+  const n = act.length, d = doneS.length, rate = n ? d / n : 0, C = 2 * Math.PI * 52;
+  const rs = doneS.map(s => resp(s, 'student')), len = x => String(x || '').length;
+  const chars = rs.reduce((m, r) => { const a = r.answers || {}; return m + len(a.cqp) + len(a.cq) + len(a.cqa) + len(a.msg) + (a.iq || []).reduce((k, x) => k + len(x.q) + len(x.ans), 0); }, 0);
+  const nCq = rs.filter(r => { const a = r.answers || {}; return a.cq || a.cqp; }).length;
+  const last = Math.max(0, ...rs.map(r => Date.parse(r.submittedAt) || 0)), ld = last ? new Date(last) : null;
+  const big = v => v >= 10000 ? [(Math.round(v / 1000) / 10).toLocaleString('ko-KR'), '만 자'] : [v.toLocaleString('ko-KR'), '자'];
+  const stat = (l, v, u) => h('div', null, h('small', null, l), h('b', { class: 'num' }, v, h('i', null, u)));
+  const [cv, cu] = big(chars);
+  return h('section', { class: 'panel svd' },
+    h('div', { class: 'svd-ring', role: 'img', 'aria-label': '응답률 ' + Math.round(rate * 100) + '퍼센트' },
+      sv('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' }, sv('circle', { cx: 60, cy: 60, r: 52, class: 'tr' }), d ? sv('circle', { cx: 60, cy: 60, r: 52, class: 'fg', 'stroke-dasharray': (C * rate).toFixed(2) + ' ' + C.toFixed(2) }) : null),
+      h('div', { class: 'c' }, h('b', { class: 'num' }, Math.round(rate * 100), h('small', null, '%')), h('span', null, '응답률'))),
+    h('div', { class: 'svd-t' },
+      h('small', null, '면접 복기 설문' + (ld ? ' · ' + (ld.getMonth() + 1) + '월 ' + ld.getDate() + '일 ' + String(ld.getHours()).padStart(2, '0') + ':' + String(ld.getMinutes()).padStart(2, '0') + ' 기준' : '')),
+      h('h2', { class: 'num' }, n + '명 중 ', h('em', null, d + '명'), '이 복기를 남겼어요'),
+      h('div', { class: 'svd-m' }, notS.length ? h('button', { type: 'button', class: 'svd-miss', onclick: () => stPop('학생 미응답', notS) }, '미응답 ', h('b', { class: 'num' }, notS.length + '명'), h('span', { 'aria-hidden': 'true' }, '›')) : h('span', { class: 'svd-miss ok' }, '전원 응답 완료')),
+      h('div', { class: 'svd-s' }, stat('응답', d, '명'), stat('미응답', notS.length, '명'), stat('수집된 개별문항', nIq, '개'), stat('공통문항 복기', nCq, '명'), stat('복기 분량', cv, cu))));
+}
+/* 텀 나누기: 적어 낸 공통문항이 두 종류로 갈리면, 먼저 들어온 쪽을 1·2텀, 나중에 나타난 쪽을 3텀으로 봄 (글자 겹침으로 묶음) */
+function svTerms(list) {
+  const gram = t => { const m = new Map(); String(t || '').toLowerCase().replace(/[^가-힣a-z0-9]+/g, ' ').split(' ').forEach(w => { for (let i = 0; i < w.length - 1; i++) { const k = w.slice(i, i + 2); m.set(k, (m.get(k) || 0) + 1); } }); return m; };
+  const cos = (a, b) => { if (!a.size || !b.size) return 0; let d = 0, x = 0, y = 0; a.forEach((v, k) => { x += v * v; const w = b.get(k); if (w) d += v * w; }); b.forEach(v => { y += v * v; }); return d / Math.sqrt(x * y); };
+  const sum = l => l.reduce((m, d) => { d.g.forEach((v, k) => m.set(k, (m.get(k) || 0) + v)); return m; }, new Map());
+  const D = list.map(({ s, r }) => { const a = r.answers || {}, t = [a.cqp, a.cq, a.cqa].filter(Boolean).join(' '); return { s, at: Date.parse(r.submittedAt) || 0, g: gram(t), len: t.length, c: null, term: 0 }; }).sort((x, y) => x.at - y.at);
+  const ok = D.filter(d => d.len >= 30); if (ok.length < 4) return { D, split: false };
+  const sa = ok[0], nn = d => { const v = ok.filter(x => x !== d).map(x => cos(d.g, x.g)).sort((p, q) => q - p).slice(0, 3); return v.reduce((p, q) => p + q, 0) / (v.length || 1); };
+  let sb = null, best = -1; ok.forEach(d => { if (d === sa) return; const v = (1 - cos(d.g, sa.g)) * nn(d); if (v > best) { best = v; sb = d; } });
+  let cA = sa.g, cB = sb.g;
+  for (let it = 0; it < 4; it++) { D.forEach(d => { d.a = cos(d.g, cA); d.b = cos(d.g, cB); d.c = d.a >= d.b ? 'A' : 'B'; }); cA = sum(ok.filter(d => d.c === 'A')); cB = sum(ok.filter(d => d.c === 'B')); }
+  if (ok.filter(d => d.c === 'A').length < 2 || ok.filter(d => d.c === 'B').length < 2 || cos(cA, cB) > 0.7) return { D, split: false };
+  D.forEach(d => { const m = Math.max(d.a, d.b); if (d.len < 10 || m < 0.08 || (m - Math.min(d.a, d.b)) / m < 0.2) d.c = null; });
+  const first = k => Math.min(...D.filter(d => d.c === k).map(d => d.at)), early = first('A') <= first('B') ? 'A' : 'B';
+  D.forEach(d => { d.term = d.c ? (d.c === early ? 1 : 3) : 0; });
+  return { D, split: true };
+}
+function svTermPanel(doneS, resp) {
+  const { D, split } = svTerms(doneS.map(s => ({ s, r: resp(s, 'student') }))), head = h('span', { class: 'muted small' }, '적어 낸 공통문항 기준');
+  if (!split) return panel('1·2텀 · 3텀 비중', head, h('p', { class: 'muted small', style: 'margin:0' }, D.length < 4 ? '응답이 더 모이면 보여요' : '아직 공통문항이 한 종류만 확인됐어요'));
+  const g = k => D.filter(d => d.term === k), a = g(1), b = g(3), u = g(0), n = a.length + b.length, pct = l => n ? Math.round(l.length / n * 100) : 0;
+  const comp = l => { const m = new Map(); l.forEach(d => { const k = d.s.track || '미분류'; m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((x, y) => y[1] - x[1]).map(([k, v]) => k + ' ' + v).join(' · '); };
+  const when = l => { const d = new Date(Math.min(...l.map(x => x.at))); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const blk = (cls, label, l) => h('button', { type: 'button', class: 'svt-b ' + cls, onclick: () => stPop(label + ' 응답자', l.map(d => d.s)) },
+    h('span', { class: 'svt-k' }, h('i'), label), h('b', { class: 'num' }, l.length, h('small', null, '명')), h('span', { class: 'svt-p num' }, pct(l) + '%'),
+    h('span', { class: 'svt-c' }, '첫 응답 ' + when(l), h('br'), '전형 ' + comp(l)));
+  return panel('1·2텀 · 3텀 비중', head, h('div', { class: 'svt' },
+    h('div', { class: 'svt-bar', role: 'img', 'aria-label': '1·2텀 ' + a.length + '명, 3텀 ' + b.length + '명' }, h('i', { class: 'a', style: 'flex:' + a.length }), h('i', { class: 'b', style: 'flex:' + b.length }), u.length ? h('i', { class: 'u', style: 'flex:' + u.length }) : null),
+    h('div', { class: 'svt-g' }, blk('a', '1·2텀', a), blk('b', '3텀', b)),
+    u.length ? h('button', { type: 'button', class: 'svt-u', onclick: () => stPop('텀을 구분하지 못한 응답', u.map(d => d.s)) }, '공통문항을 짧게 적어 구분하지 못한 응답 ' + u.length + '명') : null),
+    { foot: '1텀과 2텀은 공통문항이 같아 묶었어요. 누르면 명단이 열려요' });
+}
+/* 가로 막대 한 줄: 응답 a / 전체 b */
+function svBar(label, a, b, onclick) {
+  const p = b ? Math.round(a / b * 100) : 0;
+  return h(onclick ? 'button' : 'div', { type: onclick ? 'button' : null, class: 'svb-r' + (onclick ? ' cl' : '') + (a === b && b ? ' full' : ''), onclick: onclick || null, title: label + ' · ' + a + ' / ' + b + '명 (' + p + '%)' },
+    h('span', { class: 'svb-l' }, label), h('span', { class: 'svb-t' }, h('i', { style: 'width:' + (b ? a / b * 100 : 0) + '%' })), h('span', { class: 'svb-v num' }, h('b', null, p + '%'), ' ' + a + '/' + b));
+}
+/* 누적 응답 추이 */
+function svTrend(times, total) {
+  if (!times.length) return h('p', { class: 'muted small', style: 'margin:0' }, '아직 응답이 없어요');
+  const HR = 3600e3, t0 = Math.floor(Math.min(...times) / HR) * HR, t1 = Math.floor(Math.max(...times) / HR) * HR + HR, span = (t1 - t0) / HR;
+  const step = span <= 60 ? HR : span <= 14 * 24 ? 6 * HR : 24 * HR, n = Math.max(2, Math.round((t1 - t0) / step) + 1);
+  const pts = []; for (let i = 0; i < n; i++) { const t = t0 + i * step; pts.push({ t, c: times.filter(x => x < t).length }); }
+  pts[n - 1].c = times.length;
+  const W = 640, H = 240, L = 34, R = 52, T = 22, B = 30, pw = W - L - R, ph = H - T - B, yMax = Math.max(total, times.length, 1);
+  const X = i => L + pw * i / (n - 1), Y = c => T + ph * (1 - c / yMax);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.c).toFixed(1)).join(' ');
+  const fmt = (t, full) => { const d = new Date(t); return (full ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' : '') + (step < 24 * HR ? d.getHours() + '시' : ''); };
+  const tickN = Math.min(6, n), ticks = []; for (let k = 0; k < tickN; k++) { const i = Math.round((n - 1) * k / (tickN - 1)); if (!ticks.includes(i)) ticks.push(i); }
+  let prevDay = -1;
+  const xt = ticks.map(i => { const d = new Date(pts[i].t), day = d.getDate(), lab = (day !== prevDay ? (d.getMonth() + 1) + '/' + day + ' ' : '') + (step < 24 * HR ? d.getHours() + '시' : ''); prevDay = day;
+    return sv('text', { x: X(i).toFixed(1), y: H - 8, class: 'ax', 'text-anchor': i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle' }, lab.trim()); });
+  const half = Math.round(yMax / 2), last = pts[n - 1];
+  const cross = sv('line', { class: 'cr', y1: T, y2: T + ph, x1: 0, x2: 0, visibility: 'hidden' }), dot = sv('circle', { class: 'hd', r: 4, cx: 0, cy: 0, visibility: 'hidden' });
+  const svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'svc-s', role: 'img', 'aria-label': '누적 응답 ' + times.length + '명, 대상 ' + total + '명' },
+    sv('defs', null, sv('linearGradient', { id: 'svcg', x1: 0, y1: 0, x2: 0, y2: 1 }, sv('stop', { offset: '0', class: 'g0' }), sv('stop', { offset: '1', class: 'g1' }))),
+    [0, half].map(v => [sv('line', { class: 'gr', x1: L, x2: L + pw, y1: Y(v), y2: Y(v) }), sv('text', { class: 'ax', x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }, v)]),
+    sv('line', { class: 'tg', x1: L, x2: L + pw, y1: Y(total), y2: Y(total) }), sv('text', { class: 'ax', x: L - 8, y: Y(total) + 4, 'text-anchor': 'end' }, total), sv('text', { class: 'ax tgl', x: L + 4, y: Y(total) - 6 }, '대상 ' + total + '명'),
+    sv('path', { class: 'ar', d: line + ' L' + X(n - 1).toFixed(1) + ' ' + Y(0) + ' L' + X(0).toFixed(1) + ' ' + Y(0) + ' Z' }), sv('path', { class: 'ln', d: line }),
+    cross, sv('circle', { class: 'ed', r: 4.5, cx: X(n - 1), cy: Y(last.c) }), sv('text', { class: 'el', x: X(n - 1) + 9, y: Y(last.c) + 4 }, last.c + '명'), dot, xt);
+  const tip = h('div', { class: 'svc-tip', hidden: true }), wrap = h('div', { class: 'svc' }, svg, tip);
+  const move = e => { const r = svg.getBoundingClientRect(), mx = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * W, i = Math.max(0, Math.min(n - 1, Math.round((mx - L) / pw * (n - 1)))), p = pts[i];
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible'); dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(p.c)); dot.setAttribute('visibility', 'visible');
+    tip.hidden = false; tip.replaceChildren(h('small', null, fmt(p.t, true) + (step < 24 * HR ? '까지' : '')), h('b', { class: 'num' }, '누적 ' + p.c + '명'), i ? h('span', { class: 'num' }, '+' + (p.c - pts[i - 1].c) + '명') : null);
+    const px = X(i) / W * r.width; tip.style.left = Math.max(4, Math.min(r.width - tip.offsetWidth - 4, px - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(0, Y(p.c) / H * r.height - tip.offsetHeight - 12) + 'px'; };
+  const leave = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
+  wrap.addEventListener('mousemove', move); wrap.addEventListener('mouseleave', leave); wrap.addEventListener('touchstart', move, { passive: true }); wrap.addEventListener('touchmove', move, { passive: true });
+  return wrap;
 }
 function svBadge(r, label) { return r ? h('span', { class: 'chip ok' }, (label ? label + ' ' : '') + '응답') : h('span', { class: 'chip' }, (label ? label + ' ' : '') + '미응답'); }
 function groupCnt(arr) { const m = new Map(); arr.forEach(v => m.set(v, (m.get(v) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
@@ -3413,6 +3555,14 @@ async function funImport(e) {
   const a = o && o.collections && o.collections.fun && o.collections.fun.assets; if (!a) { toast('게임 이미지 파일이 아니에요'); return; }
   if (await write(() => st.db.doc('fun/assets').set(a), '게임 이미지를 넣었어요')) { FUN.ready = false; FUN.tried = false; }
 }
+async function funRankExport() {
+  let docs; try { docs = (await st.db.collection('funScores').get()).docs.map(d => Object.assign({ id: d.id }, d.data())); } catch { toast('랭킹을 읽지 못했어요'); return; }
+  const rows = docs.filter(x => x.game === 'surv' && /__surv$/.test(x.id) && x.best > 0).map(x => { const uid = x.id.replace(/__surv$/, ''), m = (st.mentorDocs || []).find(v => v.id === uid) || {};
+    return { uid, name: m.name || x.name || '', email: String(m.email || '').trim().toLowerCase(), best: x.best, games: x.games || 0, at: x.at || '' }; }).sort((a, b) => b.best - a.best);
+  if (!rows.length) { toast('내보낼 랭킹이 없어요'); return; }
+  const d = new Date(), ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  if (await saveFile('surv-ranking-' + ymd + '.json', JSON.stringify({ kind: 'surv-ranking-1', exportedAt: d.toISOString(), rows }, null, 1))) toast('랭킹 ' + rows.length + '명을 내보냈어요');
+}
 /* 관리자 → 멘토 관리: 휴게실·흡연장을 볼 멘토 따로 지정 (소유자·경영진만) */
 function funAdminPanel() {
   if (!funExec()) return null;
@@ -3425,6 +3575,8 @@ function funAdminPanel() {
   return panel('휴게실·흡연장 권한', null, h('div', { class: 'stack' },
     h('p', { class: 'muted small', style: 'margin:0' }, '소유자·경영진은 둘 다 늘 들어갈 수 있어요. 멘토는 각각 체크한 곳만 메뉴가 보이고, 안 보이는 사람에게는 메뉴 자체가 없어요.'),
     grid('fun/acl', lgIds, '휴게실'), grid('fun/smk', skIds, '흡연장'),
+    h('div', { class: 'bar' }, h('button', { class: 'btn sm', type: 'button', onclick: funRankExport }, '게임 랭킹 내보내기'),
+      h('span', { class: 'muted small' }, '윤상일의 삶, 그리고 눈물 랭킹을 계정 이메일과 함께 파일로 받아요. 게임 사이트로 옮길 때만 쓰고, 깃허브에는 올리지 마세요')),
     h('div', { class: 'bar' }, h('label', { class: 'btn sm' }, '게임 이미지 파일 가져오기', h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: funImport })),
       h('span', { class: 'muted small' }, '게임 이미지가 들어 있는 파일(illumine-fun-….json)을 넣으면 돼요. 새 게임이 생기면 새 파일로 다시 넣어 주세요'))));
 }
