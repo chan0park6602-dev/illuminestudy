@@ -143,8 +143,12 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
 </style>
 <div class="app">
   <aside class="nav" id="nav" aria-label="메뉴">
-    <a class="brand" href="#dash" aria-label="홈"><span class="logo" role="img" aria-label="illumine 통합행정시스템"></span></a>
-    <div class="nlabel">메뉴</div>
+    <a class="brand" href="#hub" aria-label="일루민 홈"><span class="logo" role="img" aria-label="illumine 통합행정시스템"></span></a>
+    <div class="nlabel top-i">일루민</div>
+    <a class="item top-i" href="#hub"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><rect x="9" y="9" width="4.5" height="4.5"/></svg>일루민 홈</a>
+    <a class="item top-i" href="#dash" id="progItem"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11v8h-11z"/><path d="M5.5 4.500v-2h5v2"/><path d="M2.500 8h11"/></svg>2027 모의면접</a>
+    <a class="item prog-i nav-back" href="#hub"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 3.500 5 8l4.500 4.500"/></svg>일루민 홈으로</a>
+    <div class="nlabel prog-i">2027 모의면접 프로그램</div>
     <a class="item" href="#dash"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.200 8 2.600l5.500 4.600v5.600a.800.800 0 0 1-.800.800H3.300a.800.800 0 0 1-.800-.800z"/><path d="M6.300 13.600V9.400h3.400v4.200"/></svg>홈</a>
     <a class="item" href="#iv"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.200" y="2.500" width="11.600" height="11" rx="2"/><path d="M5 6h6M5 8.500h4"/><path d="M9.800 11.200l1.200 1.100 2.200-2.400"/></svg>내 면접</a>
     <a class="item" href="#mine"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="5.2" r="2.4"/><path d="M2 13.2c.5-2.300 2.300-3.600 4.500-3.600 1.100 0 2.100.3 2.800.9"/><path d="M10.200 11.600l1.500 1.500 2.800-3"/></svg>내 멘티</a>
@@ -153,6 +157,7 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
     <a class="item" href="#stats"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg>통계</a>
     <a class="item" href="#guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7.500l2.500 2.500v8.500H3z"/><path d="M5.500 7h5M5.500 9.500h5M5.500 12h3"/></svg>출제 가이드</a>
     <a class="item" href="#survey"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 3.500h11v7h-6l-3 2.500v-2.500h-2z"/><path d="M5.500 6.500h5M5.500 8.500h3"/></svg>면접 복기</a>
+    <a class="item" href="#after"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.500l1.700 3.500 3.800.500-2.800 2.700.700 3.800L8 11.200 4.600 13l.700-3.800L2.500 6.500l3.800-.500z"/></svg>합격 후 프로그램</a>
     <a class="item" href="#lounge" id="funItem" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.500h8l-1 5.500a3 3 0 0 1-6 0z"/><path d="M8 11v2.500M5.500 13.500h5"/></svg>휴게실</a>
     <a class="item" href="#smoke" id="smkItem" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 10.500h10.500v2.500H1.500z"/><path d="M13.500 10.500v2.500M14.800 10.500v2.500"/><path d="M11 8c0-1.500 1.500-1.500 1.500-3S11 3.500 11 2"/></svg>흡연장</a>
     <button class="item more" id="navMore" type="button" aria-haspopup="dialog" aria-controls="msheet"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></svg>더보기</button>
@@ -162,8 +167,8 @@ kbd{font:500 11px var(--font);padding:1px 6px;border:1px solid var(--line);borde
   </aside>
   <div class="body">
     <header class="top">
-      <a class="mbrand" href="#dash" aria-label="홈"><span class="logo" role="img" aria-label="illumine"></span></a>
-      <div class="crumb">일루민<i>›</i><b id="crumb">학생</b></div>
+      <a class="mbrand" href="#hub" aria-label="일루민 홈"><span class="logo" role="img" aria-label="illumine"></span></a>
+      <div class="crumb">일루민<i>›</i><span id="crumbP" hidden>2027 모의면접 프로그램<i>›</i></span><b id="crumb">학생</b></div>
       <div class="top-right">
         <button class="sbtn" id="sbtn" type="button" aria-label="검색"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500l3 3"/></svg></button>
         <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500l3 3"/></svg><input id="gsearch" type="search" placeholder="이름·전화번호·출신중 검색" autocomplete="off" aria-label="학생 이름 검색"><kbd>/</kbd></label>
@@ -782,6 +787,34 @@ button.svd-miss{cursor:pointer}button.svd-miss:hover{background:rgba(255,255,255
 .svv-i p{margin:3px 0 0;line-height:1.65;font-size:14px;white-space:pre-wrap;word-break:keep-all}
 .svv-q{padding:8px 0;border-top:1px solid var(--line)}.svv-q b{font-size:12px}
 /* 면접 복기: 응답자 화면 */
+/* ---------- 상위 구조: 일루민 홈 › 프로그램 ---------- */
+body.lv-top .nav .prog-i{display:none!important}
+body.lv-prog .nav .top-i{display:none!important}
+.nav a.item.nav-back{height:30px;font-size:13px;opacity:.7}.nav a.item.nav-back:hover{opacity:1}
+.hub-h{margin:26px 0 10px;font-size:13px;font-weight:500;color:var(--muted)}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+a.hub-card{display:flex;flex-direction:column;gap:6px;min-height:150px;padding:20px 22px 18px;text-decoration:none;color:var(--ink)}
+a.hub-card:hover{box-shadow:0 0 0 1px var(--ink)}a.hub-card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hub-t{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.hub-d{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-weight:300}
+.hub-go{margin-top:auto;padding-top:14px;font-size:13px;font-weight:500;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+/* ---------- 합격 후 프로그램 ---------- */
+.hp-t td,.hp-t th{white-space:nowrap}
+.hp-att th small{display:block;font-weight:300;letter-spacing:0}
+.hp-att th .x{margin-left:6px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:2px 4px}
+.hp-split{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.hp-names{display:flex;flex-direction:column;max-height:70vh;overflow:auto}
+.hp-nm{display:flex;align-items:center;gap:8px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--bg);background:none;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.hp-nm:first-child{border-top:0}.hp-nm[aria-selected="true"]{background:var(--bg);font-weight:600}
+.hp-nm i{width:6px;height:6px;border-radius:50%;background:var(--acc);flex:none}
+.hp-nm small{margin-left:auto;color:var(--muted);font-weight:300}
+.hp-eh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hp-eh h2{margin:0;font-size:20px;font-weight:600}
+@media (max-width:1000px){.hp-split{grid-template-columns:1fr}.hp-names{flex-direction:row;flex-wrap:wrap;max-height:none}.hp-nm{width:auto;border:0;padding:8px 12px}.hp-nm small{display:none}}
+@media (max-width:700px){
+  .nav a[href="#after"],.nav .nav-back{display:none!important}
+  body.lv-top .nav #adminItem:not([hidden]){display:flex!important}
+  #msAdmin{display:none!important}
+}
 /* ---------- 합불 조사 (학생 화면) ---------- */
 .is-rs .sv-page{padding:0;background:#06120c}
 .rs{--rs-ink:#0c1f17;--rs-deep:#0f3324;--rs-bar:#06120c;--rs-paper:#f3f2ea;--rs-hi:#e9dba6;--rs-dim:#b9cbbf;--rs-edge:#557a66;--rs-green:#14452f;--rs-soft:#4a5a51;color:var(--rs-ink);min-height:100%;display:flex;flex-direction:column;word-break:keep-all}
@@ -1024,10 +1057,12 @@ button.svd-miss{cursor:pointer}button.svd-miss:hover{background:rgba(255,255,255
 <div class="toast" id="toast" role="status"></div>
 <div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-label="더보기" hidden><div class="ms-bg" data-close></div><div class="ms-card">
   <i class="ms-grab" aria-hidden="true"></i>
+  <a class="ms-i" href="#hub" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><rect x="9" y="9" width="4.5" height="4.5"/></svg><span>일루민 홈<small>프로그램 고르기·관리자</small></span></a>
   <a class="ms-i" href="#attendance" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3.2" width="11.6" height="10.600" rx="2"/><path d="M2.200 6.600h11.600M5.400 1.800v2.600M10.600 1.800v2.600M5.800 10.200l1.500 1.400 2.900-3"/></svg><span>출석부<small>일정별 출석·면접관 배정</small></span></a>
   <a class="ms-i" href="#stats" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13.500h11"/><path d="M4.500 11V7.500M8 11V4M11.500 11V8.800"/></svg><span>통계<small>자소서 글자수·문체·진로 분야</small></span></a>
   <a class="ms-i" href="#guide" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7.500l2.500 2.500v8.500H3z"/><path d="M5.500 7h5M5.500 9.500h5M5.500 12h3"/></svg><span>출제 가이드<small>출제 지침·기출 자소서-문항</small></span></a>
   <a class="ms-i" href="#survey" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 3.500h11v7h-6l-3 2.500v-2.500h-2z"/><path d="M5.500 6.500h5M5.500 8.500h3"/></svg><span>면접 복기<small>설문 링크·응답률·문항 모으기</small></span></a>
+  <a class="ms-i" href="#after" data-close><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.500l1.700 3.500 3.800.500-2.800 2.700.700 3.800L8 11.200 4.600 13l.700-3.800L2.500 6.500l3.800-.500z"/></svg><span>합격 후 프로그램<small>신청자·출석·합격생 자소서</small></span></a>
   <a class="ms-i" href="#lounge" id="msFun" data-close hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.500h8l-1 5.500a3 3 0 0 1-6 0z"/><path d="M8 11v2.500M5.500 13.500h5"/></svg><span>휴게실<small>경영진·지정 멘토 전용</small></span></a>
   <a class="ms-i" href="#smoke" id="msSmk" data-close hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 10.500h10.500v2.500H1.500z"/><path d="M13.500 10.500v2.500M14.800 10.500v2.500"/><path d="M11 8c0-1.500 1.500-1.500 1.500-3S11 3.500 11 2"/></svg><span>흡연장<small>한 대 피우고 가요</small></span></a>
   <a class="ms-i" href="#manage" id="msAdmin" data-close hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.500 4.500h6M11.500 4.500h2M2.500 11.500h2M7.500 11.500h6"/><circle cx="10" cy="4.500" r="1.500"/><circle cx="6" cy="11.500" r="1.500"/></svg><span>관리자<small>면접 운영·피드백지·계정</small></span></a>
@@ -1059,7 +1094,7 @@ const DAYS = '일월화수목금토';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fdate = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || ''; const d = new Date(s + 'T00:00:00'); return s.slice(5).replace('-', '.') + ' (' + DAYS[d.getDay()] + ')'; };
 const cnt = s => (s || '').replace(/\s/g, '').length;
-const VIEWS = { home: '대문', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', stats: '통계', guide: '출제 가이드', survey: '면접 복기', lounge: '휴게실', smoke: '흡연장', svform: '설문', manage: '관리자' };
+const VIEWS = { home: '대문', hub: '일루민 홈', after: '합격 후 프로그램', dash: '홈', iv: '내 면접', mine: '내 멘티', students: '학생 목록', attendance: '출석부', stats: '통계', guide: '출제 가이드', survey: '면접 복기', lounge: '휴게실', smoke: '흡연장', svform: '설문', manage: '관리자' };
 const TABS = [['info', '기본정보'], ['essay', '자소서'], ['att', '출석'], ['q', '개별문항'], ['fb', '피드백지']];
 const ATT = [['', '없음', ''], ['예정', '예정', ''], ['출석', '출석', 'ok'], ['지각', '지각', 'warn'], ['결석', '결석', 'bad']];
 const R1 = ['', '합격', '불합격'], RF = ['', '합격', '예비', '불합격'];
@@ -1074,7 +1109,7 @@ const st = {
 const stu = id => st.students.find(s => s.id === id);
 const nm = s => [s.name, s.num && h('span', { class: 'muted small num', style: 'margin-left:5px;font-weight:400' }, s.num)];
 const myMentor = () => st.uid ? (st.mentorDocs.find(m => m.id === st.uid) || (st.selfDoc && Object.assign({ id: st.uid }, st.selfDoc))) : null;
-const resLabel = s => s.rf ? '최종 ' + s.rf : '';
+const resLabel = s => { const v = s.rf || rsSub(s.id); return v ? '최종 ' + v : ''; };
 const resClass = t => t.includes('불합격') ? 'bad' : t.includes('예비') ? 'warn' : t.includes('합격') ? 'ok' : '';
 const mentors = () => [...new Set([...(st.config.mentors || []), ...st.mentorDocs.map(m => m.name), ...st.students.map(s => s.mentor)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
 const fields = () => [...new Set(st.students.map(s => s.field).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
@@ -1136,9 +1171,9 @@ const FEATS = [
 ];
 function gateCheck() {
   if (!gateKnown()) return;
-  if (st.goDash && signedIn()) { st.goDash = false; if (location.hash !== '#dash') { location.hash = '#dash'; return; } }
+  if (st.goDash && signedIn()) { st.goDash = false; if (location.hash !== '#hub') { location.hash = '#hub'; return; } }
   if (st.gateWait) route();
-  else if (!location.hash && signedIn()) location.replace('#dash');
+  else if (!location.hash && signedIn()) location.replace('#hub');
   else if (st.view !== 'home' && (!signedIn() || (st.view === 'manage' && !isAdmin()))) route();
 }
 const gateKnown = () => st.noDb || (st.uidDone && (!st.fbUser || (!!st.loaded.admins && !!st.loaded.self)));
@@ -1248,7 +1283,7 @@ const home = {
     else if (u && !gateKnown()) p = panel('확인 중', null, h('p', { class: 'muted', style: 'margin:0' }, '계정 정보를 불러오고 있어요…'));
     else if (u && signedIn()) p = panel('로그인됨', null, h('div', { class: 'stack' },
         h('div', null, h('b', { style: 'font-size:18px;font-weight:600' }, me.name + ' 멘토님'), h('div', { class: 'muted' }, u.email || '')),
-        h('div', { class: 'bar' }, h('a', { class: 'btn pri', href: '#dash' }, '시스템 들어가기'), out)),
+        h('div', { class: 'bar' }, h('a', { class: 'btn pri', href: '#hub' }, '시스템 들어가기'), out)),
       { foot: '등록한 이름으로 출석 체크, 출제, 피드백 기록이 남아요.' });
     else if (u && window.fbx.isOwnerEmail(u.email) && !u.emailVerified) p = panel('이메일 인증 필요', null, h('div', { class: 'stack' },
         h('p', { class: 'muted', style: 'margin:0' }, u.email + ' 로 보낸 인증 메일의 링크를 누른 뒤 아래 "인증했어요"를 눌러 주세요. 소유자 계정은 이메일 인증을 마쳐야 관리자 권한이 열려요.'),
@@ -2033,7 +2068,7 @@ function classPanel(m) {
 function filtered() {
   const f = st.f, q = f.q.trim(), qd = q.replace(/\D/g, '');
   return st.students.filter(s =>
-    (f.status === 'all' || (s.status || 'active') === f.status) &&
+    (f.status === 'all' || (f.status === 'pass' ? s.status !== 'excluded' && resLabel(s) === '최종 합격' : (s.status || 'active') === f.status)) &&
     (!f.mentor || (f.mentor === '-' ? !s.mentor : s.mentor === f.mentor)) &&
     (!f.field || s.field === f.field) &&
     (!f.r || (f.r === '미정' ? !resLabel(s) : resLabel(s) === f.r)) &&
@@ -2059,7 +2094,7 @@ const students = {
     $('#main').replaceChildren(h('div', { class: 'split' },
       h('aside', { class: 'side' },
         h('div', { class: 'side-filters' + (st.fOpen ? ' fopen' : '') },
-          h('div', { class: 'fhead' }, seg([['active', '참여'], ['excluded', '제외'], ['all', '전체']], f.status, v => { f.status = v; students.mount(); students.update(); }, 'wide'),
+          h('div', { class: 'fhead' }, seg([['active', '참여'], ['pass', '합격'], ['excluded', '제외'], ['all', '전체']], f.status, v => { f.status = v; students.mount(); students.update(); }, 'wide'),
             h('button', { class: 'ftg' + (f.mentor || f.field || f.r ? ' on' : ''), type: 'button', 'aria-expanded': String(!!st.fOpen), onclick: e => { st.fOpen = !st.fOpen; const b = e.currentTarget; b.closest('.side-filters').classList.toggle('fopen', st.fOpen); b.setAttribute('aria-expanded', String(st.fOpen)); } },
               (el => { el.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.500 4.500h11M4.500 8h7M6.500 11.500h3"/></svg>'; return el; })(h('span', { class: 'ftg-i', 'aria-hidden': 'true' })), '필터')),
           h('div', { class: 'frow', id: 'fsel' })),
@@ -2086,7 +2121,7 @@ const students = {
       const r = resLabel(s);
       return h('button', { type: 'button', class: 'row' + (s.status === 'excluded' ? ' off' : ''), role: 'option', 'aria-selected': String(s.id === st.sel), onclick: () => goStudent(s.id) },
         h('span', { class: 'nm' }, nm(s)),
-        h('span', { class: 'chips' }, s.status === 'excluded' && chip('제외'), r && chip(r, resClass(r))),
+        h('span', { class: 'chips' }, s.status === 'excluded' && chip('제외'), r && chip(r, resClass(r)), rsApplied(s.id) && chip('합후프', 'acc')),
         h('span', { class: 'sub' }, [phoneHit(s), s.school, s.mentor ? s.mentor + ' 멘토' : '', s.career || s.applied].filter(Boolean).join(' · ') || '정보 미입력'));
     }));
   },
@@ -2101,7 +2136,7 @@ const students = {
     box.replaceChildren(h('div', { class: 'wrap' },
       h('button', { class: 'back', type: 'button', onclick: () => { st.mOpen = false; mview(); } }, '‹ 목록'), 
       h('div', { class: 'dhead' }, h('h1', null, s.name), s.num && h('span', { class: 'muted num' }, s.num),
-        h('div', { class: 'chips' }, s.field && chip(s.field, 'acc'), s.mode && chip(s.mode), s.track && chip(s.track + ' 전형'), s.status === 'excluded' && chip('제외'), r && chip(r, resClass(r)))),
+        h('div', { class: 'chips' }, s.field && chip(s.field, 'acc'), s.mode && chip(s.mode), s.track && chip(s.track + ' 전형'), s.status === 'excluded' && chip('제외'), r && chip(r, resClass(r)), rsApplied(s.id) && chip('합격 후 프로그램 신청', 'acc'))),
       h('div', { class: 'msum' }, [s.mentor ? '담임 ' + s.mentor : '담임 미배정', s.school, s.career || s.applied, '출석 ' + myAtt.filter(a => a.status === '출석' || a.status === '지각').length + '/' + myAtt.length].filter(Boolean).map(v => h('span', null, v)),
         s.phone ? h('a', { class: 'msum-tel', href: 'tel:' + s.phone.replace(/[^\d+]/g, '') }, s.phone) : null),
       h('div', { class: 'tiles dtiles', style: 'margin-top:14px' },
@@ -2786,10 +2821,18 @@ function nameCell(m, chips) {
 const TEMP_ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
 /* 가입 요청 승인·거절: 관리자·경영진·소유자 (홈 알림과 계정 관리에서 같이 씀) */
 const acctState = m => { const own = m.id === st.ownerId || (m.id === st.uid && st.isOwner), out = isOut(m.id) && !own, ok = own || (st.approvedIds.has(m.id) && !out); return { own, out, ok, wait: !ok && !out }; };
-const aclSave = (ch, msg) => write(() => st.db.doc('admins/list').set(Object.assign({ owner: st.ownerId || (st.isOwner ? st.uid : null), approved: [...st.approvedIds], admins: [...st.adminIds], out: [...st.outIds] }, ch)), msg);
+/* 명단을 고칠 때는 화면에 들고 있던 값이 아니라, 그 순간 서버에서 새로 읽은 명단 위에 고친다 (오래되거나 빈 화면 값으로 덮어쓰는 일을 막는다) */
+const aclWrite = (fn, msg) => write(async () => {
+  const off = () => Object.assign(new Error('offline'), { code: 'unavailable' });
+  if (!st.aclLive) throw off();
+  const d = await st.db.doc('admins/list').get();
+  if (!d.exists || (d.metadata && d.metadata.fromCache)) throw off();
+  return fn(d.data() || {});
+}, msg);
+const aclSave = (ch, msg) => aclWrite(v => st.db.doc('admins/list').update(Object.assign({ owner: v.owner || st.ownerId || (st.isOwner ? st.uid : null) }, ch)), msg);
 /* 승인·거절은 approved·out 두 칸만 고친다 (관리자도 할 수 있게 저장소 규칙이 이 두 칸만 허용) */
-const approveM = m => write(() => st.db.doc('admins/list').update({ approved: [...new Set([...st.approvedIds, m.id])], out: [...st.outIds].filter(v => v !== m.id) }), m.name + ' 멘토를 승인했어요');
-const rejectM = m => write(() => st.db.doc('admins/list').update({ approved: [...st.approvedIds].filter(v => v !== m.id), out: [...new Set([...st.outIds, m.id])] }), m.name + ' 멘토의 가입을 거절했어요');
+const approveM = m => aclWrite(v => st.db.doc('admins/list').update({ approved: [...new Set([...(v.approved || []), m.id])], out: (v.out || []).filter(x => x !== m.id) }), m.name + ' 멘토를 승인했어요');
+const rejectM = m => aclWrite(v => st.db.doc('admins/list').update({ approved: (v.approved || []).filter(x => x !== m.id), out: [...new Set([...(v.out || []), m.id])] }), m.name + ' 멘토의 가입을 거절했어요');
 const waitList = () => isAdmin() ? st.mentorDocs.filter(m => acctState(m).wait).sort((a, b) => (a.joinedAt || '').localeCompare(b.joinedAt || '')) : [];
 function joinAlerts() {
   return waitList().map(m => h('article', { class: 'nt alert' }, h('div', { class: 'nt-al' },
@@ -5121,15 +5164,16 @@ const RS_T = { pass: '합격', fail: '불합격' };
 function rsIndex(list) {
   const act = st.students.filter(s => s.status !== 'excluded'), byName = new Map();
   act.forEach(s => { const k = nsp(s.name); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(s); });
-  const map = new Map(), loose = [];
+  const map = new Map(), loose = [], all = new Map();
   (list || []).forEach(r => {
     let s = r.student ? act.find(x => x.id === r.student) : null, warn = '';
     if (!s) { const c = byName.get(nsp(r.name)) || [], c2 = c.filter(x => last4(x.phone) === r.p4);
       s = c2.length === 1 ? c2[0] : c.length === 1 ? c[0] : null; if (s && c2.length !== 1 && last4(s.phone) && last4(s.phone) !== r.p4) warn = '번호 다름'; }
     if (!s) { loose.push(r); return; }
+    if (!all.has(s.id)) all.set(s.id, []); all.get(s.id).push(r);
     const prev = map.get(s.id); if (!prev || (r.submittedAt || '') > (prev.submittedAt || '')) map.set(s.id, Object.assign({}, r, { warn }));
   });
-  return { map, loose };
+  return { map, loose, all };
 }
 function rsTab(act) {
   const ix = rsIndex(st.rsResp), get = s => ix.map.get(s.id), f = st.rsF || 'all';
@@ -5162,7 +5206,7 @@ function rsTab(act) {
       return h('div', { class: 'bar' }, h('b', null, r.name || '(이름 없음)'), h('span', { class: 'muted num' }, r.p4 || ''), col === 'admitResults' ? chip(RS_T[r.result] || '?', r.result === 'pass' ? 'ok' : 'bad') : chip('프로그램 신청', 'ok'), h('span', { class: 'muted small num' }, localTime(r.submittedAt)), h('span', { class: 'sp' }), sel,
         h('button', { class: 'btn sm', type: 'button', onclick: () => { if (!sel.value) { toast('학생을 골라 주세요'); return; } write(() => st.db.doc(col + '/' + r.id).update({ student: sel.value }), '연결했어요'); } }, '연결'),
         isAdmin() ? h('button', { class: 'btn sm', type: 'button', onclick: () => { if (confirm('이 응답을 지울까요?')) write(() => st.db.doc(col + '/' + r.id).delete(), '지웠어요'); } }, '지우기') : null); }))) : null;
-  return [kpis, loose, link, isAdmin() ? rsProgPanel() : null, tbl].filter(Boolean);
+  return [kpis, loose, link, tbl].filter(Boolean);
 }
 function rsProgPanel() {
   const g = st.rsProg || {};
@@ -5185,8 +5229,121 @@ async function rsExport(act, get, loose, ap, looseAp) {
   await saveXlsx(X, wb, '합불조사_' + today() + '.xlsx');
 }
 
+/* ---------- 상위 구조: 일루민 홈 ---------- */
+const TOPV = new Set(['home', 'hub', 'manage']);
+(() => { document.querySelectorAll('#nav a.item').forEach(a => { if (!a.classList.contains('top-i') && a.id !== 'adminItem') a.classList.add('prog-i'); });
+  const m = $('#navMore'); if (m) m.classList.add('prog-i'); ['#adminLabel', '#adminItem'].forEach(q => { const e = $(q); if (e) e.classList.add('top-i'); }); })();
+function rsCache() { const c = st.rsC; if (c && c.a === st.rsResp && c.b === st.rsApply && c.s === st.students) return c; return st.rsC = { a: st.rsResp, b: st.rsApply, s: st.students, res: rsIndex(st.rsResp), app: rsIndex(st.rsApply) }; }
+function rsSub(id) { const r = rsCache().res.map.get(id); return r ? RS_T[r.result] || '' : ''; }
+function rsApplied(id) { return rsCache().app.map.has(id); }
+const hub = {
+  mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'wrap', id: 'hubm' }))); },
+  update() {
+    const box = $('#hubm'); if (!box) return;
+    const act = st.students.filter(s => s.status !== 'excluded');
+    const pass = act.filter(s => resLabel(s) === '최종 합격').length, appl = act.filter(s => rsApplied(s.id)).length;
+    const card = (href, title, lines) => h('a', { class: 'panel hub-card', href }, h('div', { class: 'hub-t' }, title), h('div', { class: 'hub-d' }, lines.filter(Boolean).map(x => h('span', null, x))), h('div', { class: 'hub-go' }, '들어가기'));
+    box.replaceChildren(...[
+      h('div', { class: 'st-head' }, h('h1', null, '일루민 홈')),
+      h('h2', { class: 'hub-h' }, '프로그램'),
+      h('div', { class: 'hub-grid' }, card('#dash', '2027 모의면접 프로그램', [st.loaded.students ? '참여 학생 ' + act.length + '명' : '불러오는 중…', pass ? '최종 합격 ' + pass + '명' : '', appl ? '합격 후 프로그램 신청 ' + appl + '명' : ''])),
+      isAdmin() ? h('h2', { class: 'hub-h' }, '시스템') : null,
+      isAdmin() ? h('div', { class: 'hub-grid' }, card('#manage', '관리자', ['면접 운영·피드백지·계정'])) : null].filter(Boolean));
+  }
+};
+
+/* ---------- 합격 후 프로그램 ---------- */
+const hpSessions = () => (((st.hpCfg || {}).sessions) || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.id || '').localeCompare(b.id || ''));
+const hpKo = (a, b) => a.name.localeCompare(b.name, 'ko');
+const hpTile = (l, v, foot) => h('div', { class: 'panel tile st-k' }, h('div', { class: 'pb' }, h('div', { class: 'pt' }, l), h('div', { class: 'n num' }, v)), h('div', { class: 'pf' }, foot || ' '));
+const after = {
+  mount() { $('#main').replaceChildren(h('div', { class: 'page' }, h('div', { class: 'wrap svm', id: 'hpm' }))); },
+  update() {
+    const box = $('#hpm'); if (!box) return;
+    if (!st.loaded.students) { box.replaceChildren(h('div', { class: 'empty' }, '불러오는 중…')); return; }
+    const ad = isAdmin(), tab = st.hpTab === 'cfg' && !ad ? 'list' : st.hpTab || 'list', c = rsCache();
+    const act = st.students.filter(s => s.status !== 'excluded').sort(hpKo);
+    const appl = act.filter(s => c.app.map.has(s.id)), pass = act.filter(s => resLabel(s) === '최종 합격');
+    const head = h('div', { class: 'st-head' }, h('h1', null, '합격 후 프로그램'), h('span', { class: 'sp' }),
+      h('div', { class: 'seg', role: 'tablist' }, [['list', '신청자 ' + appl.length], ['att', '출석'], ['essay', '합격생 자소서 ' + pass.length]].concat(ad ? [['cfg', '안내 설정']] : []).map(([k, t]) =>
+        h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => { st.hpTab = k; after.update(); } }, t))));
+    const body = tab === 'att' ? hpAttTab(appl) : tab === 'essay' ? hpEssayTab(pass, c) : tab === 'cfg' ? [rsProgPanel()] : hpListTab(act, appl, pass, c);
+    box.replaceChildren(head, ...body.filter(Boolean));
+  }
+};
+function hpListTab(act, appl, pass, c) {
+  const ad = isAdmin(), ap = s => c.app.map.get(s.id), passNo = pass.filter(s => !ap(s));
+  const kpis = h('div', { class: 'st-kpis' }, hpTile('신청자', appl.length, ''), hpTile('최종 합격', pass.length, ''), hpTile('합격인데 미신청', passNo.length, passNo.slice(0, 4).map(s => s.name).join(', ') + (passNo.length > 4 ? ' 외' : '')), hpTile('출석 회차', hpSessions().length, ''));
+  const cancel = s => { if (!confirm(s.name + ' 학생의 신청을 취소할까요? 출석 기록은 남아요.')) return; const docs = c.app.all.get(s.id) || []; write(() => Promise.all(docs.map(r => st.db.doc('programApplies/' + r.id).delete())), s.name + ' 학생의 신청을 취소했어요'); };
+  const rest = passNo.concat(act.filter(s => !ap(s) && !passNo.includes(s)));
+  const pick = h('select', { class: 'sm-sel', 'aria-label': '신청자로 추가할 학생' }, h('option', { value: '' }, '학생 선택'), rest.map(s => h('option', { value: s.id }, s.name + (resLabel(s) ? ' · ' + resLabel(s) : '') + (s.mentor ? ' · ' + s.mentor : ''))));
+  const add = () => { const s = stu(pick.value); if (!s) { toast('학생을 골라 주세요'); return; }
+    write(() => st.db.doc('programApplies/m_' + s.id).set({ name: s.name, p4: last4(s.phone) || '0000', student: s.id, submittedAt: new Date().toISOString(), by: st.me || '관리자' }), s.name + ' 학생을 신청자로 추가했어요'); };
+  const tbl = panel('신청자 명단', h('div', { class: 'bar' },
+      ad ? pick : null, ad ? h('button', { class: 'btn sm', type: 'button', onclick: add }, '신청자로 추가') : null,
+      h('button', { class: 'btn sm', type: 'button', onclick: () => hpExport(appl, c) }, '엑셀로 내보내기')),
+    appl.length ? h('div', { class: 'scrolly' }, h('table', { class: 't hp-t' }, h('thead', null, h('tr', null, ['이름', '담임', '전형', '분야', '연락처', '합불', '신청'].map(t => h('th', null, t)), ad ? h('th', null, '') : null)),
+      h('tbody', null, appl.map(s => { const r = ap(s), res = resLabel(s); return h('tr', null,
+        h('td', null, h('button', { class: 'link', type: 'button', onclick: () => goStudent(s.id) }, s.name)), h('td', { class: 'muted' }, s.mentor || ''), h('td', { class: 'muted' }, s.track || ''), h('td', { class: 'muted' }, s.field || ''),
+        h('td', { class: 'muted num' }, s.phone || ''), h('td', null, res ? chip(res, resClass(res)) : h('span', { class: 'muted' }, '미정')),
+        h('td', { class: 'muted num' }, localTime(r.submittedAt) + (r.by ? ' · ' + r.by + ' 추가' : '')),
+        ad ? h('td', null, h('button', { class: 'btn sm', type: 'button', onclick: () => cancel(s) }, '신청 취소')) : null); }))))
+    : h('div', { class: 'empty' }, '아직 신청자가 없어요. 합불 조사에서 합격을 고른 학생이 이어서 신청하면 여기에 모여요.'), { body: 'flush' });
+  return [kpis, tbl];
+}
+function hpAttTab(appl) {
+  const ad = isAdmin(), ss = hpSessions(), marks = new Map((st.hpAtt || []).map(a => [a.session + '__' + a.student, a.status]));
+  const d = st.hpNew || (st.hpNew = { date: today(), label: '' });
+  const saveS = (list, msg) => write(() => st.db.doc('config/hp').set(Object.assign({}, st.hpCfg || {}, { sessions: list })), msg);
+  const addP = ad ? panel('회차 추가', null, h('div', { class: 'bar' },
+    h('input', { class: 'in', type: 'date', 'aria-label': '날짜', value: d.date, style: 'width:auto', oninput: e => { d.date = e.target.value; } }),
+    h('input', { class: 'in', 'aria-label': '회차 이름', placeholder: '회차 이름 (예: 1회차)', maxlength: 30, value: d.label, style: 'flex:1;min-width:140px', oninput: e => { d.label = e.target.value; } }),
+    h('button', { class: 'btn pri', type: 'button', onclick: async () => { if (!d.date) { toast('날짜를 골라 주세요'); return; }
+      if (await saveS(ss.concat([{ id: newId('h'), date: d.date, label: d.label.trim() }]), '회차를 추가했어요')) { st.hpNew = null; after.update(); } } }, '추가'))) : null;
+  if (!ss.length) return [addP, panel(null, null, h('div', { class: 'empty' }, ad ? '아직 회차가 없어요. 위에서 날짜를 넣어 회차를 추가해 주세요.' : '아직 회차가 없어요. 관리자가 회차를 추가하면 여기서 출석을 체크할 수 있어요.'))];
+  if (!appl.length) return [addP, panel(null, null, h('div', { class: 'empty' }, '신청자가 있어야 출석을 체크할 수 있어요.'))];
+  const set = (s, x, v) => { const ref = st.db.doc('hpAtt/' + x.id + '__' + s.id); write(() => v ? ref.set({ session: x.id, student: s.id, status: v, by: st.me || '', at: new Date().toISOString() }) : ref.delete()); };
+  const del = x => { if (confirm((x.label || x.date) + ' 회차를 지울까요? 이 회차의 출석 기록도 안 보이게 돼요.')) saveS(ss.filter(y => y.id !== x.id), '회차를 지웠어요'); };
+  const got = s => ss.filter(x => ['출석', '지각'].includes(marks.get(x.id + '__' + s.id))).length;
+  return [addP, panel('출석부', null, h('div', { class: 'scrolly' }, h('table', { class: 't hp-t hp-att' },
+    h('thead', null, h('tr', null, h('th', null, '이름'), h('th', null, '담임'), ss.map(x => h('th', null, x.label || x.date, ad ? h('button', { class: 'x', type: 'button', 'aria-label': (x.label || x.date) + ' 회차 지우기', onclick: () => del(x) }, '×') : null, x.label ? h('small', { class: 'num' }, x.date) : null)), h('th', null, '출석'))),
+    h('tbody', null, appl.map(s => h('tr', null, h('td', null, h('button', { class: 'link', type: 'button', onclick: () => goStudent(s.id) }, s.name)), h('td', { class: 'muted' }, s.mentor || ''),
+      ss.map(x => h('td', null, sel([['', '-'], '출석', '지각', '결석'], marks.get(x.id + '__' + s.id) || '', v => set(s, x, v), { class: 'sm-sel', 'aria-label': s.name + ' ' + (x.label || x.date) + ' 출석' }))),
+      h('td', { class: 'muted num' }, got(s) + ' / ' + ss.length)))))), { body: 'flush', foot: '고르는 즉시 저장돼요. 승인된 멘토는 누구나 체크할 수 있어요.' })];
+}
+function hpEssayTab(pass, c) {
+  if (!pass.length) return [panel(null, null, h('div', { class: 'empty' }, '아직 최종 합격으로 기록된 학생이 없어요. 학생이 합불 조사에 합격으로 답하거나, 학생 정보의 최종 결과를 합격으로 바꾸면 여기에 모여요.'))];
+  const cur = pass.find(s => s.id === st.hpEs) || pass[0];
+  const names = h('div', { class: 'hp-names', role: 'listbox', 'aria-label': '합격생' }, pass.map(s => h('button', { type: 'button', class: 'hp-nm', role: 'option', 'aria-selected': String(s.id === cur.id), onclick: () => { st.hpEs = s.id; after.update(); } },
+    s.name, c.app.map.has(s.id) ? h('i', { title: '합격 후 프로그램 신청' }) : null, h('small', null, s.track || ''))));
+  return [h('div', { class: 'hp-split' },
+    panel('합격생 ' + pass.length + '명', h('button', { class: 'btn sm', type: 'button', onclick: () => hpEssayExport(pass, c) }, '엑셀'), names, { body: 'flush', foot: '점은 합격 후 프로그램 신청자예요.' }),
+    h('div', { class: 'stack' },
+      h('div', { class: 'hp-eh' }, h('h2', null, cur.name), cur.track && chip(cur.track + ' 전형'), cur.field && chip(cur.field, 'acc'), cur.mentor && chip('담임 ' + cur.mentor), h('span', { class: 'sp' }),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => { st.tab = 'essay'; goStudent(cur.id); } }, '학생 페이지에서 열기')),
+      essayView(cur)))];
+}
+async function hpExport(appl, c) {
+  const X = await xlsxReady(); if (!X) return;
+  const ss = hpSessions(), marks = new Map((st.hpAtt || []).map(a => [a.session + '__' + a.student, a.status]));
+  const L = [['학생ID', '이름', '담임', '분야', '전형', '연락처', '출신 중학교', '합불', '신청 시각', '추가한 사람'].concat(ss.map(x => (x.label || '') + ' ' + x.date))];
+  appl.forEach(s => { const r = c.app.map.get(s.id); L.push([s.id, s.name, s.mentor || '', s.field || '', s.track || '', s.phone || '', s.school || '', resLabel(s), localTime(r.submittedAt), r.by || ''].concat(ss.map(x => marks.get(x.id + '__' + s.id) || ''))); });
+  const wb = X.utils.book_new(), a = X.utils.aoa_to_sheet(L); a['!cols'] = [8, 9, 9, 14, 7, 15, 14, 11, 17, 11].concat(ss.map(() => 14)).map(w => ({ wch: w })); X.utils.book_append_sheet(wb, a, '신청자');
+  await saveXlsx(X, wb, '합격후프로그램_신청자_' + today() + '.xlsx');
+}
+async function hpEssayExport(pass, c) {
+  const X = await xlsxReady(); if (!X) return;
+  toast('자소서를 모으고 있어요…');
+  await Promise.all(pass.map(s => st.essays.get(s.id) ? null : st.db.doc('essays/' + s.id).get().then(d => { st.essays.set(s.id, d.exists ? d.data() : { labels: [], sections: [] }); }, () => {})));
+  const n = Math.max(1, ...pass.map(s => ((st.essays.get(s.id) || {}).sections || []).length));
+  const L = [['학생ID', '이름', '담임', '분야', '전형', '출신 중학교', '장래희망', '합격 후 프로그램'].concat(Array.from({ length: n }, (_, i) => '자소서 ' + (i + 1)))];
+  pass.forEach(s => { const e = st.essays.get(s.id) || {}; L.push([s.id, s.name, s.mentor || '', s.field || '', s.track || '', s.school || '', s.career || s.applied || '', c.app.map.has(s.id) ? '신청' : ''].concat(Array.from({ length: n }, (_, i) => (e.sections || [])[i] || ''))); });
+  const wb = X.utils.book_new(), a = X.utils.aoa_to_sheet(L); a['!cols'] = [8, 9, 9, 14, 7, 14, 18, 13].concat(Array.from({ length: n }, () => 80)).map(w => ({ wch: w })); X.utils.book_append_sheet(wb, a, '합격생 자소서');
+  await saveXlsx(X, wb, '합격생_자소서_' + today() + '.xlsx'); toast('내려받았어요. 학생 개인정보니 공유에 주의해 주세요');
+}
+
 /* ---------- 화면 전환·갱신 ---------- */
-const views = { home, dash, iv, mine, students, attendance, stats, guide, survey, lounge, smoke, svform, manage };
+const views = { home, hub, after, dash, iv, mine, students, attendance, stats, guide, survey, lounge, smoke, svform, manage };
 function route() {
   if (location.hash === '#r') { rsOpen(); return; }
   document.body.classList.remove('is-rs');
@@ -5204,13 +5361,14 @@ function route() {
     toast(myMentor() ? '로그인한 뒤에 들어갈 수 있어요' : '가입한 멘토만 들어갈 수 있어요. 먼저 회원가입을 해 주세요');
     if (location.hash !== '#home') { location.replace('#home'); return; }
   }
-  if (v === 'manage' && !isAdmin()) { toast('관리자만 들어갈 수 있어요'); location.replace('#dash'); return; }
+  if (v === 'manage' && !isAdmin()) { toast('관리자만 들어갈 수 있어요'); location.replace('#hub'); return; }
   if (v !== 'manage') st.temp = null;
   st.view = v;
   document.body.classList.toggle('is-home', st.view === 'home');
   $('#nav').querySelectorAll('a.item').forEach(a => a.getAttribute('href') === '#' + st.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const more = $('#navMore'); if (more) more.classList.toggle('cur', ['attendance', 'stats', 'guide', 'survey', 'lounge', 'smoke', 'manage'].includes(st.view));
+  const more = $('#navMore'); if (more) more.classList.toggle('cur', ['attendance', 'stats', 'guide', 'survey', 'after', 'lounge', 'smoke'].includes(st.view));
   $('#crumb').textContent = VIEWS[st.view];
+  { const top = TOPV.has(st.view); document.body.classList.toggle('lv-top', top); document.body.classList.toggle('lv-prog', !top); const cp = $('#crumbP'); if (cp) cp.hidden = top || st.view === 'home'; }
   views[st.view].mount(); st.pending = false; views[st.view].update(); mview();
 }
 const editing = () => { const a = document.activeElement; return !!a && $('#main').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.closest('.side-filters'); };
@@ -5278,6 +5436,8 @@ function boot() {
       sub('rsResp', st.db.collection('admitResults'), s => { st.rsResp = rows(s); });
       sub('rsApply', st.db.collection('programApplies'), s => { st.rsApply = rows(s); });
       sub('rsProg', st.db.doc('public/program'), d => { st.rsProg = d.exists ? d.data() || {} : {}; });
+      sub('hpCfg', st.db.doc('config/hp'), d => { st.hpCfg = d.exists ? d.data() || {} : {}; });
+      sub('hpAtt', st.db.collection('hpAtt'), s => { st.hpAtt = rows(s); });
       sub('essays', st.db.collection('essays'), s => { st.essAll = new Map(s.docs.map(d => [d.id, d.data() || {}])); st.essayHas = new Set(s.docs.filter(d => ((d.data() || {}).sections || []).some(v => (v || '').trim())).map(d => d.id)); });
       sub('mentors', st.db.collection('mentors'), s => { st.mentorDocs = rows(s).filter(m => m.name); syncMe(); });
       sub('config', st.db.doc('config/main'), d => { st.config = d.exists ? Object.assign({ mentors: [] }, d.data()) : { mentors: [] }; });
@@ -5286,13 +5446,21 @@ function boot() {
     fbx.onAuth(user => {
       stopAll(); resetData(); st.loaded = {};
       st.fbUser = user || null; st.uid = user ? user.uid : null; st.isOwner = fbx.isOwner(user); st.selfDoc = null;
-      st.approvedIds = new Set(); st.adminIds = new Set(); st.outIds = new Set(); st.execIds = new Set();
+      st.approvedIds = new Set(); st.adminIds = new Set(); st.outIds = new Set(); st.execIds = new Set(); st.aclLive = false;
       st.uidDone = true;
       if (!user) { syncMe(); gateCheck(); update(); return; }
       sub('self', st.db.doc('mentors/' + user.uid), d => { st.selfDoc = d.exists ? d.data() : null; syncMe(); });
       sub('execs', st.db.doc('admins/execs'), d => { st.execIds = new Set(d.exists ? (d.data() || {}).ids || [] : []); showMe(); });
-      sub('admins', st.db.doc('admins/list'), d => { const v = d.exists ? d.data() || {} : {}; st.approvedIds = new Set(v.approved || []); st.adminIds = new Set(v.admins || []); st.outIds = new Set(v.out || []); st.ownerId = v.owner || null;
-        if (st.isOwner && (v.owner !== user.uid || !st.approvedIds.has(user.uid))) st.db.doc('admins/list').set(Object.assign({}, v, { owner: user.uid, approved: [...new Set([...(v.approved || []), user.uid])] })).catch(() => {});
+      sub('admins', st.db.doc('admins/list'), d => {
+        /* 연결이 느리면 서버 답이 오기 전에 '문서 없음'인 빈 캐시 스냅샷이 먼저 온다. 이걸 진짜 명단으로 믿고 저장하면 승인 명단이 통째로 지워지므로 무시한다 */
+        const live = !(d.metadata && d.metadata.fromCache);
+        if (!live && !st.aclLive) return;
+        if (live) st.aclLive = true;
+        const v = d.exists ? d.data() || {} : {}; st.approvedIds = new Set(v.approved || []); st.adminIds = new Set(v.admins || []); st.outIds = new Set(v.out || []); st.ownerId = v.owner || null;
+        if (live && st.isOwner && (v.owner !== user.uid || !st.approvedIds.has(user.uid))) {
+          const ref = st.db.doc('admins/list'), ap = [...new Set([...(v.approved || []), user.uid])];
+          (d.exists ? ref.update({ owner: user.uid, approved: ap }) : ref.set({ owner: user.uid, approved: ap, admins: [], out: [] })).catch(() => {});
+        }
         if (approved()) dataSubs(); else if (dataOn) { location.reload(); return; }
         syncMe(); });
       update();
