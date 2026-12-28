@@ -903,6 +903,7 @@ a.hub-card:hover{box-shadow:0 0 0 1px var(--ink)}a.hub-card:focus-visible{outlin
 .rs-rv>*{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rs-rv.rs-on>*{opacity:1;transform:none}
 .rs-rv.rs-on>*:nth-child(2){transition-delay:.12s}.rs-rv.rs-on>*:nth-child(3){transition-delay:.24s}.rs-rv.rs-on>*:nth-child(4){transition-delay:.36s}.rs-rv.rs-on>*:nth-child(5){transition-delay:.48s}.rs-rv.rs-on>*:nth-child(6){transition-delay:.6s}.rs-rv.rs-on>*:nth-child(n+7){transition-delay:.72s}
+@media (min-width:900px){.rs-dn{width:56px;height:56px;margin-left:-28px;bottom:14px;opacity:1}.rs-dn svg{width:38px;height:38px}}
 @media (min-width:900px){.rs-pass .rs-shade{background:linear-gradient(180deg,rgba(6,18,12,.74) 0%,rgba(6,18,12,.5) 48%,rgba(6,18,12,0) 82%)}}
 @media (prefers-reduced-motion:reduce){.rs-dn,.rs-pass .rs-dn{animation:none;opacity:.85}.rs-up,.rs-cg{animation:none;opacity:1;transform:none;letter-spacing:.36em}.rs-up{letter-spacing:inherit}.rs-dawn{transition:none}.rs-failp{animation:none}.rs-rv>*{opacity:1;transform:none;transition:none}.rs-veil{transition:none}}
 /* 합불 조사 (멘토 탭) */
@@ -5129,19 +5130,21 @@ function rsOpen() {
 }
 function rsDraw() {
   const box = $('#rsf'); if (!box) return;
-  const d = st.rsD || (st.rsD = { name: '', p4: '', result: '', busy: false, done: '' }); if (!d.prog) rsProgLoad();
+  const d = st.rsD || (st.rsD = { name: '', p4: '', pp4: '', result: '', busy: false, done: '' }); if (!d.prog) rsProgLoad();
   const top = h('div', { class: 'rs-top' }, h('div', { class: 'rs-in' }, h('span', { class: 'logo', role: 'img', 'aria-label': 'illumine' })));
   if (d.done === 'pass' || d.done === 'fail') { rsResult(box, top, d); return; }
-  const valid = () => !!d.name.trim() && last4(d.p4).length === 4 && !!d.result;
+  const valid = () => !!d.name.trim() && last4(d.p4).length === 4 && last4(d.pp4).length === 4 && !!d.result;
   const sync = () => { const b = $('#rs-go'); if (b) { b.textContent = d.busy ? '제출하는 중…' : '응답 제출하기 →'; b.disabled = d.busy; }
     box.querySelectorAll('.rs-pick button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === d.result))); };
   const toForm = () => { const f = $('#rs-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const go = async () => {
-    if (!valid()) { toForm(); const miss = !d.name.trim() ? '#rs-name' : last4(d.p4).length !== 4 ? '#rs-p4' : null;
+    if (!valid()) { toForm(); const miss = !d.name.trim() ? '#rs-name' : last4(d.p4).length !== 4 ? '#rs-p4' : last4(d.pp4).length !== 4 ? '#rs-pp4' : null;
       setTimeout(() => { if (miss) { const el = $(miss); if (el) el.focus({ preventScroll: true }); } }, 350);
-      if (d.name.trim() || d.p4 || d.result) toast(!d.name.trim() ? '이름을 입력해 주세요' : last4(d.p4).length !== 4 ? '휴대전화 번호 뒤 4자리를 입력해 주세요' : '최종 합격 여부를 선택해 주세요'); return; }
+      if (d.name.trim() || d.p4 || d.pp4 || d.result) toast(!d.name.trim() ? '이름을 입력해 주세요' : last4(d.p4).length !== 4 ? '본인 휴대전화 번호 뒤 4자리를 입력해 주세요' : last4(d.pp4).length !== 4 ? '학부모 휴대전화 번호 뒤 4자리를 입력해 주세요' : '최종 합격 여부를 선택해 주세요'); return; }
     d.busy = true; sync();
-    try { await st.db.doc('admitResults/' + newId('a')).set({ name: d.name.trim().slice(0, 30), p4: last4(d.p4), result: d.result, submittedAt: new Date().toISOString() }); d.busy = false; rsVeil(() => { d.done = d.result; d.applied = false; rsDraw(); const pg = box.closest('.sv-page'); if (pg) pg.scrollTop = 0; }); }
+    try { const doc = { name: d.name.trim().slice(0, 30), p4: last4(d.p4), result: d.result, submittedAt: new Date().toISOString() };
+      try { await st.db.doc('admitResults/' + newId('a')).set(Object.assign({ pp4: last4(d.pp4) }, doc)); } catch (e1) { await st.db.doc('admitResults/' + newId('a')).set(doc); }
+      d.busy = false; rsVeil(() => { d.done = d.result; d.applied = false; rsDraw(); const pg = box.closest('.sv-page'); if (pg) pg.scrollTop = 0; }); }
     catch (e) { d.busy = false; sync(); toast('제출하지 못했습니다. 잠시 후 다시 시도해 주세요'); }
   };
   const pick = (v, t) => h('button', { type: 'button', 'data-v': v, 'aria-pressed': String(d.result === v), onclick: () => { d.result = v; sync(); } }, t);
@@ -5162,9 +5165,10 @@ function rsDraw() {
       h('div', { class: 'rs-lab' }, '조사 대상'), h('div', { class: 'rs-val' }, '2027학년도 일루민스터디 모의면접 수료생 전원'), h('p', { class: 'rs-note' }, '정확한 조사를 위해 합격 여부와 관계없이 모든 수료생 여러분의 참여를 부탁드립니다.'))),
     h('section', { class: 'rs-form', id: 'rs-form' }, h('div', { class: 'rs-in' },
       h('h2', { class: 'rs-h2' }, '입학전형', h('b', null, '결과 제출')),
+      h('div', { class: 'rs-f' }, h('label', { for: 'rs-name' }, '이름'), h('input', { id: 'rs-name', autocomplete: 'name', maxlength: 30, value: d.name, oninput: e => { d.name = e.target.value; sync(); } })),
       h('div', { class: 'rs-two' },
-        h('div', { class: 'rs-f' }, h('label', { for: 'rs-name' }, '이름'), h('input', { id: 'rs-name', autocomplete: 'name', maxlength: 30, value: d.name, oninput: e => { d.name = e.target.value; sync(); } })),
-        h('div', { class: 'rs-f' }, h('label', { for: 'rs-p4' }, '휴대전화 번호 뒤 4자리'), h('input', { id: 'rs-p4', inputmode: 'numeric', autocomplete: 'off', maxlength: 4, placeholder: '0000', value: d.p4, oninput: e => { d.p4 = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); sync(); } }))),
+        h('div', { class: 'rs-f' }, h('label', { for: 'rs-p4' }, '본인 휴대전화 번호 뒤 4자리'), h('input', { id: 'rs-p4', inputmode: 'numeric', autocomplete: 'off', maxlength: 4, placeholder: '0000', value: d.p4, oninput: e => { d.p4 = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); sync(); } })),
+        h('div', { class: 'rs-f' }, h('label', { for: 'rs-pp4' }, '학부모 휴대전화 번호 뒤 4자리'), h('input', { id: 'rs-pp4', inputmode: 'numeric', autocomplete: 'off', maxlength: 4, placeholder: '0000', value: d.pp4, oninput: e => { d.pp4 = e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); sync(); } }))),
       h('div', { class: 'rs-f' }, h('div', { class: 'rs-fl', id: 'rs-pl' }, '최종 합격 여부'), h('div', { class: 'rs-pick', role: 'group', 'aria-labelledby': 'rs-pl' }, pick('pass', '합격'), pick('fail', '불합격'))),
       h('p', { class: 'rs-fine' }, '이름과 휴대전화 번호는 수료생 본인 확인을 위해서만 사용됩니다. 중복 제출 시 가장 최근의 응답이 반영됩니다.'))),
     h('div', { class: 'rs-bar' }, h('div', { class: 'rs-in' }, h('small', null, '개별 응답은', h('i', null, '멘토진만 열람합니다')), h('button', { class: 'rs-btn', id: 'rs-go', type: 'button', onclick: go }, '응답 제출하기 →'))));
@@ -5311,8 +5315,10 @@ function rsIndex(list) {
   const map = new Map(), loose = [], all = new Map();
   (list || []).forEach(r => {
     let s = r.student ? act.find(x => x.id === r.student) : null, warn = '';
-    if (!s) { const c = byName.get(nsp(r.name)) || [], c2 = c.filter(x => last4(x.phone) === r.p4);
-      s = c2.length === 1 ? c2[0] : c.length === 1 ? c[0] : null; if (s && c2.length !== 1 && last4(s.phone) && last4(s.phone) !== r.p4) warn = '번호 다름'; }
+    if (!s) { const c = byName.get(nsp(r.name)) || [], sc = x => (last4(x.phone) === r.p4 ? 1 : 0) + (r.pp4 && last4(x.guardianPhone) === r.pp4 ? 1 : 0);
+      const top = Math.max(0, ...c.map(sc)), c2 = top ? c.filter(x => sc(x) === top) : [];
+      s = c2.length === 1 ? c2[0] : c.length === 1 ? c[0] : null;
+      if (s) warn = [last4(s.phone) && last4(s.phone) !== r.p4 ? '본인 번호 다름' : '', r.pp4 && last4(s.guardianPhone) && last4(s.guardianPhone) !== r.pp4 ? '학부모 번호 다름' : ''].filter(Boolean).join(' · '); }
     if (!s) { loose.push(r); return; }
     if (!all.has(s.id)) all.set(s.id, []); all.get(s.id).push(r);
     const prev = map.get(s.id); if (!prev || (r.submittedAt || '') > (prev.submittedAt || '')) map.set(s.id, Object.assign({}, r, { warn }));
@@ -5328,7 +5334,7 @@ function rsTab(act) {
   const msg = '면접 준비하느라 정말 수고 많았어요. 결과와 상관없이 함께한 시간이 멘토들에게도 소중했어요. 참여한 학생 모두에게 여쭤보고 있으니, 아래 링크에서 결과를 꼭 알려 주세요. 10초면 끝나고 응답은 멘토만 봐요.\n' + RS_URL;
   const link = panel('조사 링크', h('button', { class: 'btn sm pri', type: 'button', onclick: () => copyText(RS_URL) }, '링크 복사'), h('div', { class: 'stack' },
     h('div', { class: 'sv-url num' }, RS_URL),
-    h('p', { class: 'muted small', style: 'margin:0' }, '학생이 이 링크에서 이름, 휴대폰 뒷자리 4개, 합격·불합격을 내면 명단과 자동으로 맞춰져요. 다시 내면 가장 나중 답으로 정리돼요. 결과는 승인된 멘토만 볼 수 있어요.'),
+    h('p', { class: 'muted small', style: 'margin:0' }, '학생이 이 링크에서 이름, 본인·학부모 휴대전화 번호 뒤 4자리, 합격·불합격을 내면 명단과 자동으로 맞춰져요. 번호가 명단과 다르면 표에 표시돼요. 다시 내면 가장 나중 답으로 정리돼요. 결과는 승인된 멘토만 볼 수 있어요.'),
     h('div', { class: 'sv-msg' }, h('div', { class: 'bar' }, h('b', null, '학생에게 보낼 문구'), h('span', { class: 'sp' }), h('button', { class: 'btn sm', type: 'button', onclick: () => copyText(msg) }, '복사')), h('p', null, msg))));
   const diff = got.filter(s => !s.rf || s.rf !== RS_T[get(s).result]);
   const apply = async () => { if (!diff.length) { toast('반영할 내용이 없어요'); return; } if (!confirm('학생이 낸 결과 ' + diff.length + '건을 명단의 최종 결과에 넣을까요? 이미 적힌 값과 다르면 학생이 낸 값으로 바뀌어요.')) return;
@@ -5347,7 +5353,7 @@ function rsTab(act) {
   const loose = LL.length ? panel('명단과 맞추지 못한 응답 ' + LL.length + '건', null, h('div', { class: 'stack' },
     h('p', { class: 'muted small', style: 'margin:0' }, '이름이나 휴대폰 뒷자리가 명단과 달라요. 학생을 골라 연결해 주세요.'),
     LL.map(([col, r]) => { const sel = h('select', { class: 'sm-sel', 'aria-label': (r.name || '') + ' 응답을 연결할 학생' }, h('option', { value: '' }, '학생 선택'), act.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(s => h('option', { value: s.id }, s.name + (s.mentor ? ' · ' + s.mentor : ''))));
-      return h('div', { class: 'bar' }, h('b', null, r.name || '(이름 없음)'), h('span', { class: 'muted num' }, r.p4 || ''), col === 'admitResults' ? chip(RS_T[r.result] || '?', r.result === 'pass' ? 'ok' : 'bad') : chip('프로그램 신청', 'ok'), h('span', { class: 'muted small num' }, localTime(r.submittedAt)), h('span', { class: 'sp' }), sel,
+      return h('div', { class: 'bar' }, h('b', null, r.name || '(이름 없음)'), h('span', { class: 'muted num' }, (r.p4 || '') + (r.pp4 ? ' / ' + r.pp4 : '')), col === 'admitResults' ? chip(RS_T[r.result] || '?', r.result === 'pass' ? 'ok' : 'bad') : chip('프로그램 신청', 'ok'), h('span', { class: 'muted small num' }, localTime(r.submittedAt)), h('span', { class: 'sp' }), sel,
         h('button', { class: 'btn sm', type: 'button', onclick: () => { if (!sel.value) { toast('학생을 골라 주세요'); return; } write(() => st.db.doc(col + '/' + r.id).update({ student: sel.value }), '연결했어요'); } }, '연결'),
         isAdmin() ? h('button', { class: 'btn sm', type: 'button', onclick: () => { if (confirm('이 응답을 지울까요?')) write(() => st.db.doc(col + '/' + r.id).delete(), '지웠어요'); } }, '지우기') : null); }))) : null;
   return [kpis, loose, link, tbl].filter(Boolean);
@@ -5365,11 +5371,11 @@ function rsProgPanel() {
 }
 async function rsExport(act, get, loose, ap, looseAp) {
   const X = await xlsxReady(); if (!X) return;
-  const L = [['학생ID', '이름', '담임', '분야', '전형', '학생이 낸 결과', '낸 시각', '적어 낸 이름', '뒷자리', '명단의 최종 결과', '프로그램 신청', '신청 시각']];
-  act.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).forEach(s => { const r = get(s); L.push([s.id, s.name, s.mentor || '', s.field || '', s.track || '', r ? RS_T[r.result] || '' : '미응답', r ? localTime(r.submittedAt) : '', r ? r.name || '' : '', r ? r.p4 || '' : '', s.rf || '', ap(s) ? '신청' : '', ap(s) ? localTime(ap(s).submittedAt) : '']); });
-  loose.forEach(r => L.push(['', '(연결 안 됨)', '', '', '', RS_T[r.result] || '', localTime(r.submittedAt), r.name || '', r.p4 || '', '', '', '']));
+  const L = [['학생ID', '이름', '담임', '분야', '전형', '학생이 낸 결과', '낸 시각', '적어 낸 이름', '뒷자리 (본인 / 학부모)', '명단의 최종 결과', '프로그램 신청', '신청 시각']];
+  act.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).forEach(s => { const r = get(s); L.push([s.id, s.name, s.mentor || '', s.field || '', s.track || '', r ? RS_T[r.result] || '' : '미응답', r ? localTime(r.submittedAt) : '', r ? r.name || '' : '', r ? (r.p4 || '') + (r.pp4 ? ' / ' + r.pp4 : '') + (r.warn ? ' (' + r.warn + ')' : '') : '', s.rf || '', ap(s) ? '신청' : '', ap(s) ? localTime(ap(s).submittedAt) : '']); });
+  loose.forEach(r => L.push(['', '(연결 안 됨)', '', '', '', RS_T[r.result] || '', localTime(r.submittedAt), r.name || '', (r.p4 || '') + (r.pp4 ? ' / ' + r.pp4 : ''), '', '', '']));
   (looseAp || []).forEach(r => L.push(['', '(연결 안 됨)', '', '', '', '', '', r.name || '', r.p4 || '', '', '신청', localTime(r.submittedAt)]));
-  const wb = X.utils.book_new(), a = X.utils.aoa_to_sheet(L); a['!cols'] = [8, 9, 9, 14, 7, 13, 17, 11, 8, 15, 12, 17].map(w => ({ wch: w })); X.utils.book_append_sheet(wb, a, '합불 조사');
+  const wb = X.utils.book_new(), a = X.utils.aoa_to_sheet(L); a['!cols'] = [8, 9, 9, 14, 7, 13, 17, 11, 22, 15, 12, 17].map(w => ({ wch: w })); X.utils.book_append_sheet(wb, a, '합불 조사');
   await saveXlsx(X, wb, '합불조사_' + today() + '.xlsx');
 }
 
